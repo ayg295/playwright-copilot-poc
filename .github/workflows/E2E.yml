@@ -73,6 +73,21 @@ jobs:
         with:
           path: "./test-results/"
           retention-days: 30
+          
+      - name: Set Job Status
+        if: always()
+        run: echo "status=${{ job.status }}" >> $GITHUB_OUTPUT
+        id: job_status
+  
+      - name: Prepare Teams Card
+        if: always()
+        run: |
+            cp ./teams/card.template.json card.json
+            sed -i "s|\${WORKFLOW_NAME}|${{ github.workflow }}|g" card.json
+            sed -i "s|\${REPO_NAME}|${{ github.repository }}|g" card.json
+            sed -i "s|\${RUN_TIME}|$(date)|g" card.json
+            sed -i "s|\${REPORT_URL}|https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}|g" card.json
+            sed -i "s|\${JOB_STATUS}|${{ steps.job_status.outputs.status }}|g" card.json
 
       - name: Post to Teams Webhook
         if: success() || failure()
