@@ -1,0 +1,34 @@
+{
+    "compilerOptions": {
+        "target": "es2017",
+        "module": "commonjs",
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "lib": [
+            "es5",
+            "es6",
+            "dom"
+        ],
+        "allowImportingTsExtensions": true,
+        "noEmit": true,
+        "typeRoots": [
+            "./node_modules/@types",
+            "src/helper/types"
+        ],
+        "resolveJsonModule": true,
+        "esModuleInterop": true
+    },
+    "types": [
+        "node",
+        "playwright",
+        "@playwright/test"
+    ],
+    "include": [
+        "next-env.d.ts",
+        "**/*.ts",
+        "**/*.tsx"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
+}

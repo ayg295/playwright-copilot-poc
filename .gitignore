@@ -1,0 +1,7 @@
+node_modules/
+/test-results/
+/playwright/.cache/
+src/helper/env/.env.dev.local
+src/helper/env/.env.prod.local
+src/helper/env/.env.qa.local
+package-lock.json

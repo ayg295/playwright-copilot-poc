@@ -1,0 +1,130 @@
+import { Page } from "@playwright/test";
+import { assertPage, wrapperPage } from "../basePage";
+import PlaywrightWrapper from "../../wrapper/actionHelper";
+import chalk from "chalk";
+
+
+export default class LoginPage extends PlaywrightWrapper {
+
+  constructor(page: Page) {
+    super(page)
+  }
+
+  private Elements = {
+
+    //PCG
+    login_button: 'LOGIN',
+    //CDC Login Elements
+    username_textbox: "Email",
+    password_textbox: "Password *",
+    mobileLogin_button: 'Mobile Login',
+    employeeLogin_button: '#Azure OIDC_btn', //Sign in with', //Role image
+    select_password_button: "Password",
+    select_code_button: "Email Code",
+    submit_button: "Submit",
+    login_failure: "Invalid login or password",
+    signout_button: "Sign Out", // await page.getByRole('menuitem', { name: 'Sign Out' }).click();
+    cookieBanner: '#ensBannerDescription',
+    accept_cookie: '#ensAcceptBanner',
+    reject_cookie: '#ensRejectBanner',
+    do_not_sell: '#doNotSell',
+    confirm_cookie: "Confirm Choices",
+    cookieBannerPopUp: '#ensModalWrapper',
+  }
+
+
+  async goToMsoLoginPage() {
+    //console.log(chalk.green(process.env.BASEURL)
+    await this.navigateTo(process.env.BASEURL);
+    await this.page.waitForTimeout(4000)
+  }
+
+  async goToMsoHomePage() {
+    await this.navigateTo(process.env.HomePage);
+    await this.page.waitForTimeout(4000)
+  }
+
+
+  async checkUserFieldExist() {
+    const exist = await this.page.getByRole('textbox', { name: this.Elements.username_textbox }).isVisible({ timeout: 3000 })
+    return exist
+  }
+
+  async checkDarwinUrl() {
+    return await assertPage.getContainURL(process.env.DarwinLogin)
+  }
+
+  async msoLogin(username: string, password?: string, maxRetries = 3) {
+    let attempt = 0;
+    const { CodyPass } = process.env
+
+    while (attempt < maxRetries) {
+      try {
+        console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
+        // Go to login page
+        await this.goToMsoLoginPage()
+        await wrapperPage.clickByRole('button', this.Elements.login_button)
+        await wrapperPage.forceWait(5000)
+        //await this.waitforLoadPage()
+        // **Check if user is already logged in**
+        if (await this.checkUserFieldExist() === false && await assertPage.isVisibleByRole('button', this.Elements.login_button) === true) {
+          console.log(chalk.green('User is already logged in. Refreshing page...'));
+          await this.page.reload();
+          await this.waitforLoadPage()
+          return;
+        }
+        if (await this.checkDarwinUrl() === true && await this.checkUserFieldExist() === true) {
+          // Fill in login form
+          if (username.startsWith('painterpete')) {
+            await this.entermsoCredentials(username, CodyPass)
+          }
+          else {
+            await this.entermsoCredentials(username, CodyPass)
+          }
+          await this.waitforLoadPage()
+          return; // Exit if successful
+        }
+      } catch (error) {
+        console.error(chalk.red(`Login attempt ${attempt + 1} failed:`, error.message));
+        attempt++;
+        if (attempt >= maxRetries) {
+          throw new Error(`Login failed after ${maxRetries} attempts`);
+        }
+      }
+    }
+  }
+
+  async entermsoCredentials(username: string, password: string) {
+    await this.page.getByRole('textbox', { name: this.Elements.username_textbox }).fill(username);
+    await this.clickByRole('button', this.Elements.submit_button) //submit button
+    await this.page.waitForTimeout(500) // Extra buffer time
+    if (await assertPage.isVisible('[value="Password"]') === true) {
+      await this.clickByLocator('[value="Password"]')
+    } //Password Option button}
+    await this.page.waitForTimeout(500) // Extra buffer time
+    await this.typeByRole('textbox', this.Elements.password_textbox, password);
+    await this.clickByRole('button', this.Elements.submit_button) //submit button
+    await this.waitforLoadPage()
+    if (await assertPage.isVisible('[class="gigya-error-msg gigya-form-error-msg gigya-error-code-403042 gigya-error-msg-active"]') == true) {
+      await this.loginFailureMso();
+      console.error(chalk.red("Unable to Login due to incorrect Username or Password"))
+      throw new Error('Unable to Login due to incorrect Username or Password')
+    }
+    await this.waitforLoadPage()
+    await this.msoCookie()
+    console.log(chalk.green('Login successful!'));
+    // await this.page.waitForTimeout(2500) // Extra buffer time
+    // await this.getTokenUI('output/msoToken')
+  }
+
+  async loginFailureMso(message = "Invalid login or password") {
+    await assertPage.toContainByRole('alert', '', message);
+  }
+
+  async msoCookie() {
+    if (await assertPage.isVisible(this.Elements.cookieBanner) === true) {
+      await wrapperPage.clickByLocator(this.Elements.accept_cookie)
+    }
+  }
+
+}

@@ -1,0 +1,31 @@
+{
+    "@type": "MessageCard",
+    "@context": "http://schema.org/extensions",
+    "summary": "MSO QA Automation Information",
+    "themeColor": "0076D7",
+    "title": "${WORKFLOW_NAME}",
+    "sections": [
+        {
+            "activityTitle": "**Repository:** ${REPO_NAME}",
+            "activitySubtitle": "**Run Time:** ${RUN_TIME}",
+            "text": "**Status:** ${JOB_STATUS}",
+            "markdown": true
+        },
+        {
+            "type": "TextBlock",
+            "text": "**HTML Test Report For MSO** has been uploaded. Click below to view it."
+        }
+    ],
+    "potentialAction": [
+        {
+            "@type": "OpenUri",
+            "name": "View Artifact",
+            "targets": [
+                {
+                    "os": "default",
+                    "uri": "${REPORT_URL}"
+                }
+            ]
+        }
+    ]
+}

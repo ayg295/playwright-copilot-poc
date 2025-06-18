@@ -1,0 +1,54 @@
+{
+  "name": "mso-qa-automation",
+  "version": "1.0.0",
+  "author": "Bala Siva",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "pretest": "npx ts-node src/helper/reports/init.ts",
+
+    "test:qa:e2e": "npm run pretest && cross-env ENV=qa.local HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
+
+    "test:dev:api": "npm run pretest && cross-env ENV=dev.local HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
+    "test:qa:api": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
+
+    "test:qa:single": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
+    "test:dev:single": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
+
+    "test:dev": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",
+    "test:qa": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "devDependencies": {
+    "allure-cucumberjs": "^3.2.2",
+    "allure-commandline": "^2.17.2",
+    "@axe-core/playwright": "4.10.1",
+    "@cucumber/cucumber": "11.0.1",
+    "@cucumber/pretty-formatter": "1.0.1",
+    "@playwright/test": "1.51.1",
+    "@types/chai": "5.0.1",
+    "@types/node": "22.7.5",
+    "axe-html-reporter": "2.2.11",
+    "axios": "1.8.2",
+    "chai": "4.5.0",
+    "chalk": "4.1.2",
+    "cross-env": "7.0.3",
+    "csv-parse": "^5.6.0",
+    "csv-parser": "3.2.0",
+    "cucumber-html-reporter": "6.0.0",
+    "dotenv": "16.4.5",
+    "fs-extra": "11.2.0",
+    "lighthouse": "12.5.1",
+    "oracledb": "6.7.1",
+    "pally": "0.2.3",
+    "pdf-parse": "1.1.1",
+    "perf_hooks": "^0.0.1",
+    "playwright": "1.51.1",
+    "playwright-zephyr": "1.2.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.6.3",
+    "winston": "3.15.0",
+    "zephyr-scale-results-publisher": "1.1.4"
+  }
+}

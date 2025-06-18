@@ -1,0 +1,100 @@
+name: API
+on:
+  # schedule: #Schedule block MUST be included here to hold the crons to be used on the jobs
+  #   - cron: "0 10 * * *" #Every day at 6AM EST
+  #   - cron: "0 22 * * *" #Every day at 6PM EST
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: "Select the target environment"
+        required: true
+        options:
+          - dev
+          - qa
+
+concurrency:
+  group: api
+  cancel-in-progress: false
+
+jobs:
+  api:
+    timeout-minutes: 120
+    runs-on: sw-ubuntu-latest
+    env:
+      CodyUser: ${{secrets.MSO_QA_USERNAME}}
+      CodyPass: ${{secrets.MSO_QA_PASSWORD}}
+
+    steps:
+      - name: Set workspace owner
+        uses: sherwin-williams-co/sw-set-workspace-owner@main
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright Browsers
+        run: |
+          npx playwright install --with-deps
+          npx playwright install --force msedge
+
+      - name: Run MSO API test on ${{ github.event.inputs.environment }}
+        run: |
+          export NODE_TLS_REJECT_UNAUTHORIZED=0 
+            npm run test:${{ github.event.inputs.environment || 'dev' }}:api
+
+      - name: Copy Landing Page
+        if: always()
+        run: cp -rf index.html ./test-results/index.html
+
+      - name: Upload Screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MSO End to End
+          path: test-results/
+          retention-days: 30
+
+      - name: Setup Pages
+        if: github.ref == 'refs/heads/main' && always()
+        uses: actions/configure-pages@v5
+
+      - name: Upload Results Artifact
+        if: github.ref == 'refs/heads/main' && always()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./test-results/"
+          retention-days: 30
+
+      - name: Post to Teams Webhook
+        if: success() || failure()
+        run: |
+          curl -X POST "${{ secrets.TEAMS_FLOW_URL }}" \
+          -H "Content-Type: application/json" \
+          -d @card.json
+
+  deploy-coverage:
+    if: github.ref == 'refs/heads/main' && always()
+    needs: api
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

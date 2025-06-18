@@ -1,0 +1,83 @@
+{
+  "gcpCreateBatch": {
+    "formulaId": 109523033,
+    "targetIngredients": [
+      {
+        "order": 1,
+        "materialId": 1399,
+        "quantity": 43.51,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      },
+      {
+        "order": 2,
+        "materialId": 1331,
+        "quantity": 34.98,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      },
+      {
+        "order": 3,
+        "materialId": 1015,
+        "quantity": 20.92,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      },
+      {
+        "order": 4,
+        "materialId": 1632,
+        "quantity": 0.57,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      }
+    ],
+    "actualIngredients": [
+      {
+        "order": 1,
+        "materialId": 1390,
+        "quantity": 43.51,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      },
+      {
+        "order": 2,
+        "materialId": 1331,
+        "quantity": 34.98,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      },
+      {
+        "order": 3,
+        "materialId": 1015,
+        "quantity": 20.92,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      },
+      {
+        "order": 4,
+        "materialId": 1632,
+        "quantity": 0.57,
+        "unitOfMeasureAbbreviation": "g",
+        "cycle": 1
+      }
+    ],
+    "targetQuantity": 0,
+    "targetUom": "g",
+    "mixRatioId": 0,
+    "targetAmount": 100,
+    "orderNumber": "VenkattestMSO",
+    "customerInformation": "VenkattestMSO",
+    "laborHours": 10
+  },
+  "gcpCreateBatch_headers": {
+    "Content-Type": "application/json",
+    "userId": 49759,
+    "orgID": 41505
+  },
+  "gcpGetBatchDetails": {
+    "batchId": 1234
+  },
+  "initiateBatch": {
+    "formulaNumber": ""
+  }
+}
