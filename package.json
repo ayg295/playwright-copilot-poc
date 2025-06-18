@@ -7,9 +7,10 @@
   "scripts": {
     "pretest": "npx ts-node src/helper/reports/init.ts",
 
-    "test:qa:e2e": "npm run pretest && cross-env ENV=qa.local HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
+    "test:qa:e2e": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
+    "test:dev:e2e": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
 
-    "test:dev:api": "npm run pretest && cross-env ENV=dev.local HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
+    "test:dev:api": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
     "test:qa:api": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
 
     "test:qa:single": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
