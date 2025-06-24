@@ -8,6 +8,7 @@ import ZephyrToken from "../wrapper/zephyrHelper";
 import TokenPage from "./apiPage/tokenApiPage";
 import GeneralApiPage from "./apiPage/genericApiPage";
 import LoginPage from "./uiPage/loginPage";
+import SearchPage from "./uiPage/searchPage";
 
 import Formuladb from "./db/formuladbPage";
 import Paneldb from "./db/paneldbPage";
@@ -22,6 +23,7 @@ let zephyrPage: ZephyrToken
 
 //  UI
 let loginPage: LoginPage;
+let searchPage: SearchPage;
 
 
 // API
@@ -52,7 +54,8 @@ export const setCurrPage = (page) => {
     // UI Pages //
     loginPage = new LoginPage(page)
     assertPage = new AssertPage(page)
-    wrapperPage = new ActionHelper(page);
+    wrapperPage = new ActionHelper(page)
+    searchPage = new SearchPage(page)
     //axePage = new AccessibilityHelper(page)
 
     // API Pages //
@@ -79,5 +82,6 @@ export {
     paneldb,
     genApiPage,
     tokenPage,
+    searchPage
 
 };

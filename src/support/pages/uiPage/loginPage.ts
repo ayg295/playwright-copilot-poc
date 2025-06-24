@@ -35,7 +35,7 @@ export default class LoginPage extends PlaywrightWrapper {
 
   async goToMsoLoginPage() {
     //console.log(chalk.green(process.env.BASEURL)
-    await this.navigateTo(process.env.BASEURL);
+    await this.navigateTo(process.env.login);
     await this.page.waitForTimeout(4000)
   }
 
