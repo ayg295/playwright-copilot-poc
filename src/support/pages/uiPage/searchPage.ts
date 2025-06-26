@@ -12,7 +12,7 @@ export default class SearchPage {
         formulaSearch: "#«Rcqdahtrlb»", //id
         searchButton: "Search", //text
         searchButtonRole: "Search", //text
-        formulaResultsGrid: "grid", //role
+        formulaResultsGrid: '[class="MuiDataGrid-main mui-1f0pawm"]', //if role grid
         compareCheckboxes: '[type="checkbox"][name="select_row"]', //locator
         compareButton: 'Compare' //text
     }

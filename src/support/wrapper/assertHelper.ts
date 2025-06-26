@@ -150,73 +150,95 @@ export default class AssertPage {
     async toBeVisible(locator: string, index = 0) {
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toBeVisible({ timeout: 5000 });
+        const isVisible = await element.isVisible({ timeout: 5000 });
+        if (!isVisible) {
+            throw new Error(`Element with locator "${locator}" is not visible.`);
+        }
     }
     // To check element visible true using TestId
     async toBeVisibleByTestId(locator: string, index = 0) {
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toBeVisible({ timeout: 5000 });
+        const isVisible = await element.isVisible({ timeout: 5000 });
+        if (!isVisible) {
+            throw new Error(`Element with TestId "${locator}" is not visible.`);
+        }
     }
     // To check element visible true using Role
     async toBeVisibleByRole(role, locator: string | RegExp, index = 0) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500)
-        await expect(element).toBeVisible({ timeout: 5000 });
-        console.log(chalk.green(`Element is Visible: ${locator}`))
+        await this.page.waitForTimeout(1500);
+        const isVisible = await element.isVisible({ timeout: 5000 });
+        if (!isVisible) {
+            throw new Error(`Element with role "${role}" and locator "${locator}" is not visible.`);
+        }
     }
 
     // To check element not visible exists using Role
     async notToBeVisibleByRole(role, locator: string | RegExp, index = 0) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).not.toBeVisible({ timeout: 5000 });
-        console.log(chalk.green(`Element not Visible: ${locator}`))
+        const isVisible = await element.isVisible({ timeout: 5000 });
+        if (isVisible) {
+            throw new Error(`Element with role "${role}" and locator "${locator}" is visible, but it should not be.`);
+        }
     }
 
     // To check element not visible  exists using locator
     async notToBeVisible(locator: string, index = 0) {
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).not.toBeVisible({ timeout: 5000 });
-        console.log(chalk.green(`Element not Visible: ${locator}`))
+        const isVisible = await element.isVisible({ timeout: 5000 });
+        if (isVisible) {
+            throw new Error(`Element with locator "${locator}" is visible, but it should not be.`);
+        }
     }
     // To check element not visible  exists using TestId
     async notToBeVisibleByTestId(locator: string, index = 0) {
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).not.toBeVisible({ timeout: 5000 });
-        console.log(chalk.green(`Element not Visible: ${locator}`))
+        const isVisible = await element.isVisible({ timeout: 5000 });
+        if (isVisible) {
+            throw new Error(`Element with TestId "${locator}" is visible, but it should not be.`);
+        }
     }
 
     // To check element is disabled using Locator
     async toBeDisabled(locator: string, index = 0) {
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toBeDisabled({ timeout: 5000 });
-        console.log(chalk.green('Element is disabled:', element));
+        const isDisabled = await element.isDisabled({ timeout: 5000 });
+        if (!isDisabled) {
+            throw new Error(`Element with locator "${locator}" is not disabled.`);
+        }
     }
     // To check element is disabled using TestId
     async toBeDisabledByTestId(locator: string, index = 0) {
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toBeDisabled({ timeout: 5000 });
-        console.log(chalk.green('Element is disabled:', locator));
+        const isDisabled = await element.isDisabled({ timeout: 5000 });
+        if (!isDisabled) {
+            throw new Error(`Element with TestId "${locator}" is not disabled.`);
+        }
     }
     // To check element is disabled using Role
     async toBeDisabledByRole(role, locator: string | RegExp, index = 0) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toBeDisabled({ timeout: 5000 });
-        console.log(chalk.green('Element is disabled:', locator));
+        const isDisabled = await element.isDisabled({ timeout: 5000 });
+        if (!isDisabled) {
+            throw new Error(`Element with role "${role}" and locator "${locator}" is not disabled.`);
+        }
     }
 
     // To check element is checked using Locator
     async toBeChecked(locator: string, index = 0) {
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toBeChecked({ timeout: 5000 })
-        console.log(chalk.green('Element is checked:', element));
+        const isChecked = await element.isChecked({ timeout: 5000 });
+        if (!isChecked) {
+            throw new Error(`Element with locator "${locator}" is not checked.`);
+        }
     }
 
 

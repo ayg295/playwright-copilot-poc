@@ -1,4 +1,4 @@
-@single
+@e2e
 Feature:MSO Formula Search
 #======== Search ==================================================================
 # Formula Search
