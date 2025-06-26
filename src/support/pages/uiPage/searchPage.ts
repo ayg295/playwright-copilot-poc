@@ -1,43 +1,38 @@
 import { type Locator, expect } from "@playwright/test";
 import { Page } from "@playwright/test";
-import { assertPage, wrapperPage } from "../basePage";
+import { assertHelper, actionHelper } from "../basePage";
 import PlaywrightWrapper from "../../wrapper/actionHelper";
 import chalk from "chalk";
 
-
-export default class SearchPage extends PlaywrightWrapper {
-
-    readonly page: Page;
-    readonly formulaSearch: Locator;
-    readonly searchButton: Locator;
-    readonly formulaResultsGrid: Locator;
-    readonly compareCheckboxes: Locator;
-    readonly compareButton: Locator;
-
-    constructor(page: Page) {
-        super(page)
-        this.page = page;
-        this.formulaSearch = page.locator("#«Rcqdahtrlb»");
-        this.searchButton = page.locator('button', { hasText: "Search" });
-        this.searchButton =  page.getByRole('button', { name: "Search" });
-        this.formulaResultsGrid = page.getByRole('grid');
-        this.compareCheckboxes = page.locator('[type="checkbox"][name="select_row"]');
-        this.compareButton = page.getByRole('button', { name: 'Compare' });
+export default class SearchPage {
+ 
+    constructor(private page: Page) { }
+ 
+    private Elements = {
+        formulaSearch: "#«Rcqdahtrlb»", //id
+        searchButton: "Search", //text
+        searchButtonRole: "Search", //text
+        formulaResultsGrid: "grid", //role
+        compareCheckboxes: '[type="checkbox"][name="select_row"]', //locator
+        compareButton: 'Compare' //text
     }
-
+ 
     async goto() {
-        await this.navigateTo(process.env.formula_search);
+        await actionHelper.navigateTo(process.env.formula_search);
     }
-
+ 
     async searchFormulaByText(search_text) {
-        await this.formulaSearch.fill(search_text);
-        await this.searchButton.click();
+        await actionHelper.enterTextByLocator(this.Elements.formulaSearch, search_text)
+        await actionHelper.clickByRole('button', this.Elements.searchButton)
     }
-
+ 
     async compareFirstTwoFormulas() {
-        await this.compareCheckboxes.first().click()
-        await this.compareCheckboxes.locator('nth=1').click()
-        await this.compareButton.click()
+        await actionHelper.checkByLocator(this.Elements.compareCheckboxes, 0)
+        await actionHelper.checkByLocator(this.Elements.compareCheckboxes, 1)
+        await actionHelper.clickByRole('button', this.Elements.compareButton);
     }
 
+    async getElements() {
+        return this.Elements;
+    }
 }

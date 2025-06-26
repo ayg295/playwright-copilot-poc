@@ -1,5 +1,5 @@
 import { expect, Page } from "@playwright/test";
-import { createPageObject, wrapperPage } from "../pages/basePage";
+import { createPageObject, actionHelper } from "../pages/basePage";
 import { storeResponse } from "./JsonHelper";
 import fs from "fs";
 import path from 'path';
@@ -78,7 +78,7 @@ export default class ActionHelper {
             this.page.waitForResponse(
                 res => res.url().includes(fullUrl) && res.status() === 200, { timeout: 30000 }),
             (async () => {
-                const selector = await wrapperPage.getLocator(classPage, locator);
+                const selector = await actionHelper.getLocator(classPage, locator);
                 await this.page.locator(`button:text("${selector}")`).click();
             })
         ]);
@@ -138,14 +138,14 @@ export default class ActionHelper {
 
     // Click any element $() is ElementHandles
     async click(selector: string | RegExp, index = 0, timeout = 5000) {
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
         const element = await this.getElement(selector, index);
         await element.click({ timeout: timeout });
     }
 
     // Click any element using Locator
     async clickByLocator(selector: string, index = 0, timeout = 5000) {
-        await wrapperPage.waitforLoadPage();
+        await actionHelper.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
@@ -156,7 +156,7 @@ export default class ActionHelper {
 
     // Click any element using Locator
     async clickByText(name: string | RegExp, index = 0, timeout = 5000) {
-        await wrapperPage.waitforLoadPage();
+        await actionHelper.waitforLoadPage();
         const element = this.page.getByText(name).nth(index);
         if (!(await element.count())) {
             throw new Error(`Element not found for text: ${name} at index: ${index}`);
@@ -223,7 +223,7 @@ export default class ActionHelper {
 
     // Get Element by Locator for next action
     async getByLocator(selector: string, index = 0, timeout = 5000) {
-        await wrapperPage.waitforLoadPage();
+        await actionHelper.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
@@ -684,7 +684,7 @@ export default class ActionHelper {
 
     async reloadPage() {
         await this.page.reload({ timeout: 30000 });
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
     }
 
     async takeScreenshot({ pickle }) {

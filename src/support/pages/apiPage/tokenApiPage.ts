@@ -1,5 +1,5 @@
 import axios, { AxiosRequestConfig } from 'axios';
-import { apiHelper, wrapperPage } from '../basePage';
+import { apiHelper, actionHelper } from '../basePage';
 import { readJson, storeResponse, } from '../../wrapper/JsonHelper';
 import { DataTable } from '@cucumber/cucumber';
 

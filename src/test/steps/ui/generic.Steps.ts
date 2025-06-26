@@ -1,23 +1,23 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { assertPage, loginPage, wrapperPage } from "../../../support/pages/basePage";
+import { assertHelper, loginPage, actionHelper } from "../../../support/pages/basePage";
 
 
 Then('I am on {string} page', async function (page_name) {
-  await assertPage.toHaveTitle(page_name);
-  await wrapperPage.waitforLoadPage();
+  await assertHelper.toHaveTitle(page_name);
+  await actionHelper.waitforLoadPage();
 });
 
 Then('the url contains {string}', async function (url: string) {
-  await assertPage.toContainURL(url)
+  await assertHelper.toContainURL(url)
 })
 
 Then('I should be seeing {string} Heading for {string} page', async function (message, locator) {
-  await wrapperPage.waitforLoadPage()
-  await assertPage.alertDialogHeading('heading', locator, message)
+  await actionHelper.waitforLoadPage()
+  await assertHelper.alertDialogHeading('heading', locator, message)
 })
 
 Given('I force wait for {int} ms', async function (int: number) {
-  await wrapperPage.forceWait(int)
+  await actionHelper.forceWait(int)
   await loginPage.waitforLoadPage()
 })
 
@@ -26,33 +26,33 @@ Given('I wait for the page to be loaded', async function () {
 })
 
 Then('I refresh browser', async function () {
-  await wrapperPage.reloadPage()
+  await actionHelper.reloadPage()
   await loginPage.waitforLoadPage()
 })
 
 Then('I press {string} key', async function (press: string) {
-  await wrapperPage.pressKeyboard(press)
+  await actionHelper.pressKeyboard(press)
   await loginPage.waitforLoadPage()
 })
 
 Then('I close any new tabs', async function () {
-  await wrapperPage.closeExtraTabs();
+  await actionHelper.closeExtraTabs();
 })
 
 Then('I navigate to {string}', async function (url) {
   const toUrl = process.env[url];
-  await wrapperPage.navigateTo(toUrl);
-  await wrapperPage.waitforLoadPage();
+  await actionHelper.navigateTo(toUrl);
+  await actionHelper.waitforLoadPage();
 })
 
 When('I download the file using locator {string}', async function (locator) {
-await wrapperPage.downloadFile(locator)
+await actionHelper.downloadFile(locator)
 })
 
 Given('I verify downloaded file {string}', async function (fileName) {
-  await wrapperPage.verifyFileDownload(fileName)
+  await actionHelper.verifyFileDownload(fileName)
 })
 
 Then('I should be seeing following results Columns', async function (data) {
-  await assertPage.checkColumns(data)
+  await assertHelper.checkColumns(data)
 })

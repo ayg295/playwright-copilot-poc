@@ -1,5 +1,5 @@
 import { expect, Page } from "@playwright/test";
-import { wrapperPage } from "../pages/basePage";
+import { actionHelper } from "../pages/basePage";
 import chalk from "chalk";
 
 
@@ -16,7 +16,7 @@ export default class AssertPage {
 
     // To verify text/message/warning based on Locator 
     async verifyText(selector: string | RegExp, expectedText: string, index: number = 0) {
-        const element = await wrapperPage.getElement(selector, index);
+        const element = await actionHelper.getElement(selector, index);
         await this.page.waitForTimeout(1500)
         const actualText = await element.textContent({ timeout: 5000 });
         if (actualText?.trim() !== expectedText) {
@@ -70,10 +70,10 @@ export default class AssertPage {
     }
 
     async checkColumns(datatable) {
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
         const data = datatable.hashes();
         for (let i = 0; i < data.length; i++) {
-            const column = await wrapperPage.getTextByRole('columnheader', `${data[i]["Header"]}`)
+            const column = await actionHelper.getTextByRole('columnheader', `${data[i]["Header"]}`)
             expect(column).toBe(data[i]["Header"]);
             console.log(chalk.green(`${column} Header is Available`))
         }
@@ -221,7 +221,7 @@ export default class AssertPage {
 
 
     async toHaveText(locator: string, expText: string, index = 0) {
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
         await expect(element).toHaveText(expText)
@@ -229,7 +229,7 @@ export default class AssertPage {
     }
 
     async toHaveTextByTestId(locator: string, expText: string, index = 0) {
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
         await expect(element).toHaveText(expText)
@@ -237,7 +237,7 @@ export default class AssertPage {
     }
 
     async toHaveTextByRole(role, locator: string | RegExp, expText: string, index = 0) {
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
         const element = this.page.getByRole(role, { name: locator }).nth(index);
         await this.page.waitForTimeout(1500)
         await expect(element).toHaveText(expText)
@@ -245,7 +245,7 @@ export default class AssertPage {
     }
 
     async alertDialogHeading(role = 'heading', locator: string | RegExp, expText: string) {
-        await wrapperPage.waitforLoadPage()
+        await actionHelper.waitforLoadPage()
         const text = await this.toHaveTextByRole(role, locator, expText)
         console.log(chalk.green(`Page Heading: ${text}`))
     }
