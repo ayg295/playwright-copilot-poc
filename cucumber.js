@@ -21,12 +21,11 @@ module.exports = {
       `html:test-results/${reportFilename}.html`,
       `json:test-results/${reportFilename}.json`,
       "@cucumber/pretty-formatter",
-      //if you want to use Allure reporting uncomment the below
-      "allure-cucumberjs/reporter"
+      "progress",
+      "allure-cucumberjs/reporter:live"
     ],
     formatOptions: {
       colorEnabled: true,
-      //if you want to use Allure reporting uncomment the below
       resultsDir: "test-results/allure-results"
     }
   }
