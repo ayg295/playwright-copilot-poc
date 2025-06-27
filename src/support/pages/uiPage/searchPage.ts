@@ -9,10 +9,9 @@ export default class SearchPage {
     constructor(private page: Page) { }
  
     private Elements = {
-        formulaSearch: "#«Rcqdahtrlb»", //id
+        formulaSearch: '[type="text"]', //locator
         searchButton: "Search", //text
-        searchButtonRole: "Search", //text
-        formulaResultsGrid: '[class="MuiDataGrid-main mui-1f0pawm"]', //if role grid
+        formulaResultsGrid: "grid", //role
         compareCheckboxes: '[type="checkbox"][name="select_row"]', //locator
         compareButton: 'Compare' //text
     }

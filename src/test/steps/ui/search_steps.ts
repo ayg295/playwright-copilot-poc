@@ -1,5 +1,6 @@
-import { Then, When } from "@cucumber/cucumber";
-import { assertHelper, actionHelper, searchPage } from "../../../support/pages/basePage";
+import { Given, Then, When } from "@cucumber/cucumber";
+import { assertHelper, loginPage, actionHelper, searchPage } from "../../../support/pages/basePage";
+import { expect } from "@playwright/test";
 
 
 When('I visit the formula search page', async function () {
