@@ -354,10 +354,10 @@ export default class ActionHelper {
     // Type in to any textbox using Locator
     async enterTextByLocator(selector: string, text: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.fill(text);
     }
 

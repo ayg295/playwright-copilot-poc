@@ -147,14 +147,12 @@ export default class AssertPage {
     }
 
     // To check element visible true using Locator
-    async toBeVisible(locator: string, index = 0) {
+    async toBeVisible(locator: string, index = 0, timeout = 10000) {
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        const isVisible = await element.isVisible({ timeout: 5000 });
-        if (!isVisible) {
-            throw new Error(`Element with locator "${locator}" is not visible.`);
-        }
+        await expect(element).toBeVisible({ timeout: timeout })
     }
+
     // To check element visible true using TestId
     async toBeVisibleByTestId(locator: string, index = 0) {
         const element = this.page.getByTestId(locator).nth(index);

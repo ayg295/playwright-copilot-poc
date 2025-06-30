@@ -1,10 +1,11 @@
-import { Given, Then, When } from "@cucumber/cucumber";
+import { Given, Then, When, } from "@cucumber/cucumber";
 import { assertHelper, loginPage, actionHelper, searchPage } from "../../../support/pages/basePage";
 import { expect } from "@playwright/test";
+import { assert } from "console";
 
 
 When('I visit the formula search page', async function () {
-    await searchPage.goto()
+    await searchPage.goto();
 })
 
 Then('I search for {string}', async function (search_text) {
@@ -12,7 +13,20 @@ Then('I search for {string}', async function (search_text) {
 });
 
 Then('the formula results should be displayed', async function () {
-    await assertHelper.toBeVisibleByRole('grid', searchPage.getElements()['formulaResultsGrid']);
+    await assertHelper.toBeVisible((await searchPage.getElements()).formulaResultsGrid);
+});
+
+When('I click on the result with formula number {string}', async function (formula_number) {
+    await actionHelper.clickByLocator(`[role="gridcell"][title="${formula_number}"]`);
+});
+
+Then('the formula flyout should be displayed', async function () {
+    await assertHelper.toBeVisible((await searchPage.getElements()).formulaFlyoutHeader, undefined, 15_000);
+    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
+});
+
+When('I close the flyout', async function () {
+    await actionHelper.clickByLocator((await searchPage.getElements()).closeFlyoutButton);
 });
 
 When('I compare the first two formulas', async function () {
@@ -20,5 +34,10 @@ When('I compare the first two formulas', async function () {
 });
 
 Then('the compare formula modal should be displayed', async function () {
-    await actionHelper.page.waitForTimeout(10000)
+    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0);
+    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 1);
+});
+
+When('I add the repair order {string} from the header', async function (repair_order) {
+    await searchPage.addRepairOrder(repair_order);
 });

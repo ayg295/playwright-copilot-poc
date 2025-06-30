@@ -9,11 +9,26 @@ export default class SearchPage {
     constructor(private page: Page) { }
  
     private Elements = {
-        formulaSearch: '[type="text"]', //locator
+        // Buttons
+        addRepairOrderButton: '[id="add-repair-order"]', //locator
+        attachRepairOrderButton: 'Attach Repair Order', //text
+        closeFlyoutButton: '[type="button"][name="close"]', //locator
+        compareButton: 'Compare', //text
         searchButton: "Search", //text
-        formulaResultsGrid: "grid", //role
+        
+        // Inputs
+        formulaSearch: '[type="text"]', //locator
+        repairOrderDropdown: '[role="combobox"][type="text"]', //locator
+
+        // Checkboxes
         compareCheckboxes: '[type="checkbox"][name="select_row"]', //locator
-        compareButton: 'Compare' //text
+
+        // Tables
+        formulaResultsGrid: '[role="grid"]', //locator
+        ingredientList: '[class="gcp-ingredient-table"]', //locator
+
+        // Headers
+        formulaFlyoutHeader: '[class="FormulaDetailsFlyoutBody_formula-details-label__aDplh"]', //locator
     }
  
     async goto() {
@@ -21,14 +36,21 @@ export default class SearchPage {
     }
  
     async searchFormulaByText(search_text) {
-        await actionHelper.enterTextByLocator(this.Elements.formulaSearch, search_text)
-        await actionHelper.clickByRole('button', this.Elements.searchButton)
+        await actionHelper.enterTextByLocator(this.Elements.formulaSearch, search_text);
+        await actionHelper.clickByRole('button', this.Elements.searchButton);
     }
  
     async compareFirstTwoFormulas() {
-        await actionHelper.checkByLocator(this.Elements.compareCheckboxes, 0)
-        await actionHelper.checkByLocator(this.Elements.compareCheckboxes, 1)
+        await actionHelper.checkByLocator(this.Elements.compareCheckboxes, 0);
+        await actionHelper.checkByLocator(this.Elements.compareCheckboxes, 1);
         await actionHelper.clickByRole('button', this.Elements.compareButton);
+    }
+
+    async addRepairOrder(repair_order) {
+        await actionHelper.clickByLocator(this.Elements.addRepairOrderButton);
+        await actionHelper.enterTextByLocator(this.Elements.repairOrderDropdown, repair_order);
+        await actionHelper.clickByLocator('[role="option"]');
+        await actionHelper.clickByRole('button', this.Elements.attachRepairOrderButton);
     }
 
     async getElements() {

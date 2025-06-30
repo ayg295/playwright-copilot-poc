@@ -13,6 +13,15 @@ Feature:MSO Formula Search
     And I search for 'Test'
     Then the formula results should be displayed
 
+  Scenario: I add a repair order on search results
+    When I add the repair order '1112222' from the header
+  # Then the repair order '1112222' should be displayed in the header
+
+  Scenario: I view the formula flyout
+    When I click on the result with formula number '101958100'
+    Then the formula flyout should be displayed
+    And I close the flyout
+
   Scenario: I compare formulas
     When I compare the first two formulas
     Then the compare formula modal should be displayed
