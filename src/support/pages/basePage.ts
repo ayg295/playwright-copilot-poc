@@ -13,6 +13,7 @@ import SearchPageOld from "./uiPage/searchPageOld";
 
 import Formuladb from "./db/formuladbPage";
 import Paneldb from "./db/paneldbPage";
+import CreateBatchPage from "./uiPage/batchPage";
 //import AccessibilityHelper from "../../wrapper/accessibilityHelper";
 
 
@@ -25,6 +26,7 @@ let zephyrPage: ZephyrToken
 //  UI
 let loginPage: LoginPage;
 let searchPage: SearchPage;
+let createBatchPage: CreateBatchPage;
 let searchPageOld: SearchPageOld;
 
 
@@ -58,6 +60,7 @@ export const setCurrPage = (page) => {
     assertHelper = new AssertHelper(page)
     actionHelper = new ActionHelper(page)
     searchPage = new SearchPage(page)
+    createBatchPage = new CreateBatchPage(page)
     searchPageOld = new SearchPageOld(page)
     //axePage = new AccessibilityHelper(page)
 
@@ -86,6 +89,7 @@ export {
     genApiPage,
     tokenPage,
     searchPage,
+    createBatchPage,
     searchPageOld
 
 };

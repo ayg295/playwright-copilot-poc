@@ -53,7 +53,7 @@ export default class SearchPage {
         await actionHelper.clickByRole('button', this.Elements.attachRepairOrderButton);
     }
 
-    async getElements() {
-        return this.Elements;
-    }
+  async getElements() {
+    return this.Elements;
+  }
 }

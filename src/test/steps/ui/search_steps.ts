@@ -1,5 +1,5 @@
 import { Given, Then, When, } from "@cucumber/cucumber";
-import { assertHelper, loginPage, actionHelper, searchPage } from "../../../support/pages/basePage";
+import { assertHelper, loginPage, actionHelper, searchPage, createBatchPage } from "../../../support/pages/basePage";
 import { expect } from "@playwright/test";
 import { assert } from "console";
 
@@ -31,6 +31,10 @@ When('I close the flyout', async function () {
 
 When('I compare the first two formulas', async function () {
     await searchPage.compareFirstTwoFormulas();
+});
+
+Then('I click on {string} {string} for batch', async function ( button, role) {
+  await actionHelper.clickByRole(role, await createBatchPage.getElements()[button]);
 });
 
 Then('the compare formula modal should be displayed', async function () {
