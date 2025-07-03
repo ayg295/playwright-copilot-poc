@@ -15,7 +15,8 @@ export default class SearchPage {
         closeFlyoutButton: '[type="button"][name="close"]', //locator
         compareButton: 'Compare', //text
         searchButton: "Search", //text
-        
+        mixABatchButton: '[aria-label="mix-a-batch"]',
+
         // Inputs
         formulaSearch: '[type="text"]', //locator
         repairOrderDropdown: '[role="combobox"][type="text"]', //locator
@@ -53,7 +54,7 @@ export default class SearchPage {
         await actionHelper.clickByRole('button', this.Elements.attachRepairOrderButton);
     }
 
-  async getElements() {
-    return this.Elements;
-  }
+    async getElements() {
+        return this.Elements;
+    }
 }

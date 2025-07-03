@@ -45,3 +45,7 @@ Then('the compare formula modal should be displayed', async function () {
 When('I add the repair order {string} from the header', async function (repair_order) {
     await searchPage.addRepairOrder(repair_order);
 });
+
+Then('I select Mix Batch button on first formula', async function () {
+  await actionHelper.clickByLocator((await searchPage.getElements()).mixABatchButton, 0); 
+})

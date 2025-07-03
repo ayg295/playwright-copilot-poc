@@ -9,17 +9,13 @@ export default class CreateBatchPage {
   constructor(private page: Page) {}
 
   private Elements = {
-    formulaSearch: "#«Rcqdahtrlb»", //id
-    searchButton: "Search", //text
-    searchButtonRole: "Search", //text
-    formulaResultsGrid: "grid", //role
-    compareCheckboxes: '[type="checkbox"][name="select_row"]', //locator
-    compareButton: "Compare", //text
-    recordasmixedButton: "record as mixed", //text
-    mixabatchButton: "Mix a Batch", //text
-    successMessage: "//p[normalize-space()='Completed Mix']",
-    mixabatch: "MIX A BATCH", //Role
-    mixbatchtext: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]' //text
+    //buttons
+    recordAsMixedButton: "record as mixed", //button
+    mixBatchButton: "MIX A BATCH", //button
+
+    //messages
+    successMessageText: "//p[normalize-space()='Completed Mix']",//text
+    mixBatchText: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]' //text
   };
 
   async getElements() {
@@ -30,20 +26,20 @@ export default class CreateBatchPage {
     await actionHelper.navigateTo(process.env.create_batch);
   }
 
-  async selectrecordasmixed() {
-    await actionHelper.clickByRole("button", this.Elements.recordasmixedButton);
+  async selectRecordAsMixed() {
+    await actionHelper.clickByRole("button", this.Elements.recordAsMixedButton,undefined,undefined,10000);
   }
 
   async verifyCloseBatchMSG(msg: string) {
-    await assertHelper.toHaveText(this.Elements.successMessage, msg);
+    await assertHelper.toHaveText(this.Elements.successMessageText, msg,undefined,10000);
   }
 
   async clickMixBatchByUFN(ufn) {
     await (await this.page.locator(`[data-id="${ufn}"]`))
-      .getByRole("button", { name: this.Elements.mixabatch })
+      .getByRole("button", { name: this.Elements.mixBatchButton})
       .click();
   }
-  async verifymixbatchtext(msg: string) {
-    await assertHelper.toHaveText(this.Elements.mixbatchtext, msg);
+  async verifyMixBatchText(msg: string) {
+    await assertHelper.toHaveText(this.Elements.mixBatchText, msg);
   }
 }
