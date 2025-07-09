@@ -17,12 +17,11 @@ module.exports = {
     requireModule: ["ts-node/register"],
     failFast: false,
     format: [
+      "allure-cucumberjs/reporter:live",// Allure Reports
       "progress-bar",
-      `html:test-results/${reportFilename}.html`,
-      `json:test-results/${reportFilename}.json`,
-      "@cucumber/pretty-formatter",
-      "progress",
-      "allure-cucumberjs/reporter:live"
+      // `html:test-results/${reportFilename}.html`,// uncomment if you want to use cucumber reports
+      // `json:test-results/${reportFilename}.json`,// uncomment if you want to use cucumber reports
+      "@cucumber/pretty-formatter"
     ],
     formatOptions: {
       colorEnabled: true,
