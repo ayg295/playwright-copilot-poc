@@ -17,7 +17,10 @@
     "test:dev:single": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
 
     "test:dev": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",
-    "test:qa": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js"
+    "test:qa": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",
+
+    "test:qa:mobile": "npm run pretest && cross-env ENV=qa MODE=mobile MOBILE=iPhone12 HEADLESS=false cucumber-js --config=cucumber.js --tags @mobile"
+
   },
   "keywords": [],
   "license": "ISC",

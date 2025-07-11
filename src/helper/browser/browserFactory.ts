@@ -19,4 +19,28 @@ export const invokeBrowser = () => {
             throw new Error("Please set the proper browser!")
     }
 
-}  
+}
+
+export const getMobileDeviceOptions = () => {
+    //if (!device) device = 'iPhone 12';
+    const device = process.env.MOBILE || "iPhone 12";
+    const normalized = device.replace(/\s+/g, '').toLowerCase();
+    //console.log(normalized)
+    switch (normalized) {
+        case 'iphone12':
+            return ['iPhone 12'];;
+        case 'iphone14pro':
+            return ['iPhone 14 Pro'];;
+        case 'pixel5':
+            return ['Pixel 5'];;
+        case 'pixel8':
+            return ['Pixel 8'];;
+        case 'galaxys9+':
+            return ['Galaxy S9+'];;
+        case 'galaxys20ultra':
+            return ['Galaxy S20 Ultra'];;
+        default:
+            throw new Error('Unsupported device type: ' + device);
+    }
+
+};

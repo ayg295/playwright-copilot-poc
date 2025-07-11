@@ -1,6 +1,6 @@
 import { BeforeAll, AfterAll, Before, After, Status, setDefaultTimeout, ITestCaseHookParameter } from "@cucumber/cucumber";
-import { Browser, BrowserContext, Page } from "@playwright/test";
-import { invokeBrowser } from "./browser/browserFactory";
+import { Browser, BrowserContext, devices, Page } from "@playwright/test";
+import { getMobileDeviceOptions, invokeBrowser } from "./browser/browserFactory";
 import { getEnv } from "./env/env";
 import { setCurrPage, zephyrPage } from "../support/pages/basePage";
 import chalk from "chalk";
@@ -18,24 +18,34 @@ setDefaultTimeout(125000)
 
 // Open the browser and page once for all tests (for UI tests)
 BeforeAll(async function () {
-    getEnv();
-    console.log(chalk.green("Running global setup..."));
-    // Initialize browser for UI tests
+    getEnv(); // Load environment variables or configurations
+    console.log(("Running global setup..."));
+
+    // Initialize the browser instance
     browser = await invokeBrowser();
-    context = await browser.newContext({
-        viewport: {
-            width: 1530,
-            height: 800,
-        },
-        ignoreHTTPSErrors: true,
-        // recordVideo: {
-        //     dir: "test-results/videos",
-        // },
-        acceptDownloads: true,
-    });
+    const mode = process.env.MODE || 'desktop'; // Default to desktop mode if not specified
+    // Check if the mode is set to 'mobile' and configure the browser context accordingly
+    if (mode === 'mobile') {
+        const deviceOption = getMobileDeviceOptions(); // Retrieve mobile device options
+        context = await browser.newContext({ ...devices[`${deviceOption}`], isMobile: true }); // Create a mobile-specific context
+    } else {
+        // Create a new browser context with specific options
+        context = await browser.newContext({
+            viewport: {
+                width: 1530,
+                height: 800, // Set viewport dimensions
+            },
+            ignoreHTTPSErrors: true, // Ignore HTTPS errors
+            acceptDownloads: true, // Enable file downloads
+        })
+    }
+    // Create a new page in the browser context
     page = await context.newPage();
-    setCurrPage(page)
-    console.log(chalk.green("Global setup completed."));
+
+    // Set the current page for use in other parts of the application
+    setCurrPage(page);
+
+    console.log(("Global setup completed."));
 
     const loggedRequests = new Set<string>(); // Avoid duplicate logging
     page.on('response', async (response) => {
@@ -54,8 +64,6 @@ Before(async function (scenario: ITestCaseHookParameter) {
 });
 
 
-
-// After({ tags: "not @api" }, async function ({ pickle, result }: ITestCaseHookParameter)
 
 After({ tags: 'not @api' }, async function (scenario: ITestCaseHookParameter) {
     errorMessage = []
