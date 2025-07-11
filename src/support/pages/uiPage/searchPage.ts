@@ -10,12 +10,13 @@ export default class SearchPage {
  
     private Elements = {
         // Buttons
-        addRepairOrderButton: '[id="add-repair-order"]', //locator
+        addRepairOrderButton: '[data-testid="add-repair-order"]', //locator
         attachRepairOrderButton: 'Attach Repair Order', //text
         closeFlyoutButton: '[type="button"][name="close"]', //locator
         compareButton: 'Compare', //text
         searchButton: "Search", //text
         mixABatchButton: '[aria-label="mix-a-batch"]',
+        viewToggleButton: '[class*=MuiSvgIcon-colorDisabled]',
 
         // Inputs
         formulaSearch: '[type="text"]', //locator

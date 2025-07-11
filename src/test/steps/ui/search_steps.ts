@@ -47,5 +47,10 @@ When('I add the repair order {string} from the header', async function (repair_o
 });
 
 Then('I select Mix Batch button on first formula', async function () {
-  await actionHelper.clickByLocator((await searchPage.getElements()).mixABatchButton, 0); 
-})
+    await actionHelper.clickByLocator((await searchPage.getElements()).mixABatchButton, 0); 
+});
+
+Then('I click the formula results view toggle', async function () {
+    await actionHelper.clickByLocator((await searchPage.getElements()).viewToggleButton);
+    await actionHelper.forceWait(2_000)
+});

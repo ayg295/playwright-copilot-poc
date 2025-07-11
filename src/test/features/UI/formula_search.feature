@@ -13,9 +13,14 @@ Feature:MSO Formula Search
     And I search for 'Test'
     Then the formula results should be displayed
 
+  Scenario: I check the tile view
+    When I click the formula results view toggle
+    #Then the tile view should be displayed
+    And I click the formula results view toggle
+
   Scenario: I add a repair order on search results
-    When I add the repair order '1112222' from the header
-  # Then the repair order '1112222' should be displayed in the header
+    When I add the repair order '1234' from the header
+  # Then the repair order '1234' should be displayed in the header
 
   Scenario: I view the formula flyout
     When I click on the result with formula number '101958100'
