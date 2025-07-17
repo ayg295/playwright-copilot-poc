@@ -3,8 +3,10 @@ import { loginPage } from "../../../support/pages/basePage";
 
 Given('I login with {string} into mso', async function (username: string) {
     const user_name = process.env[username];
-    await loginPage.msoLogin(user_name)
-    //await loginPage.enterPmpCredientials(user_name)
+    await loginPage.goToMsoLoginPage();
+    if (await loginPage.signedIn() === false) {
+        await loginPage.msoLogin(user_name)
+    };
 })
 
 Given('I visit the mso home page', async function () {

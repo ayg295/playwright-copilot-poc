@@ -119,10 +119,10 @@ export default class AssertPage {
     }
 
     // To check element visible true or false using Role
-    async isVisibleByRole(role, locator: string | RegExp, index = 0) {
+    async isVisibleByRole(role, locator: string | RegExp, index = 0, timeout = 10000) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
         await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: 5000 });
+        return await element.isVisible({ timeout: timeout });
     }
 
     // To check element visible true or false using Placeholder

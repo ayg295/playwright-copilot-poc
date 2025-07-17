@@ -30,13 +30,13 @@ export default class LoginPage extends PlaywrightWrapper {
     do_not_sell: '#doNotSell',
     confirm_cookie: "Confirm Choices",
     cookieBannerPopUp: '#ensModalWrapper',
+    userMenu: '[class*=gcp-user-menu]',
   }
 
 
   async goToMsoLoginPage() {
-    //console.log(chalk.green(process.env.BASEURL)
     await this.navigateTo(process.env.login);
-    await this.page.waitForTimeout(4000)
+    await assertHelper.isVisibleByRole('button', this.Elements.login_button, undefined, 5000);
   }
 
   async goToMsoHomePage() {
@@ -62,7 +62,9 @@ export default class LoginPage extends PlaywrightWrapper {
       try {
         console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
         // Go to login page
-        await this.goToMsoLoginPage()
+        if (await assertHelper.isVisibleByRole('button', this.Elements.login_button, undefined, 0) === false) {
+          await this.goToMsoLoginPage()
+        }
         await actionHelper.clickByRole('button', this.Elements.login_button)
         await actionHelper.forceWait(5000)
         //await this.waitforLoadPage()
@@ -124,6 +126,15 @@ export default class LoginPage extends PlaywrightWrapper {
   async msoCookie() {
     if (await assertHelper.isVisible(this.Elements.cookieBanner) === true) {
       await actionHelper.clickByLocator(this.Elements.accept_cookie)
+    }
+  }
+
+  async signedIn() {
+    if (await assertHelper.isVisible(this.Elements.userMenu) === true) {
+      return true;
+    }
+    else {
+      return false;
     }
   }
 
