@@ -25,3 +25,5 @@ When('I click on Cody Painter user icon on right corner side', async function ()
 Then('I should see user menu options are My Profile, Support, Language, Logout', async function () {
   await createBatchPage.verifyusermenuOptions();
 })
+
+

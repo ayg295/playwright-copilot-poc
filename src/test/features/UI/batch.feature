@@ -4,11 +4,11 @@ Feature: MSO Create Batch Mix
 # Batch Management
 #==================================================================================
 
-  Scenario: Sign in to MSO
+Scenario: Sign in to MSO
     Given I login with "CodyUser" into mso
     Then I am on 'Painter Hub' page
 
-  Scenario: Create Batch through formula compare
+Scenario: Create Batch through formula compare
     Then I am on 'Painter Hub' page
     When I visit the formula search page
     And I search for 'Red'
@@ -29,6 +29,6 @@ Feature: MSO Create Batch Mix
     When I click on "record as mixed" button
     Then I verify the success message as "Completed Mix"
 
-  Scenario: Shared User Menu Options
+Scenario: Shared User Menu Options
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
