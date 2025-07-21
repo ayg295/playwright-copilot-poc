@@ -108,12 +108,12 @@ export default class ActionHelper {
     // click any element using Role 
     async clickByRole(role, selector: string | RegExp, option?: boolean, index = 0, timeout = 5000) {
         const elements = this.page.getByRole(role, { name: selector, exact: option }).nth(index);
-        if (!(await elements.count())) {
-            throw new Error(`Element not found for role: ${role}, selector: ${selector}, index: ${index}`);
-        }
         await elements.waitFor({
             state: "visible", timeout: timeout
         });
+        if (!(await elements.count())) {
+            throw new Error(`Element not found for role: ${role}, selector: ${selector}, index: ${index}`);
+        }
         await elements.click({ timeout: timeout });
         await this.waitforLoadPage();
     }
