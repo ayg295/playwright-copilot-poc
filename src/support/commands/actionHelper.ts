@@ -136,10 +136,10 @@ export default class ActionHelper {
     async clickByLocator(selector: string, index = 0, timeout = 5000) {
         await this.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.click({ timeout: timeout });
     }
 
@@ -147,10 +147,10 @@ export default class ActionHelper {
     async clickByText(name: string | RegExp, index = 0, timeout = 5000) {
         await this.waitforLoadPage();
         const element = this.page.getByText(name).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for text: ${name} at index: ${index}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.click({ timeout: timeout });
     }
 
@@ -223,12 +223,12 @@ export default class ActionHelper {
     async getByLocator(selector: string, index = 0, timeout = 5000) {
         await this.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
         await element.waitFor({
             state: "visible", timeout: timeout
         });
+        if (!(await element.count())) {
+            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
+        }
         return element;
     }
 
@@ -266,11 +266,11 @@ export default class ActionHelper {
     // This method checks a checkbox using its role and selector.
     async checkByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             console.error(chalk.red(`Element not found for role: 'checkbox', selector: ${selector}`));
             throw new Error(`Element not found for role: 'checkbox', selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(true, { timeout: timeout });
         expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
@@ -279,11 +279,11 @@ export default class ActionHelper {
     // This method unchecks a checkbox using its role and selector.
     async uncheckByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             console.error(chalk.red(`Element not found for role: 'checkbox', selector: ${selector}`));
             throw new Error(`Element not found for role: 'checkbox', selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(false, { timeout: timeout });
         expect(element).not.toBeChecked();
         console.log('[AUT]', `UnChecked ${await element.textContent()}`);
@@ -292,11 +292,11 @@ export default class ActionHelper {
     // This method unchecks a checkbox using its TestId.
     async uncheckByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             console.error(chalk.red(`Element not found for TestId: ${selector}`));
             throw new Error(`Element not found for TestId: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(false, { timeout: timeout });
         expect(element).not.toBeChecked();
         console.log('[AUT]', `UnChecked ${await element.textContent()}`);
@@ -305,11 +305,11 @@ export default class ActionHelper {
     // This method checks a checkbox using its TestId.
     async checkByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             console.error(chalk.red(`Element not found for TestId: ${selector}`));
             throw new Error(`Element not found for TestId: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(true, { timeout: timeout });
         expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
@@ -318,11 +318,11 @@ export default class ActionHelper {
     // This method checks a checkbox using its locator.
     async checkByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             console.error(chalk.red(`Element not found for selector: ${selector}`));
             throw new Error(`Element not found for selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         if (element.uncheck) { await element.click(); }
         expect(element).toBeChecked();
         console.log(chalk.green(`Checked element with text: ${await element.textContent()}`));
@@ -331,11 +331,11 @@ export default class ActionHelper {
     // This method unchecks a checkbox using its locator.
     async uncheckByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             console.error(chalk.red(`Element not found for selector: ${selector}`));
             throw new Error(`Element not found for selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         if (await element.isChecked()) {
             await element.click();
         }
@@ -350,12 +350,12 @@ export default class ActionHelper {
     }
 
     // This method types text into a textbox using a locator.
-    async enterTextByLocator(selector: string, text: string, index: number = 0, timeout = 5000) {
+    async enterTextByLocator(selector: string, text: string, index: number = 0, timeout = 10000) {
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.fill(text);
     }
 
@@ -363,34 +363,34 @@ export default class ActionHelper {
     // This method types text into a textbox using its role and selector.
     async typeByRole(role, selector: string | RegExp, text: string, index = 0, timeout = 5000) {
         const elements = this.page.getByRole(role, { name: selector }).nth(index);
-        if (!(await elements.count())) {
-            throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
-        }
         await elements.waitFor({
             state: "visible", timeout: timeout
         });
+        if (!(await elements.count())) {
+            throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
+        }
         await elements.fill(text, { timeout: timeout });
         // await this.waitforLoadPage();
     }
     // This method types text into a textbox using its TestId.
     async typeByTestId(locator: string | RegExp, text: string, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(locator).nth(index);
+        await element.waitFor({ state: "visible", timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for TestId: ${locator}`);
         }
-        await element.waitFor({ state: "visible", timeout: timeout });
         await element.fill(text, { timeout: timeout });
     }
 
     // This method clicks an element using its TestId.
     async clickByTestId(locator: string | RegExp, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(locator).nth(index);
-        if (!(await element.count())) {
-            throw new Error(`Element not found for TestId: ${locator}`);
-        }
         await element.waitFor({
             state: "visible", timeout: timeout
         });
+        if (!(await element.count())) {
+            throw new Error(`Element not found for TestId: ${locator}`);
+        }
         await element.click({ timeout: timeout });
     }
 
@@ -406,10 +406,10 @@ export default class ActionHelper {
     //Get textContent using Locator
     async getTextByLocator(selector, index = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         return await element.textContent({ timeout: timeout });
     }
 
@@ -426,10 +426,10 @@ export default class ActionHelper {
      */
     async getInputValueByLocator(selector, index = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector}`);
         }
-        await element.waitFor({ state: 'visible', timeout: timeout });
         return await element.inputValue({ timeout: timeout });
     }
 
@@ -437,10 +437,10 @@ export default class ActionHelper {
     async getInnerTextByLocator(selector, index = 0, timeout = 5000) {
         try {
             const element = this.page.locator(selector).nth(index);
+            await element.waitFor({ state: 'visible', timeout: timeout });
             if (!(await element.count())) {
                 throw new Error(`Element not found for selector: ${selector}`);
             }
-            await element.waitFor({ state: 'visible', timeout: timeout });
             return await element.innerText({ timeout: timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting inner text for selector: ${selector}`));
@@ -461,10 +461,10 @@ export default class ActionHelper {
     async getTextByRole(role, selector: string | RegExp, index = 0, timeout = 5000) {
         try {
             const element = this.page.getByRole(role, { name: selector }).nth(index);
+            await element.waitFor({ state: 'visible', timeout: timeout });
             if (!(await element.count())) {
                 throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
             }
-            await element.waitFor({ state: 'visible', timeout: timeout });
             return await element.textContent({ timeout: timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting text content for role: ${role}, selector: ${selector}`));
@@ -476,10 +476,10 @@ export default class ActionHelper {
     async getInputValueByRole(role, selector: string | RegExp, index = 0, timeout = 5000) {
         try {
             const element = this.page.getByRole(role, { name: selector }).nth(index);
+            await element.waitFor({ state: 'visible', timeout: timeout });
             if (!(await element.count())) {
                 throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
             }
-            await element.waitFor({ state: 'visible', timeout: timeout });
             return await element.inputValue({ timeout: timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting input value for role: ${role}, selector: ${selector}`));
@@ -490,12 +490,12 @@ export default class ActionHelper {
     //Get Text using TestId
     async getTextByTestId(selector: string | RegExp, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
         await element.waitFor({
             state: "visible", timeout: timeout
         });
+        if (!(await element.count())) {
+            throw new Error(`Element not found for selector: ${selector}`);
+        }
         return element.textContent({ timeout: timeout });
     }
 
@@ -503,12 +503,12 @@ export default class ActionHelper {
     async getInputValueByTestId(selector: string | RegExp, index = 0, timeout = 5000) {
         try {
             const element = this.page.getByTestId(selector).nth(index);
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
             await element.waitFor({
                 state: "visible", timeout: timeout
             });
+            if (!(await element.count())) {
+                throw new Error(`Element not found for selector: ${selector}`);
+            }
             return element.inputValue({ timeout: timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting input value for selector: ${selector}`));
@@ -520,12 +520,12 @@ export default class ActionHelper {
     async getInnerTextByText(selector: string | RegExp, index = 0, timeout = 5000) {
         try {
             const element = this.page.getByText(selector).nth(index);
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
             await element.waitFor({
                 state: "visible", timeout: timeout
             });
+            if (!(await element.count())) {
+                throw new Error(`Element not found for selector: ${selector}`);
+            }
             return await element.innerText({ timeout: timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting Inner text for selector: ${selector}`));
@@ -547,12 +547,12 @@ export default class ActionHelper {
     async gettextContentByText(selector: string | RegExp, index = 0, timeout = 5000) {
         try {
             const element = this.page.getByText(selector).nth(index);
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
             await element.waitFor({
                 state: "visible", timeout: timeout
             });
+            if (!(await element.count())) {
+                throw new Error(`Element not found for selector: ${selector}`);
+            }
             return await element.textContent({ timeout: timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting text content for selector: ${selector}`));
