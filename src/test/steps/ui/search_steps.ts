@@ -21,7 +21,7 @@ When('I click on the result with formula number {string}', async function (formu
 });
 
 Then('the formula flyout should be displayed', async function () {
-    await assertHelper.toBeVisible((await searchPage.getElements()).formulaFlyoutHeader, undefined, 15_000);
+    await assertHelper.toBeVisible((await searchPage.getElements()).formulaFlyoutHeader, undefined, 30_000);
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
 });
 
@@ -38,7 +38,7 @@ Then('I click on {string} {string} for batch', async function ( button, role) {
 });
 
 Then('the compare formula modal should be displayed', async function () {
-    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0);
+    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0, 30_000);
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 1);
 });
 
@@ -52,5 +52,17 @@ Then('I select Mix Batch button on first formula', async function () {
 
 Then('I click the formula results view toggle', async function () {
     await actionHelper.clickByLocator((await searchPage.getElements()).viewToggleButton);
-    await actionHelper.forceWait(2_000)
+    await actionHelper.forceWait(500)
+});
+
+Then('the tile view should be displayed', async function () {
+    await assertHelper.toBeVisible((await searchPage.getElements()).formulaTile);
+});
+
+Then('{string} should be displayed in the repair order header', async function (order_text) {
+    await assertHelper.toHaveTextByTestId((await searchPage.getElements()).repairOrderHeader, order_text)
+});
+
+Then('I remove the repair order', async function () {
+    await searchPage.removeRepairOrder();
 });

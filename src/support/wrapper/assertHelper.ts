@@ -248,11 +248,11 @@ export default class AssertPage {
         console.log(chalk.green(await element.textContent()))
     }
 
-    async toHaveTextByTestId(locator: string, expText: string, index = 0) {
+    async toHaveTextByTestId(locator: string, expText: string, index = 0, timeout = 10000) {
         await actionHelper.waitforLoadPage()
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toHaveText(expText)
+        await expect(element).toHaveText(expText, {timeout: timeout})
         console.log(chalk.green(await element.textContent()))
     }
 
