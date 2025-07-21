@@ -27,7 +27,7 @@
   "devDependencies": {
     "allure-cucumberjs": "^3.2.2",
     "allure-commandline": "^2.17.2",
-    "@axe-core/playwright": "4.10.1",
+    "@axe-core/playwright": "4.10.2",
     "@cucumber/cucumber": "11.0.1",
     "@cucumber/pretty-formatter": "1.0.1",
     "@playwright/test": "1.51.1",
