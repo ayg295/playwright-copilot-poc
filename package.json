@@ -44,7 +44,7 @@
     "dotenv": "16.4.5",
     "fs-extra": "11.2.0",
     "lighthouse": "12.5.1",
-    "oracledb": "6.7.1",
+    "oracledb": "6.9.0",
     "pally": "0.2.3",
     "pdf-parse": "1.1.1",
     "perf_hooks": "^0.0.1",
