@@ -1,8 +1,5 @@
-import { type Locator, expect } from "@playwright/test";
 import { Page } from "@playwright/test";
-import { assertHelper, actionHelper } from "../basePage";
-import PlaywrightWrapper from "../../wrapper/actionHelper";
-import chalk from "chalk";
+import { actionHelper } from "../../commands/getPages";
 
 export default class SearchPage {
  
@@ -10,12 +7,15 @@ export default class SearchPage {
  
     private Elements = {
         // Buttons
-        addRepairOrderButton: '[id="add-repair-order"]', //locator
+        addRepairOrderButton: 'add-repair-order', //data-testid
+        removeRepairOrderButton: 'remove-repair-order', //data-testid
         attachRepairOrderButton: 'Attach Repair Order', //text
+        unattachRepairOrderButton: 'button-remove-repair-order', //data-testid
         closeFlyoutButton: '[type="button"][name="close"]', //locator
         compareButton: 'Compare', //text
         searchButton: "Search", //text
         mixABatchButton: '[aria-label="mix-a-batch"]',
+        viewToggleButton: '[class*=MuiSvgIcon-colorDisabled]',
 
         // Inputs
         formulaSearch: '[type="text"]', //locator
@@ -30,6 +30,10 @@ export default class SearchPage {
 
         // Headers
         formulaFlyoutHeader: '[class="FormulaDetailsFlyoutBody_formula-details-label__aDplh"]', //locator
+        repairOrderHeader: 'repair-order-title', //data-testid
+
+        // Misc
+        formulaTile: '[class*=MuiCard-root]', //locator
     }
  
     async goto() {
@@ -48,10 +52,15 @@ export default class SearchPage {
     }
 
     async addRepairOrder(repair_order) {
-        await actionHelper.clickByLocator(this.Elements.addRepairOrderButton);
+        await actionHelper.clickByTestId(this.Elements.addRepairOrderButton);
         await actionHelper.enterTextByLocator(this.Elements.repairOrderDropdown, repair_order);
         await actionHelper.clickByLocator('[role="option"]');
         await actionHelper.clickByRole('button', this.Elements.attachRepairOrderButton);
+    }
+
+    async removeRepairOrder() {
+        await actionHelper.clickByTestId(this.Elements.removeRepairOrderButton);
+        await actionHelper.clickByTestId(this.Elements.unattachRepairOrderButton);
     }
 
     async getElements() {

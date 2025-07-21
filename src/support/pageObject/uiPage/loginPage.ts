@@ -1,13 +1,13 @@
 import { Page } from "@playwright/test";
-import { assertHelper, actionHelper } from "../basePage";
-import PlaywrightWrapper from "../../wrapper/actionHelper";
 import chalk from "chalk";
+import { actionHelper, assertHelper } from "../../commands/getPages";
 
 
-export default class LoginPage extends PlaywrightWrapper {
+export default class LoginPage {
+  page: Page;
 
   constructor(page: Page) {
-    super(page)
+    this.page = page;
   }
 
   private Elements = {
@@ -30,17 +30,17 @@ export default class LoginPage extends PlaywrightWrapper {
     do_not_sell: '#doNotSell',
     confirm_cookie: "Confirm Choices",
     cookieBannerPopUp: '#ensModalWrapper',
+    userMenu: '[class*=gcp-user-menu]',
   }
 
 
   async goToMsoLoginPage() {
-    //console.log(chalk.green(process.env.BASEURL)
-    await this.navigateTo(process.env.login);
-    await this.page.waitForTimeout(4000)
+    await actionHelper.navigateTo(process.env.login);
+    await assertHelper.isVisibleByRole('button', this.Elements.login_button, undefined, 5000);
   }
 
   async goToMsoHomePage() {
-    await this.navigateTo(process.env.HomePage);
+    await actionHelper.navigateTo(process.env.HomePage);
     await this.page.waitForTimeout(4000)
   }
 
@@ -54,7 +54,7 @@ export default class LoginPage extends PlaywrightWrapper {
     return await assertHelper.getContainURL(process.env.DarwinLogin)
   }
 
-  async msoLogin(username: string, password?: string, maxRetries = 3) {
+   async msoLogin(username: string, password?: string, maxRetries = 3) {
     let attempt = 0;
     const { CodyPass } = process.env
 
@@ -62,15 +62,17 @@ export default class LoginPage extends PlaywrightWrapper {
       try {
         console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
         // Go to login page
-        await this.goToMsoLoginPage()
+        if (await assertHelper.isVisibleByRole('button', this.Elements.login_button, undefined, 0) === false) {
+          await this.goToMsoLoginPage()
+        }
         await actionHelper.clickByRole('button', this.Elements.login_button)
-        await actionHelper.forceWait(5000)
+        await actionHelper.customWait(5)
         //await this.waitforLoadPage()
         // **Check if user is already logged in**
         if (await this.checkUserFieldExist() === false && await assertHelper.isVisibleByRole('button', this.Elements.login_button) === true) {
           console.log(chalk.green('User is already logged in. Refreshing page...'));
           await this.page.reload();
-          await this.waitforLoadPage()
+          await actionHelper.waitforLoadPage()
           return;
         }
         if (await this.checkDarwinUrl() === true && await this.checkUserFieldExist() === true) {
@@ -81,7 +83,7 @@ export default class LoginPage extends PlaywrightWrapper {
           else {
             await this.entermsoCredentials(username, CodyPass)
           }
-          await this.waitforLoadPage()
+          await actionHelper.waitforLoadPage()
           return; // Exit if successful
         }
       } catch (error) {
@@ -96,21 +98,21 @@ export default class LoginPage extends PlaywrightWrapper {
 
   async entermsoCredentials(username: string, password: string) {
     await this.page.getByRole('textbox', { name: this.Elements.username_textbox }).fill(username);
-    await this.clickByRole('button', this.Elements.submit_button) //submit button
+    await actionHelper.clickByRole('button', this.Elements.submit_button) //submit button
     await this.page.waitForTimeout(500) // Extra buffer time
     if (await assertHelper.isVisible('[value="Password"]') === true) {
-      await this.clickByLocator('[value="Password"]')
+      await actionHelper.clickByLocator('[value="Password"]')
     } //Password Option button}
     await this.page.waitForTimeout(500) // Extra buffer time
-    await this.typeByRole('textbox', this.Elements.password_textbox, password);
-    await this.clickByRole('button', this.Elements.submit_button) //submit button
-    await this.waitforLoadPage()
+    await actionHelper.typeByRole('textbox', this.Elements.password_textbox, password);
+    await actionHelper.clickByRole('button', this.Elements.submit_button) //submit button
+    await actionHelper.waitforLoadPage()
     if (await assertHelper.isVisible('[class="gigya-error-msg gigya-form-error-msg gigya-error-code-403042 gigya-error-msg-active"]') == true) {
       await this.loginFailureMso();
       console.error(chalk.red("Unable to Login due to incorrect Username or Password"))
       throw new Error('Unable to Login due to incorrect Username or Password')
     }
-    await this.waitforLoadPage()
+    await actionHelper.waitforLoadPage()
     await this.msoCookie()
     console.log(chalk.green('Login successful!'));
     // await this.page.waitForTimeout(2500) // Extra buffer time
@@ -124,6 +126,15 @@ export default class LoginPage extends PlaywrightWrapper {
   async msoCookie() {
     if (await assertHelper.isVisible(this.Elements.cookieBanner) === true) {
       await actionHelper.clickByLocator(this.Elements.accept_cookie)
+    }
+  }
+
+  async signedIn() {
+    if (await assertHelper.isVisible(this.Elements.userMenu) === true) {
+      return true;
+    }
+    else {
+      return false;
     }
   }
 

@@ -1,19 +1,18 @@
 // Import all the Pages here
 import { Page } from "playwright";
 
-import ActionHelper from "../wrapper/actionHelper";
-import AssertHelper from "../wrapper/assertHelper";
-import ApiHelperPage from "../wrapper/apiHelper";
-import ZephyrToken from "../wrapper/zephyrHelper";
-import TokenPage from "./apiPage/tokenApiPage";
-import GeneralApiPage from "./apiPage/genericApiPage";
-import LoginPage from "./uiPage/loginPage";
-import SearchPage from "./uiPage/searchPage";
-import SearchPageOld from "./uiPage/searchPageOld";
+import ActionHelper from "./actionHelper";
+import AssertHelper from "./assertHelper";
+import ApiHelperPage from "./apiHelper";
+import TokenPage from "../pageObject/apiPage/tokenApiPage";
+import GeneralApiPage from "../pageObject/apiPage/genericApiPage";
+import SearchPage from "../pageObject/uiPage/searchPage";
+import SearchPageOld from "../pageObject/uiPage/searchPageOld";
 
-import Formuladb from "./db/formuladbPage";
-import Paneldb from "./db/paneldbPage";
-import CreateBatchPage from "./uiPage/batchPage";
+import Formuladb from "../pageObject/db/formuladbPage";
+import Paneldb from "../pageObject/db/paneldbPage";
+import CreateBatchPage from "../pageObject/uiPage/batchPage";
+import LoginPage from "../pageObject/uiPage/loginPage";
 //import AccessibilityHelper from "../../wrapper/accessibilityHelper";
 
 
@@ -21,7 +20,6 @@ import CreateBatchPage from "./uiPage/batchPage";
 let actionHelper: ActionHelper;
 let assertHelper: AssertHelper;
 //let axePage: AccessibilityHelper;
-let zephyrPage: ZephyrToken
 
 //  UI
 let loginPage: LoginPage;
@@ -73,14 +71,11 @@ export const setCurrPage = (page) => {
     formuladb = new Formuladb()
     paneldb = new Paneldb()
 
-    //Zephyr
-    zephyrPage = new ZephyrToken(page)
 };
 
 export {
     loginPage,
     assertHelper,
-    zephyrPage,
     actionHelper,
     apiHelper,
     //axePage,

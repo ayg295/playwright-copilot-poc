@@ -1,7 +1,7 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import chalk from 'chalk';
-import { readJson } from '../../../support/wrapper/JsonHelper';
-import { apiHelper } from '../../../support/pages/basePage';
+import { readJson } from '../../../support/commands/JsonHelper';
+import { apiHelper } from '../../../support/commands/getPages';
 
 let get_payload
 

@@ -1,6 +1,6 @@
 import { Given, When, Then } from '@cucumber/cucumber';
-import { apiHelper } from "../../../support/pages/basePage";
-import { storeResponse } from '../../../support/wrapper/JsonHelper';
+import { apiHelper } from "../../../support/commands/getPages";
+import { storeResponse } from '../../../support/commands/JsonHelper';
 import chalk from 'chalk';
 
 const { expect } = require('chai');

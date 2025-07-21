@@ -1,5 +1,5 @@
 import { Given, When, Then } from '@cucumber/cucumber';
-import { tokenPage, apiHelper } from "../../../support/pages/basePage";
+import { tokenPage, apiHelper } from "../../../support/commands/getPages";
 import chalk from 'chalk';
 const { expect } = require('chai');
 

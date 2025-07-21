@@ -1,4 +1,4 @@
-import { executeQuery } from "../../wrapper/dbHelper";
+import { executeQuery } from "../../commands/dbHelper";
 
 export default class Paneldb {
     async validatePanelId(panelId) {

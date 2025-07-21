@@ -5,7 +5,7 @@ import * as fs from 'fs';
 // Store response in a JSON file. Provide FileName and Key
 export async function storeResponse(property, fileName: any, response) {
     try {
-        const filePath = `src/support/fixtures/${fileName}.json`;
+        const filePath = `src/fixtures/${fileName}.json`;
         const responseData = { [property]: response };
         fs.writeFileSync(filePath, JSON.stringify(responseData), 'utf-8');
     } catch (error) {
@@ -15,7 +15,7 @@ export async function storeResponse(property, fileName: any, response) {
 
 // Read response in a JSON file. Provide FileNae and Payload
 export async function readJson(fileName, payload) {
-    const JsonFilePath = `src/support/fixtures/${fileName}.json`
+    const JsonFilePath = `src/fixtures/${fileName}.json`
     //console.log(chalk.green( "reading json: " + JsonFilePath)
     try {
         const data = fs.readFileSync(JsonFilePath, 'utf-8');
@@ -54,7 +54,7 @@ export function extractKeysFromJson(jsonData: any, keyPaths: string[]) {
 // Store and Read response in and from a JSON file. Provide key(property) FileName and value(text)
 export async function readwriteJson(property, fileName: any, text: any) {
     try {
-        const JsonFilePath = `src/support/fixtures/${fileName}.json`
+        const JsonFilePath = `src/fixtures/${fileName}.json`
         // Read existing data or initialize an empty object
         let data: Record<string, string> = {};
         if (fs.existsSync(JsonFilePath)) {

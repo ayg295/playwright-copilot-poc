@@ -1,6 +1,5 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { assertHelper, loginPage, actionHelper } from "../../../support/pages/basePage";
-
+import { assertHelper, loginPage, actionHelper } from "../../../support/commands/getPages";
 
 Then('I am on {string} page', async function (page_name) {
   await assertHelper.toHaveTitle(page_name);
@@ -17,22 +16,22 @@ Then('I should be seeing {string} Heading for {string} page', async function (me
 })
 
 Given('I force wait for {int} ms', async function (int: number) {
-  await actionHelper.forceWait(int)
-  await loginPage.waitforLoadPage()
+  await actionHelper.customWait(int)
+  await actionHelper.waitforLoadPage()
 })
 
 Given('I wait for the page to be loaded', async function () {
-  await loginPage.waitforLoadPage()
+  await actionHelper.waitforLoadPage()
 })
 
 Then('I refresh browser', async function () {
   await actionHelper.reloadPage()
-  await loginPage.waitforLoadPage()
+  await actionHelper.waitforLoadPage()
 })
 
 Then('I press {string} key', async function (press: string) {
   await actionHelper.pressKeyboard(press)
-  await loginPage.waitforLoadPage()
+  await actionHelper.waitforLoadPage()
 })
 
 Then('I close any new tabs', async function () {
@@ -46,7 +45,7 @@ Then('I navigate to {string}', async function (url) {
 })
 
 When('I download the file using locator {string}', async function (locator) {
-await actionHelper.downloadFile(locator)
+  await actionHelper.downloadFile(locator)
 })
 
 Given('I verify downloaded file {string}', async function (fileName) {

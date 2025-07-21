@@ -1,6 +1,6 @@
 import { expect, Page } from "@playwright/test";
-import { actionHelper } from "../pages/basePage";
 import chalk from "chalk";
+import { actionHelper } from "./getPages";
 
 
 
@@ -119,10 +119,10 @@ export default class AssertPage {
     }
 
     // To check element visible true or false using Role
-    async isVisibleByRole(role, locator: string | RegExp, index = 0) {
+    async isVisibleByRole(role, locator: string | RegExp, index = 0, timeout = 10000) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
         await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: 5000 });
+        return await element.isVisible({ timeout: timeout });
     }
 
     // To check element visible true or false using Placeholder
@@ -248,11 +248,11 @@ export default class AssertPage {
         console.log(chalk.green(await element.textContent()))
     }
 
-    async toHaveTextByTestId(locator: string, expText: string, index = 0) {
+    async toHaveTextByTestId(locator: string, expText: string, index = 0, timeout = 10000) {
         await actionHelper.waitforLoadPage()
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        await expect(element).toHaveText(expText)
+        await expect(element).toHaveText(expText, {timeout: timeout})
         console.log(chalk.green(await element.textContent()))
     }
 

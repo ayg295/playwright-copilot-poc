@@ -2,13 +2,13 @@
   "name": "mso-qa-automation",
   "version": "1.0.0",
   "author": "Bala Siva",
-  "description": "",
+  "description": "Automated QA testing for MSO using Playwright, Cucumber, API, and E2E.",
   "main": "index.js",
   "scripts": {
-    "pretest": "npx ts-node src/helper/reports/init.ts",
+    "pretest": "npx ts-node src/support/utils/reports/resultsDirManager.ts",
 
-    "test:qa:e2e": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
-    "test:dev:e2e": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
+    "test:qa:e2e": "npm run pretest && cross-env ENV=qa.local HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
+    "test:dev:e2e": "npm run pretest && cross-env ENV=dev.local HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
 
     "test:dev:api": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
     "test:qa:api": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",

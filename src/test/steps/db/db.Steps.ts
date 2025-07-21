@@ -1,6 +1,6 @@
 import { Given } from "@cucumber/cucumber";
-import { dbFindIndex } from "../../../support/wrapper/dbHelper";
-import { formuladb, paneldb } from "../../../support/pages/basePage";
+import { dbFindIndex } from "../../../support/commands/dbHelper";
+import { formuladb, paneldb } from "../../../support/commands/getPages";
 
 
 Given('I validate panel ID {string} exists in the database', async function (string) {

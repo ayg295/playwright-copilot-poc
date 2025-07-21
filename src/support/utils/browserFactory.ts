@@ -2,8 +2,9 @@ import { LaunchOptions, chromium, firefox, webkit } from "@playwright/test";
 
 const options: LaunchOptions = {
     headless: process.env.HEADLESS === 'true',
-    //downloadsPath: 'downloads',
+    downloadsPath: 'downloads',
 }
+// Launches a browser instance based on the BROWSER environment variable.
 export const invokeBrowser = () => {
     const browserType = process.env.BROWSER || "chrome";
     switch (browserType) {
@@ -21,6 +22,7 @@ export const invokeBrowser = () => {
 
 }
 
+// Returns the mobile device options based on the MOBILE environment variable.
 export const getMobileDeviceOptions = () => {
     //if (!device) device = 'iPhone 12';
     const device = process.env.MOBILE || "iPhone 12";
@@ -35,8 +37,6 @@ export const getMobileDeviceOptions = () => {
             return ['Pixel 5'];;
         case 'pixel8':
             return ['Pixel 8'];;
-        case 'galaxys9+':
-            return ['Galaxy S9+'];;
         case 'galaxys20ultra':
             return ['Galaxy S20 Ultra'];;
         default:

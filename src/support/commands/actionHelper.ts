@@ -1,40 +1,37 @@
 import { expect, Page } from "@playwright/test";
-import { createPageObject, actionHelper } from "../pages/basePage";
 import { storeResponse } from "./JsonHelper";
 import fs from "fs";
 import path from 'path';
 import chalk from "chalk";
+import { createPageObject } from "./getPages";
 const { performance } = require('perf_hooks');
 export default class ActionHelper {
     // constructor(private page: Page) { }
-    page: Page;
     baseUrl: string;
     cellValue: string;
     start: any;
+    page: Page;
 
     constructor(page: Page) {
-        this.page = page;
         this.baseUrl = process.env.BASEURL;
+        this.page = page;
+    }
+    private Element = {
     }
 
-    async getLocator(pagePath, name) {
-        const pageObj = await createPageObject(this.page, pagePath)
-        const selector = pageObj.Elements[name];// as keyof typeof className.Elements
-        if (!selector) throw new Error(`Locator '${name}' not found in Elements.`);
-        return this.page.locator(selector);
+    // Custom wait
+    async customWait(seconds: number) {
+        const duration = seconds * 1000; // Convert seconds to milliseconds
+        await this.page.waitForTimeout(duration);
     }
 
-    async forceWait(number: number) {
-        await this.page.waitForTimeout(number);
-    }
-
-    // Wait for Network load to be completed and DOM is loaded completely
+    // This method waits for the page to load completely by checking various states and elements.
     async waitforLoadPage(timeout = 60000) {
         try {
             await Promise.all([
                 //await this.page.waitForLoadState('domcontentloaded', { timeout: 25000 }),
                 // await this.page.waitForLoadState('networkidle', { timeout: 25000 }),
-                await this.page.waitForLoadState('load', { timeout: timeout }).catch(err => {
+                await this.page.waitForLoadState('domcontentloaded', { timeout: timeout }).catch(err => {
                     console.error(chalk.red(`Error during load state: ${err.message}`));
                     throw new Error('Page load state failed.');
                 }),
@@ -56,60 +53,51 @@ export default class ActionHelper {
         }
     }
 
-    async waitForApi(endpoint: any, method: string = 'POST', statusCode: number = 200, timeout = 80000) {
-        const currentBaseUrl = new URL(this.page.url()).origin; // Extract base URL from page
-        const fullUrl = `${currentBaseUrl}/api/${endpoint}`;
-        await Promise.all([
-            this.page.waitForRequest(async request => {
-                request.url() === fullUrl && request.method() === method && (await request.response()).status() === statusCode, { timeout: timeout }
-                // const status = (await request.response()).status();
-                // if (status >= 400) {
-                //     console.log(chalk.red(`Request Status: ${status} for - ${request.url()}`))
-                // }
-                return true
-            })])
-    }
-
-    async clickAndWaitForApi(urlPart: string, classPage, locator) {
-        const start = Date.now();
-        const currentBaseUrl = new URL(this.page.url()).origin; // Extract base URL from page
-        const fullUrl = `${currentBaseUrl}/api/${urlPart}`;
-        const [response] = await Promise.all([
-            this.page.waitForResponse(
-                res => res.url().includes(fullUrl) && res.status() === 200, { timeout: 30000 }),
-            (async () => {
-                const selector = await actionHelper.getLocator(classPage, locator);
-                await this.page.locator(`button:text("${selector}")`).click();
-            })
-        ]);
-        const duration = Date.now() - start;
-        console.log(`Request to "${urlPart}" completed in ${duration} ms`);
-        return { response, duration };
-    }
-
+    //Capture Time started 
     async startTime() {
         this.start = performance.now();
     }
 
+    // This method captures the end time and calculates the duration for performance measurement.
     async endTime() {
         await this.page.waitForLoadState()
         const end = performance.now();
         console.log(`Time taken: ${chalk.blue((end - this.start).toFixed(2))} ms`)
     }
 
-    // current base url is PMP.
+    // Wait for a selector to appear
+    async waitForSelector(selector: string, timeout: number = 5000) {
+        await this.page.waitForSelector(selector, { timeout });
+    }
+
+
+    /**
+     * Navigates the browser to the specified page URL by appending it to the base URL.
+     * Waits for the DOM content to be fully loaded before proceeding.
+     * 
+     * @param pageUrl - The relative URL of the page to navigate to.
+     * @returns A promise that resolves once the navigation and page load are complete.
+     * Ex:formulasearch will be www.paintmixerpro.com/formulasearch
+     */
     async goto(pageUrl: string) {
         const url = `${this.baseUrl}${pageUrl}`
-        console.log(chalk.green("Navigating to: " + url))
+        console.log('[AUT]', "Navigating to: " + url)
         await this.page.goto(url, { waitUntil: "domcontentloaded" });
         await this.waitforLoadPage();
     }
 
+
+    /**
+     * Navigates to a specific URL with a timeout and handles errors during navigation.
+     * 
+     * @param pageUrl - The URL to navigate to.
+     * @param timeout - The maximum time to wait for the navigation to complete, in milliseconds. Defaults to 30000.
+     * @throws An error if the navigation or page load process fails.
+     */    
     async navigateTo(pageUrl: string, timeout = 15000) {
         try {
             await this.page.goto(pageUrl, { timeout: timeout });
             await this.waitforLoadPage();
-            await this.page.waitForTimeout(4000)
         } catch (error) {
             console.error(chalk.red(`Error during navigation to ${pageUrl}: ${error.message}`));
             throw error;
@@ -120,16 +108,17 @@ export default class ActionHelper {
     // click any element using Role 
     async clickByRole(role, selector: string | RegExp, option?: boolean, index = 0, timeout = 5000) {
         const elements = this.page.getByRole(role, { name: selector, exact: option }).nth(index);
-        await elements.waitFor({state: "visible", timeout: timeout});
-        
         if (!(await elements.count())) {
             throw new Error(`Element not found for role: ${role}, selector: ${selector}, index: ${index}`);
         }
-
+        await elements.waitFor({
+            state: "visible", timeout: timeout
+        });
         await elements.click({ timeout: timeout });
         await this.waitforLoadPage();
     }
 
+    // This method presses keyboard keys sequentially.
     async pressArrowWithEnter(key = 'ArrowDown', key2 = 'Enter') {
         await this.page.keyboard.press(key);
         await this.page.waitForTimeout(100)
@@ -138,14 +127,14 @@ export default class ActionHelper {
 
     // Click any element $() is ElementHandles
     async click(selector: string | RegExp, index = 0, timeout = 5000) {
-        await actionHelper.waitforLoadPage()
+        await this.waitforLoadPage()
         const element = await this.getElement(selector, index);
         await element.click({ timeout: timeout });
     }
 
     // Click any element using Locator
     async clickByLocator(selector: string, index = 0, timeout = 5000) {
-        await actionHelper.waitforLoadPage();
+        await this.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
@@ -154,9 +143,9 @@ export default class ActionHelper {
         await element.click({ timeout: timeout });
     }
 
-    // Click any element using Locator
+    // Click any element based on its text content.
     async clickByText(name: string | RegExp, index = 0, timeout = 5000) {
-        await actionHelper.waitforLoadPage();
+        await this.waitforLoadPage();
         const element = this.page.getByText(name).nth(index);
         if (!(await element.count())) {
             throw new Error(`Element not found for text: ${name} at index: ${index}`);
@@ -165,7 +154,7 @@ export default class ActionHelper {
         await element.click({ timeout: timeout });
     }
 
-    // Click any cell using Locator and Object like if you need to select UFN 123 then locator and obj = 123
+    // This method clicks a specific cell in a table based on its value.
     async clickAnyCellInTable(selector: string, obj: string, timeout = 5000) {
         await this.waitforLoadPage()
         const columnLocator = this.page.locator(selector); // Replace with actual locator 
@@ -175,7 +164,7 @@ export default class ActionHelper {
         for (let i = 0; i < rowCount; i++) {
             const cellValue = await columnLocator.nth(i).innerText({ timeout: timeout }); // Get the text of the cell
             if (cellValue === obj) {
-                console.log(chalk.green(`Found matching CellValue at row ${i}: ${cellValue}`));
+                console.log('[AUT]', `Found matching CellValue at row ${i}: ${cellValue}`);
                 await this.page.waitForTimeout(1500);
                 await columnLocator.nth(i).click({ timeout: timeout }); // Click on the matching cell
                 await this.page.waitForTimeout(1000);
@@ -186,7 +175,7 @@ export default class ActionHelper {
                 const errorMessage = `Matching ${obj} not exist`
                 if (cellValue !== obj && !loggedRequests.has(errorMessage)) {
                     loggedRequests.add(errorMessage);
-                    console.log(chalk.red(errorMessage))
+                    console.log('[AUT]', errorMessage)
                 }
             }
         }
@@ -195,8 +184,7 @@ export default class ActionHelper {
         }
     }
 
-    // Get index for any cell using Locator and Object like if you need to select Action button or continue a batch based on the batch id or  UFN 123 
-    // then provide locator and obj = 123 you will get index of the row use that index to select the action
+    // This method retrieves the row index of a cell in a table based on its value.
     async getRowIndexByLocatorAndObj(selector: string, obj: string, timeout = 30000) {
         await this.page.waitForTimeout(500);
         const columnLocator = this.page.locator(selector); // Replace with actual locator 
@@ -210,7 +198,7 @@ export default class ActionHelper {
             try {
                 this.cellValue = await columnLocator.nth(i).innerText({ timeout: timeout }); // Get the text of the cell
                 if (this.cellValue === obj) {
-                    console.log(chalk.green(`Found matching CellValue at row ${i}: ${this.cellValue}`));
+                    console.log('[AUT]', `Found matching CellValue at row ${i}: ${this.cellValue}`);
                     await this.page.waitForTimeout(1500);
                     return i;
                 }
@@ -221,9 +209,19 @@ export default class ActionHelper {
         throw new Error(`Object '${obj}' not found in the table. Last checked cell value: ${this.cellValue}`);
     }
 
-    // Get Element by Locator for next action
+
+    /**
+     * Retrieves a specific element on the page based on the provided selector and index.
+     * Waits for the page to load and ensures the element is visible before returning it.
+     * 
+     * @param selector - The CSS selector used to locate the element.
+     * @param index - The index of the element in case multiple elements match the selector. Defaults to 0.
+     * @param timeout - The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A Playwright Locator object representing the found element.
+     * @throws An error if the element is not found or does not become visible within the specified timeout.
+     */
     async getByLocator(selector: string, index = 0, timeout = 5000) {
-        await actionHelper.waitforLoadPage();
+        await this.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
@@ -234,7 +232,7 @@ export default class ActionHelper {
         return element;
     }
 
-    // Check any checkbox using locator
+    // This method checks a checkbox using a selector and index.
     async check(selector: string | RegExp, index: number = 0, timeout = 5000) {
         let element;
         try {
@@ -247,11 +245,11 @@ export default class ActionHelper {
         const isChecked = await element.isChecked({ timeout: timeout });
         if (!isChecked) {
             await element.check({ timeout: timeout });
-            console.log(chalk.green(`Checked ${await element.innerText()}`));
+            console.log('[AUT]', `Checked ${await element.innerText()}`);
         }
     }
 
-    // UnCheck any checkbox using locator
+    // This method unchecks a checkbox using a selector and index.
     async uncheck(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = await this.getElement(selector, index);
         if (!element) {
@@ -261,11 +259,11 @@ export default class ActionHelper {
         const isChecked = await element.isChecked({ timeout: timeout });
         if (isChecked) {
             await element.uncheck({ timeout: 5000 });
-            console.log(chalk.green(`UnChecked ${await element.textContent()}`));
+            console.log('[AUT]', `UnChecked ${await element.textContent()}`);
         }
     }
 
-    // Check any checkbox using Role
+    // This method checks a checkbox using its role and selector.
     async checkByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
         if (!(await element.count())) {
@@ -275,10 +273,10 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(true, { timeout: timeout });
         expect(element).toBeChecked();
-        console.log(chalk.green(`Checked ${await element.textContent()}`));
+        console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
 
-    // Check any checkbox using Role
+    // This method unchecks a checkbox using its role and selector.
     async uncheckByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
         if (!(await element.count())) {
@@ -288,10 +286,10 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(false, { timeout: timeout });
         expect(element).not.toBeChecked();
-        console.log(chalk.green(`UnChecked ${await element.textContent()}`));
+        console.log('[AUT]', `UnChecked ${await element.textContent()}`);
     }
 
-    // UnCheck any checkbox using TestsId
+    // This method unchecks a checkbox using its TestId.
     async uncheckByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
         if (!(await element.count())) {
@@ -301,10 +299,10 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(false, { timeout: timeout });
         expect(element).not.toBeChecked();
-        console.log(chalk.green(`UnChecked ${await element.textContent()}`));
+        console.log('[AUT]', `UnChecked ${await element.textContent()}`);
     }
 
-    // Check any checkbox using TestId
+    // This method checks a checkbox using its TestId.
     async checkByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
         if (!(await element.count())) {
@@ -314,10 +312,10 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         await element.setChecked(true, { timeout: timeout });
         expect(element).toBeChecked();
-        console.log(chalk.green(`Checked ${await element.textContent()}`));
+        console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
 
-    // Check any checkbox using Locator
+    // This method checks a checkbox using its locator.
     async checkByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
@@ -327,10 +325,10 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         if (element.uncheck) { await element.click(); }
         expect(element).toBeChecked();
-        console.log(chalk.green(`Checked element with text: ${await element.textContent()}`));
+        console.log('[AUT]', `Checked element with text: ${await element.textContent()}`);
     }
 
-    // Uncheck any checkbox using Locator
+    // This method unchecks a checkbox using its locator.
     async uncheckByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
@@ -342,7 +340,7 @@ export default class ActionHelper {
             await element.click();
         }
         expect(element).not.toBeChecked();
-        console.log(chalk.green(`Unchecked element with text: ${await element.textContent()}`));
+        console.log('[AUT]', `Unchecked element with text: ${await element.textContent()}`);
     }
 
     // Type in to any textbox using Locator // some time unable to find element so use below enterTextByLocator
@@ -351,18 +349,18 @@ export default class ActionHelper {
         await element.fill(text);
     }
 
-    // Type in to any textbox using Locator
+    // This method types text into a textbox using a locator.
     async enterTextByLocator(selector: string, text: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
         if (!(await element.count())) {
             throw new Error(`Element not found for selector: ${selector}`);
         }
+        await element.waitFor({ state: 'visible', timeout: timeout });
         await element.fill(text);
     }
 
     //menuitem, button, cell, option, heading, link, listbox, combobox, textbox
-    // Type in to any textbox using  Role
+    // This method types text into a textbox using its role and selector.
     async typeByRole(role, selector: string | RegExp, text: string, index = 0, timeout = 5000) {
         const elements = this.page.getByRole(role, { name: selector }).nth(index);
         if (!(await elements.count())) {
@@ -372,9 +370,9 @@ export default class ActionHelper {
             state: "visible", timeout: timeout
         });
         await elements.fill(text, { timeout: timeout });
-        await this.waitforLoadPage();
+        // await this.waitforLoadPage();
     }
-    // Type in to any textbox using TestId
+    // This method types text into a textbox using its TestId.
     async typeByTestId(locator: string | RegExp, text: string, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(locator).nth(index);
         if (!(await element.count())) {
@@ -384,7 +382,7 @@ export default class ActionHelper {
         await element.fill(text, { timeout: timeout });
     }
 
-    // Click in to using  TestId
+    // This method clicks an element using its TestId.
     async clickByTestId(locator: string | RegExp, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(locator).nth(index);
         if (!(await element.count())) {
@@ -414,7 +412,18 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         return await element.textContent({ timeout: timeout });
     }
-    // inputValue using locator
+
+
+    /**
+     * Retrieves the input value of an element identified by its role and selector.
+     * 
+     * @param role - The ARIA role of the element to locate.
+     * @param selector - The name or regular expression used to identify the element.
+     * @param index - The index of the element in case multiple elements match the selector. Defaults to 0.
+     * @param timeout - The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the input value of the found element.
+     * @throws An error if the element is not found or does not become visible within the specified timeout.
+     */
     async getInputValueByLocator(selector, index = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
         if (!(await element.count())) {
@@ -424,7 +433,7 @@ export default class ActionHelper {
         return await element.inputValue({ timeout: timeout });
     }
 
-    //Get innerText using Locator
+    // This method retrieves the inner text of an element using a locator.
     async getInnerTextByLocator(selector, index = 0, timeout = 5000) {
         try {
             const element = this.page.locator(selector).nth(index);
@@ -524,6 +533,17 @@ export default class ActionHelper {
         }
     }
 
+
+    /**
+     * Retrieves the text content of an element identified by its text content.
+     * 
+     * @param selector - The text or regular expression used to locate the element.
+     * @param index - The index of the element in case multiple elements match the selector. Defaults to 0.
+     * @param timeout - The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the text content of the found element.
+     * @throws An error if the element is not found or does not become visible within the specified timeout.
+     */
+
     async gettextContentByText(selector: string | RegExp, index = 0, timeout = 5000) {
         try {
             const element = this.page.getByText(selector).nth(index);
@@ -560,6 +580,7 @@ export default class ActionHelper {
         }
     }
 
+    // This method converts a data table to an array of steps.
     async dataTableToArray(dataTable) {
         if (!dataTable || !dataTable.rows || !dataTable.rows().length) {
             throw new Error("DataTable is empty or invalid.");
@@ -585,7 +606,7 @@ export default class ActionHelper {
         }
         // Bring the target tab to the front and perform actions
         await targetTab.bringToFront();
-        console.log(chalk.green(`Switched to tab at index ${tabIndex}: ${await targetTab.title()}`));
+        console.log('[AUT]', `Switched to tab at index ${tabIndex}: ${await targetTab.title()}`);
         return targetTab;
     }
 
@@ -593,53 +614,36 @@ export default class ActionHelper {
     // If you have two tabs opened close second one index starts from 0 so closing second tab is 1
     async closeTab(tabIndex) {
         const pages = this.page.context().pages();
-        // if (tabIndex < 0 || tabIndex >= pages.length) {
-        //     throw new Error(`Invalid tab index: ${tabIndex}. Available tabs: ${pages.length}`);
-        // }
         const targetTab = pages[tabIndex];
-        // if (!targetTab) {
-        //     throw new Error(`Tab not found at index: ${tabIndex}`);
-        // }
         if (pages.length > 1) {
-            console.log(chalk.green(`Closing tab with title: ${await targetTab.title()}`));
+            console.log('[AUT]', `Closing tab with title: ${await targetTab.title()}`);
             await targetTab.close();
         } else {
-            console.log(chalk.green('Only one tab is open, no tabs to close.'));
+            console.log('[AUT]', 'Only one tab is open, no tabs to close.');
         }
     }
 
+    // This method closes all extra tabs except the main one.
     async closeExtraTabs() {
         const pages = this.page.context().pages();
-        if (!pages || pages.length === 0) {
-            console.error(chalk.red('No tabs found in the browser context.'));
-            throw new Error('No tabs available to close or switch.');
-        }
-
         if (pages.length > 1) {
-            console.log(chalk.green(`Found ${pages.length} tabs. Closing extra tabs.`));
-            for (let i = 1; i < pages.length; i++) {
-                const extraTab = pages[i];
-                try {
-                    const title = await extraTab.title();
-                    console.log(chalk.green(`Closing tab with title: ${title}`));
-                    await extraTab.close();
-                } catch (error) {
-                    console.error(chalk.red(`Error closing tab at index ${i}: ${error.message}`));
-                }
-            }
-            // Ensure the main tab is active
-            try {
-                await pages[0].bringToFront();
-                console.log(chalk.green('Switched back to the main tab.'));
-            } catch (error) {
-                console.error(chalk.red(`Error bringing main tab to front: ${error.message}`));
-                throw new Error('Failed to switch back to the main tab.');
-            }
+            console.log('[AUT]', `Closing ${pages.length - 1} extra tabs.`);
+            await Promise.all(pages.slice(1).map(tab => tab.close()));
+            await pages[0].bringToFront();
+            console.log('[AUT]', 'Switched back to the main tab.');
         } else {
-            console.log(chalk.blue('Only one tab is open, no extra tabs to close.'));
+            console.log('[AUT]', 'No extra tabs to close.');
         }
     }
 
+
+    /**
+     * Retrieves a token from the UI and stores it in a file.
+     * 
+     * @param key - The key used to retrieve the token from session storage.
+     * @param fileName - The name of the file where the token will be stored.
+     * @param property - The property name under which the token will be stored in the file. Defaults to 'token'.
+     */
     async getTokenUI(key: string, fileName: string, property = 'token') {
         await this.waitforLoadPage()
         //const session = await this.page.context().storageState()
@@ -650,41 +654,62 @@ export default class ActionHelper {
         //return sessionData;
     }
 
-    async verifyFileDownload(fileName: string) {
+    /**
+     * This method verifies if a file has been downloaded successfully.
+     * 
+     * @param fileName - The name of the file to verify.
+     * @throws An error if the file is not found in the 'downloads' directory.
+     */    async verifyFileDownload(fileName: string) {
         const filePath = path.join('downloads', fileName);
         // Verify the file exists
         if (!fs.existsSync(filePath)) {
             throw (new Error(`File not found: ${filePath}`));
 
         }
-        console.log(chalk.green(`File found successfully: ${filePath}`));
+        console.log('[AUT]', `File found successfully: ${filePath}`);
     }
 
+
+    /**
+     * This method downloads a file using a locator and returns its path.
+     * 
+     * @param locator - The locator used to identify the element that triggers the download.
+     * @param timeout - The maximum time to wait for the download event, in milliseconds. Defaults to 25000.
+     * @returns The path of the downloaded file.
+     * @throws An error if the download event does not occur within the specified timeout.
+     */
     async downloadFile(locator: any, timeout = 25000) {
         const [download] = await Promise.all([
+            // Wait for the download event to be triggered.
             this.page.waitForEvent('download', { timeout: timeout }),
+            // Click the element identified by the locator to start the download.
             this.page.click(`#${locator}`, { timeout: timeout }),
+            // Add a buffer time to ensure the download process completes.
             this.page.waitForTimeout(6000)
         ]);
-        let downloadPath = 'downloads'
-        // Get the suggested file name (may not always have an extension)
-        let downloadedFileName = download.suggestedFilename();
-        let downloadedFilePath = path.join(downloadPath, downloadedFileName);
-        // // Save the file
+
+        // Define the directory where the file will be saved.
+        const downloadPath = 'downloads';
+        // Get the suggested file name from the download event.
+        const downloadedFileName = download.suggestedFilename();
+        // Construct the full path for the downloaded file.
+        const downloadedFilePath = path.join(downloadPath, downloadedFileName);
+
+        // Save the file to the specified path.
         await download.saveAs(downloadedFilePath);
-        console.log(chalk.green(`Download completed: ${downloadedFilePath}`));
+        console.log(`Download completed: ${downloadedFilePath}`);
 
         return downloadedFilePath;
     }
 
     async captureURL() {
         const current_url = await this.page.url();
-        console.log(chalk.green(current_url));
+        console.log('[AUT]', current_url);
     }
 
     async reloadPage() {
         await this.page.reload({ timeout: 30000 });
-        await actionHelper.waitforLoadPage()
+        await this.waitforLoadPage()
     }
 
     async takeScreenshot({ pickle }) {
@@ -700,6 +725,12 @@ export default class ActionHelper {
     async pressKeyboard(press) {
         await this.page.keyboard.press(press)
     }
-}
 
-// }
+    // // get locator of any Page class using the ClassPage Path and element Name/key 
+    async getLocator(pagePath, name) {
+        const pageObj = await createPageObject(this.page, pagePath)
+        const selector = pageObj.Elements[name];// as keyof typeof className.Elements
+        if (!selector) throw new Error(`Locator '${name}' not found in Elements.`);
+        return this.page.locator(selector);
+    }
+}

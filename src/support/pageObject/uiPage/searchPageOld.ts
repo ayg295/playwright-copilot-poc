@@ -1,11 +1,8 @@
-import { type Locator, expect } from "@playwright/test";
-import { Page } from "@playwright/test";
-import { assertHelper, actionHelper } from "../basePage";
-import PlaywrightWrapper from "../../wrapper/actionHelper";
-import chalk from "chalk";
+import { Locator, Page } from "@playwright/test";
+import { actionHelper } from "../../commands/getPages";
 
 
-export default class SearchPageOld extends PlaywrightWrapper {
+export default class SearchPageOld {
 
     readonly page: Page;
     readonly formulaSearch: Locator;
@@ -15,7 +12,6 @@ export default class SearchPageOld extends PlaywrightWrapper {
     readonly compareButton: Locator;
 
     constructor(page: Page) {
-        super(page)
         this.page = page;
         this.formulaSearch = page.locator("#«Rcqdahtrlb»");
         this.searchButton =  page.getByRole('button', { name: "Search" });
@@ -25,7 +21,7 @@ export default class SearchPageOld extends PlaywrightWrapper {
     }
 
     async goto() {
-        await this.navigateTo(process.env.formula_search);
+        await actionHelper.navigateTo(process.env.formula_search);
     }
 
     async searchFormulaByText(search_text) {

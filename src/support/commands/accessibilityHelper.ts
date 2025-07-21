@@ -6,7 +6,7 @@
 // import { promisify } from 'util';
 // import { exec } from 'child_process';
 // import chalk from 'chalk';
-
+// issue with GHA versions
 // export default class AccessibilityHelper {
 //     constructor(private page: Page) { }
 
