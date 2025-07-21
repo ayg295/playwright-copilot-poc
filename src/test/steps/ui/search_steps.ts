@@ -50,7 +50,7 @@ Then('I select Mix Batch button on first formula', async function () {
 
 Then('I click the formula results view toggle', async function () {
     await actionHelper.clickByLocator((await searchPage.getElements()).viewToggleButton);
-    await actionHelper.forceWait(500)
+    await actionHelper.customWait(1)
 });
 
 Then('the tile view should be displayed', async function () {

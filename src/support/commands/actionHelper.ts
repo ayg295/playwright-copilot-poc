@@ -325,7 +325,7 @@ export default class ActionHelper {
         await element.waitFor({ state: 'visible', timeout: timeout });
         if (element.uncheck) { await element.click(); }
         expect(element).toBeChecked();
-        console.log('[AUT]', `Checked element with text: ${await element.textContent()}`);
+        console.log(chalk.green(`Checked element with text: ${await element.textContent()}`));
     }
 
     // This method unchecks a checkbox using its locator.
