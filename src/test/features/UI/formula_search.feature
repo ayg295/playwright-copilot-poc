@@ -19,8 +19,8 @@ Feature: MSO Formula Search
     And I click the formula results view toggle
 
   Scenario: I add a repair order on search results
-    When I add the repair order '1234' from the header
-    Then 'Repair Order: 1234' should be displayed in the repair order header
+    When I add the repair order '123' from the header
+    Then 'Repair Order: 123' should be displayed in the repair order header
     When I remove the repair order
     Then 'Add a Repair Order' should be displayed in the repair order header
 
