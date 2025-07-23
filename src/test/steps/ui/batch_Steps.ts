@@ -14,8 +14,9 @@ Then('I select Mix Batch for {string} formula number', async function  (formula:
   await createBatchPage.clickMixBatchByUFN(formula)
 })
 
-Then('I should see {string} text on create batch page', async function (msg: string) {
+Then('I should see {string} text on create batch page and verify the fields', async function (msg: string) {
   await createBatchPage.verifyMixBatchText(msg)
+  await createBatchPage.verifyMixBatchFields();
 })
 
 When('I click on Cody Painter user icon on right corner side', async function () {

@@ -14,7 +14,17 @@ export default class CreateBatchPage {
 
     //messages
     successMessageText: "//p[normalize-space()='Completed Mix']",//text
-    mixBatchText: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]' //text
+    mixBatchText: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]', //
+    
+    //fields
+    formulaName: "//div[@class='MuiBox-root mui-45mq27']//h6[1]",
+    formulaNumber: "//div[@class='MuiBox-root mui-45mq27']//h6[2]",
+    product: "//div[@class='MuiBox-root mui-45mq27']//h6[3]",
+    mixRatio: "//label[@id='«r2»-label']",
+    totalAmounttoMix: "//h6[@class='MuiTypography-root MuiTypography-h6 mui-1vhlvpd']",
+    amount:"//label[@id='«r5»-label']",
+    unitOfMeasure:"//label[@id='«r7»-label']"
+
   };
 
   async getElements() {
@@ -40,6 +50,17 @@ export default class CreateBatchPage {
   }
   async verifyMixBatchText(msg: string) {
     await assertHelper.toHaveText(this.Elements.mixBatchText, msg);
+  }
+
+  async verifyMixBatchFields() {
+    const elements = await this.getElements();
+    await assertHelper.toBeVisible(this.Elements.formulaName);
+    await assertHelper.toBeVisible(this.Elements.formulaNumber);
+    await assertHelper.toBeVisible(this.Elements.product);
+    // await assertHelper.toBeVisible(this.Elements.mixRatio);
+    await assertHelper.toBeVisible(this.Elements.totalAmounttoMix);
+    // await assertHelper.toBeVisible(this.Elements.amount);
+    // await assertHelper.toBeVisible(this.Elements.unitOfMeasure);
   }
 
   async verifyusermenuOptions() {

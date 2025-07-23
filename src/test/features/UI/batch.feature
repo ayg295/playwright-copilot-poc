@@ -9,7 +9,6 @@ Scenario: Sign in to MSO
     Then I am on 'Painter Hub' page
 
 Scenario: Create Batch through formula compare
-    Then I am on 'Painter Hub' page
     When I visit the formula search page
     And I search for 'Red'
     Then the formula results should be displayed
@@ -20,12 +19,11 @@ Scenario: Create Batch through formula compare
     Then I verify the success message as "Completed Mix"
 
   Scenario: Create Batch through formula search
-    Then I am on 'Painter Hub' page
     When I visit the formula search page
     And I search for 'Red'
     Then the formula results should be displayed
     And I select Mix Batch for "101958100" formula number
-    Then I should see 'Mix Batch' text on create batch page
+    Then I should see 'Mix Batch' text on create batch page and verify the fields
     When I click on "record as mixed" button
     Then I verify the success message as "Completed Mix"
 
