@@ -1,34 +1,50 @@
 {
-    "compilerOptions": {
-        "target": "es2017",
-        "module": "commonjs",
-        "skipLibCheck": true,
-        "forceConsistentCasingInFileNames": true,
-        "lib": [
-            "es5",
-            "es6",
-            "dom"
-        ],
-        "allowImportingTsExtensions": true,
-        "noEmit": true,
-        "typeRoots": [
-            "./node_modules/@types",
-            "src/support/types"
-        ],
-        "resolveJsonModule": true,
-        "esModuleInterop": true
-    },
-    "types": [
-        "node",
-        "playwright",
-        "@playwright/test"
-    ],
-    "include": [
-        "next-env.d.ts",
-        "**/*.ts",
-        "**/*.tsx"
-    ],
-    "exclude": [
-        "node_modules"
+  "compilerOptions": {
+    // ECMAScript target version
+    "target": "es2017",
+
+    // Module system to use
+    "module": "commonjs",
+
+    // Don't emit output files, just type-check
+    "noEmit": true,
+
+    // Skip type checking of declaration files for faster builds
+    "skipLibCheck": true,
+
+    // Ensure file name casing consistency across the project
+    "forceConsistentCasingInFileNames": true,
+
+    // List of library files to include in the compilation
+    "lib": ["es2017", "dom"],
+
+    // Allow importing .json files as modules
+    "resolveJsonModule": true,
+
+    // Enables default interoperability between CommonJS and ES Modules
+    "esModuleInterop": true,
+
+    // Specify type declaration folders
+    "typeRoots": [
+      "./node_modules/@types"
     ]
+  },
+
+  // Specify global type packages to include
+  "types": [
+    "node",
+    "playwright",
+    "@playwright/test"
+  ],
+
+  // Files to include in the project
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+
+  // Files/folders to exclude from the project
+  "exclude": [
+    "node_modules"
+  ]
 }

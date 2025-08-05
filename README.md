@@ -3,110 +3,146 @@
 
 
 # MSO QA Automation using Playwright-Cucumber TS
-The [Playwright](https://playwright.dev/) with [Cucumber JS](https://cucumber.io/docs/installation/javascript/) using [TypeScript](https://playwright.dev/docs/test-typescript). 
 
-**Extensions required**
+This project is a [Playwright](https://playwright.dev/) -based testing framework designed to streamline automated testing for web applications. It leverages [TypeScript](https://playwright.dev/docs/test-typescript) for enhanced type safety and maintainability. Additionally, it integrates [Cucumber JS](https://cucumber.io/docs/installation/javascript/) for behavior-driven development (BDD) to write human-readable test scenarios.
 
-[Cucumber (Gherkin)](https://cucumber.io/docs/) Full Support
-The VS code requires this extension to recognize the .feature files and provide snippet support. Some of the primary support functions are auto-parsing of feature steps, auto-completion, syntax highlight, and type validations. Update your settings.json (Press ctrl , on keyboard to open setting--> extensions) for cucumber extension to be  
-```
-{
-"cucumber.features": ["src/test/features/*.feature"],
-"cucumber.glue": [ "src/test/steps/*.ts", "src/test/steps/**/*.ts"]
-}
-```
 
-![alt text](image/image-2.png)
+## Project Structure
 
-![alt text](image/image-6.png)
-
-![alt text](image/image-7.png)
-
-**Project setup:**
-
-![alt text](image/image.png)
-
-**Precondition**: [Node JS](https://nodejs.org/en/download) (version || 20 || >=22) and Visual studio code should be installed.
-
-**Browser/Libraries required:**
-As our project base is ready, Browses related to Playwright have to be installed.
-Run the command in the terminal – This command will install the browser  required for testing. 
-```node 
-npx playwright install
+```markdown
+playwright-project
+├── src
+│   ├── test
+│   │   ├── features
+│   │   │   └── example.feature        # Cucumber feature file
+│   │   └── steps
+│   │       └── example.steps.ts      # Step definitions for Cucumber scenarios
+├── env
+│   ├── dev.env                       # Environment variables for development
+│   ├── staging.env                   # Environment variables for staging
+│   └── prod.env                      # Environment variables for production
+├── cucumber.js                       # Configuration file for Cucumber.js
+├── package.json                      # npm configuration file
+├── tsconfig.json                     # TypeScript configuration file
+└── README.md                         # Project documentation
 ```
 
-**Modules/Libraries required:**
-As our project base is ready, modules related to Playwright and Cucumber have to be added to the package.json file. The required modules can be added under the file’s dependencies section by running npm commands to install the respective modules.
+### Install Node.js
 
-Run the command in the terminal – This command will install the playwright library dependencies required for testing. 
-```node 
+Download and install Node.js from [nodejs.org](https://nodejs.org/).
+
+### Clone the Repository
+
+Clone this repository to your local machine and navigate to the project directory:
+
+```bash
+git clone <repository-url>
+cd my-playwright-project
+```
+
+### Install Dependencies
+
+Install the required dependencies using:
+
+```bash
 npm install
 ```
 
--------------------------------------------------------------------------------------------------------------------------------------
+### Install Playwright Browsers
 
-After installing all the required packages, your package.json looks similar to the below picture:
+Run the following command to install the necessary browsers for Playwright testing:
 
-![alt text](image/image-1.png)
-
-**Features**:
-
-**Features** files are the test case files written in Gherkin language, which explains the motive of the tests in plain English, making it easier for non-technical people to understand the context of the test.
-
-A feature file should always end with a .feature extension.
-Create a sample feature under the features folder with the name ‘Demo_Formula.feature’ 
-Add feature and scenario details as per the below image, based on the Application functionality.
-
-![alt text](image/image-3.png)
-
-**Steps:**
-Steps from the feature file have to be implemented as definitions to specify your business logic.
-
-![alt text](image/image-4.png)
-
-Gherkin’s steps from the features are initially considered undefined by Cucumber, and when running the script command defined in package.json, Cucumber generates the undefined snippets which could be used in the steps file instead of writing them, which saves time for us.
-
-Firstly, Cucumber needs to know where to look for the steps to notify us with the snippets of unimplemented ones (In case already implemented, it will directly run the matching step).
-
-The below procedure helps you to run the script and get the status from Cucumber.
-
-Create a file named cucumber.js to define the Cucumber options where the path to the feature and step are defined.
-
-![alt text](image/image-5.png)
-
-**ENV:**
-
-All of our passwords and keys are stored in GitHub Secrets. While the username can be included in the environment variables, passwords must not be. It is advisable to maintain a separate local environment file for executing tests that utilize the username and passwords.
+```bash
+npx playwright install
 ```
-CI: ENV=qa or dev 
+
+## Extensions Required
+
+### Cucumber 
+
+To enhance development productivity, install the **Cucumber** extension from cucumber.io in Visual Studio Code. This extension provides the following features:
+
+- Auto-parsing of feature steps
+- Auto-completion
+- Syntax highlighting
+- Type validations
+
+After installing the extension, update your `settings.json` file to configure it for this project. Add the following configuration:
+
+```json
+{
+  "cucumber.features": ["src/test/features/*.feature"],
+  "cucumber.glue": ["src/test/steps/*.ts", "src/test/steps/**/*.ts"]
+}
 ```
+
+This setup ensures that `.feature` files and their corresponding step definitions are correctly recognized and validated.
+
+## Running Tests in Specific Browsers, Setting up Environment and Tags
+
+You can run tests in specific browsers by specifying the browser details in the `scripts` section of your `package.json` file. For example:
+
+```json
+"scripts": {
+  "test:dev": "cross-env ENV=dev BROWSER=chrome HEADLESS=true cucumber-js --config=cucumber.js"
+}
 ```
-Local:  ENV=qa.local
+
+Replace `chrome` with the desired browser (e.g., `msedge`, `firefox`) to run tests in that specific browser.
+
+To execute the tests, use the following command:
+
+```bash
+npm run test:dev
 ```
-![alt text](image/env.png)
 
-**SCRIPTs:**
+### Configure Environment Variables
 
-Users have the option to execute scripts specified in the package.json file or to develop a new script tailored to their specific feature or project requirements.
- ``` node
-npm run test:dev:single
- ```
+Set up environment variable files in the `env` directory. Use the provided example files as templates and customize them as needed.
 
-**TAGs:**
+- **CI Environment**:  
+  Use the following format for CI environments:  
+  ```bash
+  ENV=qa or dev
+  ```
 
-To run tests with a specific tag, you can use the --TAGS= "@nameoftag"
-Examples:
- ``` node
-npm run test --TAGS="@"
- ```
+- **Local Environment**:  
+  For local testing, use:  
+  ```bash
+  ENV=qa.local
+  ```
 
+### Tags
 
-Add **@single** for the Feature file and run "npm run test:qa:single" to whole feature
+To run tests with a specific tag, you can use the `--TAGS="@nameoftag"` option. Examples:
 
- ![alt text](image/tagimage.png)
+```bash
+npm run test --TAGS="@nameoftag"
+```
 
-Add **@single** for the Scenario  and run "npm run test:qa:single" to just your Tests
+#### Using the `@single` Tag
 
-![alt text](image/singletagimage.png)
+- **Feature File**: Add the `@single` tag to a feature file and run the following command to execute all scenarios in that feature:
 
-For More info on the Framework. Click [here](https://shw-agile.atlassian.net/wiki/x/LIA1PQ).
+  ```bash
+  npm run test:qa:single
+  ```
+
+- **Scenario**: Add the `@single` tag to a specific scenario and run the following command to execute only that scenario:
+
+  ```bash
+  npm run test:qa:single
+  ```
+
+## Usage
+
+- Add new `.feature` files in the `src/test/features` directory for Cucumber.js scenarios.
+- Implement step definitions in the `src/test/steps` directory.
+- Update the `cucumber.js` file to configure Cucumber.js settings.
+
+## Additional Resources
+
+- For detailed Playwright documentation, visit [Playwright Docs](https://playwright.dev/docs/intro).
+- For Cucumber.js documentation, visit [Cucumber.js Docs](https://cucumber.io/docs/installation/javascript/).
+- Ensure your environment variables are correctly set up for seamless test execution.
+- For More info on the Framework. Click [here](https://shw-agile.atlassian.net/wiki/x/LIA1PQ).
