@@ -1,7 +1,11 @@
 @e2e
 Feature: MSO Formula Search
 #======== Search ==================================================================
-# Formula Search
+# I search and see formula results
+# I check the tile view
+# I add a repair order on search results
+# I view the formula flyout
+# I compare formulas
 #===================================================================================
 
   Scenario: Sign in to MSO
@@ -12,23 +16,27 @@ Feature: MSO Formula Search
     When I visit the formula search page
     And I search for 'Test'
     Then the formula results should be displayed
+      | Formula Number | Color Name         | Color Code | OEM | Published Date |
+      |      101958100 | BARCELONA RED MET. |        3R3 |     |     08/05/2025 |
 
   Scenario: I check the tile view
-    When I click the formula results view toggle
+    When I select Formula Result "Tile View"
     Then the tile view should be displayed
-    And I click the formula results view toggle
+    And I select Formula Result "Detail View"
 
   Scenario: I add a repair order on search results
     When I add the repair order '123' from the header
-    Then 'Repair Order: 123' should be displayed in the repair order header
+    Then I should see "Repair Order: 123" in the repair order header
     When I remove the repair order
-    Then 'Add a Repair Order' should be displayed in the repair order header
+    Then I should see "Add a Repair Order" in the repair order header
 
   Scenario: I view the formula flyout
-    When I click on the result with formula number '101958100'
+    When I select formula number '101958100' from the result
     Then the formula flyout should be displayed
+    Then I should see "Color Name: BARCELONA RED MET." on Formula flyout
     And I close the flyout
 
   Scenario: I compare formulas
-    When I compare the first two formulas
+    And I select two formulas to compare "101958100" "101936742"
+    When I select compare formula
     Then the compare formula modal should be displayed

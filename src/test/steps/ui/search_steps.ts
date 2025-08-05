@@ -10,17 +10,21 @@ Then('I search for {string}', async function (search_text) {
     await searchPage.searchFormulaByText(search_text);
 });
 
-Then('the formula results should be displayed', async function () {
-    await assertHelper.toBeVisible((await searchPage.getElements()).formulaResultsGrid);
+Then('the formula results should be displayed', async function (data) {
+    await searchPage.formulaResultTable(data)
 });
 
-When('I click on the result with formula number {string}', async function (formula_number) {
-    await actionHelper.clickByLocator(`[role="gridcell"][title="${formula_number}"]`);
+When('I select formula number {string} from the result', async function (formula_number) {
+    await searchPage.selectFormula(formula_number);
 });
 
 Then('the formula flyout should be displayed', async function () {
-    await assertHelper.toBeVisible((await searchPage.getElements()).formulaFlyoutHeader, undefined, 30_000);
+    await assertHelper.toBeVisibleByTestId('formula-details-flyout')
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
+});
+
+Then('I should see {string} on Formula flyout', async function (colorName) {
+    await assertHelper.toHaveText((await searchPage.getElements()).colorNameTitle, colorName);
 });
 
 When('I close the flyout', async function () {
@@ -31,12 +35,25 @@ When('I compare the first two formulas', async function () {
     await searchPage.compareFirstTwoFormulas();
 });
 
-Then('I click on {string} {string} for batch', async function ( button, role) {
-  await actionHelper.clickByRole(role, await createBatchPage.getElements()[button]);
+When('I select two formulas to compare {string} {string}', async function (ufn1, ufn2) {
+    await searchPage.selectCheckboxByUFN(ufn1);
+    await searchPage.selectCheckboxByUFN(ufn2);
+});
+
+When('I select checkbox for {string} formula', async function (ufn) {
+    await searchPage.selectCheckboxByUFN(ufn);
+});
+
+When('I select compare formula', async function () {
+    await searchPage.selectCompare();
+});
+
+Then('I click on {string} {string} for batch', async function (button, role) {
+    await actionHelper.clickByRole(role, await createBatchPage.getElements()[button]);
 });
 
 Then('the compare formula modal should be displayed', async function () {
-    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0, 30_000);
+    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0, 30000);
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 1);
 });
 
@@ -45,19 +62,22 @@ When('I add the repair order {string} from the header', async function (repair_o
 });
 
 Then('I select Mix Batch button on first formula', async function () {
-    await actionHelper.clickByLocator((await searchPage.getElements()).mixABatchButton, 0); 
+    await actionHelper.clickByLocator((await searchPage.getElements()).mixABatchButton, 0);
 });
 
-Then('I click the formula results view toggle', async function () {
-    await actionHelper.clickByLocator((await searchPage.getElements()).viewToggleButton);
-    await actionHelper.customWait(1)
+Then('I select Formula Result {string}', async function (viewType) {
+    if (viewType === 'Tile View') {
+        await actionHelper.clickByLocator((await searchPage.getElements()).tileViewButton);
+    } else if (viewType === 'Detail View') {
+        await actionHelper.clickByLocator((await searchPage.getElements()).detailViewButton);
+    }
 });
 
 Then('the tile view should be displayed', async function () {
     await assertHelper.toBeVisible((await searchPage.getElements()).formulaTile);
 });
 
-Then('{string} should be displayed in the repair order header', async function (order_text) {
+Then('I should see {string} in the repair order header', async function (order_text) {
     await assertHelper.toHaveTextByTestId((await searchPage.getElements()).repairOrderHeader, order_text)
 });
 

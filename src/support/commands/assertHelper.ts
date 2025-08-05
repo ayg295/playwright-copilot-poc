@@ -69,6 +69,14 @@ export default class AssertPage {
         //  }
     }
 
+        // To check contains by locator
+    async toContainByLocator(selector, textboxName: string, index = 0) {
+        const element = this.page.locator(selector).nth(index);
+        await this.page.waitForTimeout(1500);
+        await expect(element).toContainText(textboxName);
+        //  }
+    }
+
     async checkColumns(datatable) {
         await actionHelper.waitforLoadPage()
         const data = datatable.hashes();
@@ -157,7 +165,7 @@ export default class AssertPage {
     async toBeVisibleByTestId(locator: string, index = 0) {
         const element = this.page.getByTestId(locator).nth(index);
         await this.page.waitForTimeout(1500)
-        const isVisible = await element.isVisible({ timeout: 5000 });
+        const isVisible = await element.isVisible({ timeout: 15000 });
         if (!isVisible) {
             throw new Error(`Element with TestId "${locator}" is not visible.`);
         }
@@ -267,7 +275,7 @@ export default class AssertPage {
     async alertDialogHeading(role = 'heading', locator: string | RegExp, expText: string) {
         await actionHelper.waitforLoadPage()
         const text = await this.toHaveTextByRole(role, locator, expText)
-        console.log(chalk.green(`Page Heading: ${text}`))
+        console.log(chalk.green(`${text}`))
     }
 
 }

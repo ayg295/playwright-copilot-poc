@@ -325,7 +325,7 @@ export default class ActionHelper {
         }
         if (element.uncheck) { await element.click(); }
         expect(element).toBeChecked();
-        console.log(chalk.green(`Checked element with text: ${await element.textContent()}`));
+        console.log(chalk.green(`Checked element: ${selector}`));
     }
 
     // This method unchecks a checkbox using its locator.
@@ -340,7 +340,7 @@ export default class ActionHelper {
             await element.click();
         }
         expect(element).not.toBeChecked();
-        console.log('[AUT]', `Unchecked element with text: ${await element.textContent()}`);
+        console.log('[AUT]', `Unchecked element: ${await element.textContent()}`);
     }
 
     // Type in to any textbox using Locator // some time unable to find element so use below enterTextByLocator

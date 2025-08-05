@@ -1,29 +1,30 @@
 import { expect } from "@playwright/test";
 import { Page } from "@playwright/test";
-import { actionHelper, assertHelper } from "../../commands/getPages";
+import { actionHelper, assertHelper, createBatchPage } from "../../commands/getPages";
 
 export default class CreateBatchPage {
   constructor(private page: Page) { }
 
   private Elements = {
-    //buttons
-    recordAsMixedButton: "record as mixed", //button
-    mixBatchButton: "MIX A BATCH", //button
+    
+    mixBatchButton: "MIX BATCH", // button
+    mixABatchButton: "MIX A BATCH", // button
 
+    // User Menu
     usermenu: '//div[@aria-label="Open User Menu"]//*[name()="svg"]',
 
-    //messages
-    successMessageText: "//p[normalize-space()='Completed Mix']",//text
-    mixBatchText: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]', //
-    
-    //fields
+    // Messages
+    successMessageText: "//p[normalize-space()='Completed Mix']", // text
+    mixBatchText: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]', // text
+
+    // Fields
     formulaName: "//div[@class='MuiBox-root mui-45mq27']//h6[1]",
     formulaNumber: "//div[@class='MuiBox-root mui-45mq27']//h6[2]",
     product: "//div[@class='MuiBox-root mui-45mq27']//h6[3]",
     mixRatio: "//label[@id='«r2»-label']",
-    totalAmounttoMix: "//h6[@class='MuiTypography-root MuiTypography-h6 mui-1vhlvpd']",
-    amount:"//label[@id='«r5»-label']",
-    unitOfMeasure:"//label[@id='«r7»-label']"
+    totalAmounttoMix: "[type='number']",
+    amount: "//label[@id='«r5»-label']",
+    unitOfMeasure: "uom-icon-button", // testId
 
   };
 
@@ -35,8 +36,15 @@ export default class CreateBatchPage {
     await actionHelper.navigateTo(process.env.create_batch);
   }
 
-  async selectRecordAsMixed() {
-    await actionHelper.clickByRole("button", this.Elements.recordAsMixedButton, undefined, undefined, 10000);
+  async clickMakeBatch() { // only use this method when making a batch after filling all required fields like amount and uom
+    await actionHelper.clickByRole("button", this.Elements.mixBatchButton);
+    // Wait for the BFF batch create API call (POST) to complete, which may take up to 50 seconds
+    await this.page.waitForResponse(response =>
+      response.url().includes("/api/batch/create") &&
+      response.request().method() === "POST" &&
+      response.status() === 200,
+      { timeout: 50000 }
+    );
   }
 
   async verifyCloseBatchMSG(msg: string) {
@@ -44,12 +52,23 @@ export default class CreateBatchPage {
   }
 
   async clickMixBatchByUFN(ufn) {
-    await (await this.page.locator(`[data-id="${ufn}"]`))
-      .getByRole("button", { name: this.Elements.mixBatchButton })
-      .click();
+    await this.page.locator(`[data-id="${ufn}"]`).getByRole("button", { name: this.Elements.mixABatchButton }).click();
+    // Wait for the BFF batch initiate API call (POST) to complete, 
+    await this.page.waitForResponse(response =>
+      response.url().includes("/api/batch/initiateBatch") &&
+      response.request().method() === "POST" &&
+      response.status() === 200,
+      { timeout: 10000 }
+    );
   }
+
   async verifyMixBatchText(msg: string) {
     await assertHelper.toHaveText(this.Elements.mixBatchText, msg);
+  }
+
+  async verifyCompletedMix(status: string, formula: string) {
+    await assertHelper.toContainByLocator('[class="completed-mix"]', status);
+    await assertHelper.toContainByLocator('[class="formula-info"]', formula);
   }
 
   async verifyMixBatchFields() {
@@ -73,6 +92,23 @@ export default class CreateBatchPage {
   async selectCodyPainterUserMenu() {
     // await actionHelper.clickByRole("button", this.Elements.usermenu,undefined,undefined,10000);
     await this.page.click('//div[@aria-label="Open User Menu"]//*[name()="svg"]');
+  }
+
+  async addTotalAmountToMix(amount: number) {
+    await actionHelper.enterTextByLocator(this.Elements.totalAmounttoMix, amount.toString());
+  }
+
+  async selectUOM(uom: string = 'g') {//"gal", "kg"
+    await actionHelper.clickByTestId(this.Elements.unitOfMeasure);
+    await actionHelper.clickByRole('button', uom);
+  }
+
+  async saveBatchId() {
+    const text = await this.page.locator('p.batch-complete-message').textContent();
+    // Extract only the batch ID (e.g., 52867145) from the text
+    const match = text?.match(/batch ID is #(\d+)/i);
+    const batchId = match ? match[1] : null;
+    console.log(`Batch ID saved: ${batchId}`);
   }
 
 }

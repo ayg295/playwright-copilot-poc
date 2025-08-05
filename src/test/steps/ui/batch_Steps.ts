@@ -1,30 +1,58 @@
 import { Then, When } from "@cucumber/cucumber";
-import { createBatchPage} from "../../../support/commands/getPages";
-// import batchPage from "../../../support/pages/uiPage/batchPage";
+import { actionHelper, assertHelper, createBatchPage } from "../../../support/commands/getPages";
 
-Then('I click on "record as mixed" button', async function () {
-  await createBatchPage.selectRecordAsMixed();
+Then('I click Mix Batch button', async function () {
+  await createBatchPage.clickMakeBatch();
 });
 
 Then("I verify the success message as {string}", async function (msg: string) {
   await createBatchPage.verifyCloseBatchMSG(msg);
 });
 
-Then('I select Mix Batch for {string} formula number', async function  (formula: string) {
+Then('I select Mix Batch for {string} formula number', async function (formula: string) {
   await createBatchPage.clickMixBatchByUFN(formula)
 })
 
-Then('I should see {string} text on create batch page and verify the fields', async function (msg: string) {
+Then('I should see {string} Heading and verify formula details', async function (msg: string) {
   await createBatchPage.verifyMixBatchText(msg)
   await createBatchPage.verifyMixBatchFields();
 })
 
 When('I click on Cody Painter user icon on right corner side', async function () {
- await createBatchPage.selectCodyPainterUserMenu();
+  await createBatchPage.selectCodyPainterUserMenu();
 });
 
 Then('I should see user menu options are My Profile, Support, Language, Logout', async function () {
   await createBatchPage.verifyusermenuOptions();
 })
 
+Then('I add Total Amount to Mix {int}', async function (int: number) {
+  await createBatchPage.addTotalAmountToMix(int);
+})
 
+Then('I make batch of {int} and {string}', async function (int: number, uom: string) {
+  await createBatchPage.addTotalAmountToMix(int);
+  await createBatchPage.selectUOM(uom);
+  await createBatchPage.clickMakeBatch();
+})
+
+Then('I select UOM as {string}', async function (uom: string) {
+  await createBatchPage.selectUOM(uom);
+})
+
+Then('I should see {string} for the formula {string}', async function (status: string, ufn: string) {
+  await createBatchPage.verifyCompletedMix(status, ufn);
+})
+
+Then('I save the batch id', async function () {
+  await createBatchPage.saveBatchId();
+})
+
+Then('I should be seeing the following formula details on Create Batch page', async function (data) {
+  await actionHelper.waitforLoadPage();
+  const expectedDetails = data.hashes();
+  for (const detail of expectedDetails) {
+    // Assuming the key is 'details', adjust if your key is different
+    await assertHelper.alertDialogHeading('heading', detail.details, detail.details);
+  }
+})

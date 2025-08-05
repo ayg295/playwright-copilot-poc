@@ -55,3 +55,9 @@ Given('I verify downloaded file {string}', async function (fileName) {
 Then('I should be seeing following results Columns', async function (data) {
   await assertHelper.checkColumns(data)
 })
+
+Then('I should be seeing {string} Heading', async function (message) {
+  await actionHelper.waitforLoadPage();
+  await assertHelper.alertDialogHeading('heading', message, message);
+  await actionHelper.waitforLoadPage();
+});

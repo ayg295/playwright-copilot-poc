@@ -1,32 +1,49 @@
 @e2e
 Feature: MSO Create Batch Mix
 #======== Batch ==================================================================
-# Batch Management
+# Create Batch through formula compare
+# Create Batch through formula search
+# Shared User Menu Options
 #==================================================================================
 
-Scenario: Sign in to MSO
+  Scenario: Sign in to MSO
     Given I login with "CodyUser" into mso
     Then I am on 'Painter Hub' page
 
-Scenario: Create Batch through formula compare
+  Scenario: Create Batch through formula compare
     When I visit the formula search page
     And I search for 'Red'
     Then the formula results should be displayed
-    When I compare the first two formulas
+      | Formula Number | Color Name         | Color Code | OEM | Published Date |
+      |      101958100 | BARCELONA RED MET. |        3R3 |     |     08/05/2025 |
+    And I select two formulas to compare "101958100" "101936742"
+    When I select compare formula
     Then the compare formula modal should be displayed
     And I select Mix Batch button on first formula
-    When I click on "record as mixed" button
-    Then I verify the success message as "Completed Mix"
+    And I add Total Amount to Mix 100
+    And I select UOM as "gal"
+    When I click Mix Batch button
+    Then I should see "Completed Mix" for the formula "101958100"
+    And I save the batch id
 
   Scenario: Create Batch through formula search
     When I visit the formula search page
     And I search for 'Red'
     Then the formula results should be displayed
+      | Formula Number | Color Name         | Color Code | OEM | Published Date |
+      |      101958100 | BARCELONA RED MET. |        3R3 |     |     08/05/2025 |
     And I select Mix Batch for "101958100" formula number
-    Then I should see 'Mix Batch' text on create batch page and verify the fields
-    When I click on "record as mixed" button
-    Then I verify the success message as "Completed Mix"
+    Then I should see 'Create Batch Amount' Heading and verify formula details
+    Then I should be seeing the following formula details on Create Batch page
+      | details                                             |
+      | Formula Name: BARCELONA RED MET.                    |
+      | Formula Number: 101958100                           |
+      | Product: U9K - Ultra 9K® Waterborne Refinish System |
+      | Formula additives: TBD                              |
+    When I make batch of 100 and "gal"
+    Then I should see "Completed Mix" for the formula "101958100"
+    And I save the batch id
 
-Scenario: Shared User Menu Options
+  Scenario: Shared User Menu Options
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
