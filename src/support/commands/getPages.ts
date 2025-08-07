@@ -7,6 +7,8 @@ import ApiHelperPage from "./apiHelper";
 import TokenPage from "../pageObject/apiPage/tokenApiPage";
 import GeneralApiPage from "../pageObject/apiPage/genericApiPage";
 import SearchPage from "../pageObject/uiPage/searchPage";
+import SharedPage from "../pageObject/uiPage/sharedPage";
+import FavoritesPage from "../pageObject/uiPage/favoritesPage";
 import SearchPageOld from "../pageObject/uiPage/searchPageOld";
 
 import Formuladb from "../pageObject/db/formuladbPage";
@@ -25,6 +27,8 @@ let assertHelper: AssertHelper;
 let loginPage: LoginPage;
 let searchPage: SearchPage;
 let createBatchPage: CreateBatchPage;
+let sharedPage: SharedPage;
+let favoritesPage: FavoritesPage;
 let searchPageOld: SearchPageOld;
 
 
@@ -59,6 +63,8 @@ export const setCurrPage = (page) => {
     actionHelper = new ActionHelper(page)
     searchPage = new SearchPage(page)
     createBatchPage = new CreateBatchPage(page)
+    sharedPage = new SharedPage(page)
+    favoritesPage = new FavoritesPage(page)
     searchPageOld = new SearchPageOld(page)
     //axePage = new AccessibilityHelper(page)
 
@@ -85,6 +91,8 @@ export {
     tokenPage,
     searchPage,
     createBatchPage,
+    sharedPage,
+    favoritesPage,
     searchPageOld
 
 };

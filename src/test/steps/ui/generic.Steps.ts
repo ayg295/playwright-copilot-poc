@@ -1,5 +1,5 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { assertHelper, loginPage, actionHelper } from "../../../support/commands/getPages";
+import { assertHelper, actionHelper, sharedPage } from "../../../support/commands/getPages";
 
 Then('I am on {string} page', async function (page_name) {
   await assertHelper.toHaveTitle(page_name);
@@ -54,6 +54,10 @@ Given('I verify downloaded file {string}', async function (fileName) {
 
 Then('I should be seeing following results Columns', async function (data) {
   await assertHelper.checkColumns(data)
+})
+
+Then('I click the Favorites icon on the sidebar', async function () {
+  await actionHelper.clickByLocator((await sharedPage.getElements()).sidebarFavoritesButton)
 })
 
 Then('I should be seeing {string} Heading', async function (message) {
