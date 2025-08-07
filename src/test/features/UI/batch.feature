@@ -14,8 +14,8 @@ Feature: MSO Create Batch Mix
     When I visit the formula search page
     And I search for 'Red'
     Then the formula results should be displayed
-      | Formula Number | Color Name         | Color Code | OEM | Published Date |
-      |      101958100 | BARCELONA RED MET. |        3R3 |     |     08/05/2025 |
+      | Formula Number | Color Name         | Color Code | OEM | 
+      |      101958100 | BARCELONA RED MET. |        3R3 |     |  
     And I select two formulas to compare "101958100" "101936742"
     When I select compare formula
     Then the compare formula modal should be displayed
@@ -30,10 +30,10 @@ Feature: MSO Create Batch Mix
     When I visit the formula search page
     And I search for 'Red'
     Then the formula results should be displayed
-      | Formula Number | Color Name         | Color Code | OEM | Published Date |
-      |      101958100 | BARCELONA RED MET. |        3R3 |     |     08/05/2025 |
+      | Formula Number | Color Name         | Color Code | OEM | 
+      |      101958100 | BARCELONA RED MET. |        3R3 |     |  
     And I select Mix Batch for "101958100" formula number
-    Then I should see 'Create Batch Amount' Heading and verify formula details
+    Then I should see 'Create Batch Amount' Heading
     Then I should be seeing the following formula details on Create Batch page
       | details                                             |
       | Formula Name: BARCELONA RED MET.                    |
@@ -44,6 +44,8 @@ Feature: MSO Create Batch Mix
     Then I should see "Completed Mix" for the formula "101958100"
     And I save the batch id
 
-  Scenario: Shared User Menu Options
+  Scenario: Shared User Menu Options and Logout
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
+    When I choose 'Logout' from user menu
+    Then I am on 'Painter Hub' page

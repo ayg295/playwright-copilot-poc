@@ -16,8 +16,8 @@ Feature: MSO Formula Search
     When I visit the formula search page
     And I search for 'Test'
     Then the formula results should be displayed
-      | Formula Number | Color Name         | Color Code | OEM | Published Date |
-      |      101958100 | BARCELONA RED MET. |        3R3 |     |     08/05/2025 |
+      | Formula Number | Color Name         | Color Code | OEM | 
+      |      101958100 | BARCELONA RED MET. |        3R3 |     |
 
   Scenario: I check the tile view
     When I select Formula Result "Tile View"

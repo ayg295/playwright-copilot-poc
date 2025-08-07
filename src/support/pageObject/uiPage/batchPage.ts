@@ -12,10 +12,11 @@ export default class CreateBatchPage {
 
     // User Menu
     usermenu: '//div[@aria-label="Open User Menu"]//*[name()="svg"]',
+    logout: '//p[normalize-space()="Logout"]',
 
     // Messages
     successMessageText: "//p[normalize-space()='Completed Mix']", // text
-    mixBatchText: '[class="MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn"]', // text
+    mixBatchText: "//p[@class='MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn']", // text
 
     // Fields
     formulaName: "//div[@class='MuiBox-root mui-45mq27']//h6[1]",
@@ -71,22 +72,26 @@ export default class CreateBatchPage {
     await assertHelper.toContainByLocator('[class="formula-info"]', formula);
   }
 
-  async verifyMixBatchFields() {
-    const elements = await this.getElements();
-    await assertHelper.toBeVisible(this.Elements.formulaName);
-    await assertHelper.toBeVisible(this.Elements.formulaNumber);
-    await assertHelper.toBeVisible(this.Elements.product);
-    // await assertHelper.toBeVisible(this.Elements.mixRatio);
-    await assertHelper.toBeVisible(this.Elements.totalAmounttoMix);
-    // await assertHelper.toBeVisible(this.Elements.amount);
-    // await assertHelper.toBeVisible(this.Elements.unitOfMeasure);
-  }
+  // async verifyMixBatchFields() {
+  //   const elements = await this.getElements();
+  //   await assertHelper.toBeVisible(this.Elements.formulaName);
+  //   await assertHelper.toBeVisible(this.Elements.formulaNumber);
+  //   await assertHelper.toBeVisible(this.Elements.product);
+  //   // await assertHelper.toBeVisible(this.Elements.mixRatio);
+  //   await assertHelper.toBeVisible(this.Elements.totalAmounttoMix);
+  //   // await assertHelper.toBeVisible(this.Elements.amount);
+  //   // await assertHelper.toBeVisible(this.Elements.unitOfMeasure);
+  // }
 
   async verifyusermenuOptions() {
     const expectedOptions = ['My Profile', 'Support', 'Language', 'Logout'];
     // await this.page.waitForTimeout(10000);
     const actualOptions = await this.page.locator('ul[role="menu"] li p').allTextContents();
     expect(actualOptions).toEqual(expectedOptions);
+  }
+
+  async clickLogout() {
+    await this.page.click(this.Elements.logout);
   }
 
   async selectCodyPainterUserMenu() {

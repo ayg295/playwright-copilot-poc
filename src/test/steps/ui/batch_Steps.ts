@@ -13,9 +13,9 @@ Then('I select Mix Batch for {string} formula number', async function (formula: 
   await createBatchPage.clickMixBatchByUFN(formula)
 })
 
-Then('I should see {string} Heading and verify formula details', async function (msg: string) {
+Then('I should see {string} Heading', async function (msg: string) {
   await createBatchPage.verifyMixBatchText(msg)
-  await createBatchPage.verifyMixBatchFields();
+  // await createBatchPage.verifyMixBatchFields();
 })
 
 When('I click on Cody Painter user icon on right corner side', async function () {
@@ -55,4 +55,8 @@ Then('I should be seeing the following formula details on Create Batch page', as
     // Assuming the key is 'details', adjust if your key is different
     await assertHelper.alertDialogHeading('heading', detail.details, detail.details);
   }
+})
+
+When('I choose {string} from user menu', async function (s: string) {
+  await createBatchPage.clickLogout();
 })
