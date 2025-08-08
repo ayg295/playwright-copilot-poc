@@ -6,7 +6,7 @@ export default class CreateBatchPage {
   constructor(private page: Page) { }
 
   private Elements = {
-    
+
     mixBatchButton: "MIX BATCH", // button
     mixABatchButton: "MIX A BATCH", // button
 
@@ -72,17 +72,10 @@ export default class CreateBatchPage {
     await assertHelper.toContainByLocator('[class="formula-info"]', formula);
   }
 
-  // async verifyMixBatchFields() {
-  //   const elements = await this.getElements();
-  //   await assertHelper.toBeVisible(this.Elements.formulaName);
-  //   await assertHelper.toBeVisible(this.Elements.formulaNumber);
-  //   await assertHelper.toBeVisible(this.Elements.product);
-  //   // await assertHelper.toBeVisible(this.Elements.mixRatio);
-  //   await assertHelper.toBeVisible(this.Elements.totalAmounttoMix);
-  //   // await assertHelper.toBeVisible(this.Elements.amount);
-  //   // await assertHelper.toBeVisible(this.Elements.unitOfMeasure);
-  // }
-
+  async verifyMixBatchFields(field, expText) {
+    await assertHelper.toBeVisible(this.Elements[field]);
+    await assertHelper.toHaveText(this.Elements[field], expText);
+  }
   async verifyusermenuOptions() {
     const expectedOptions = ['My Profile', 'Support', 'Language', 'Logout'];
     // await this.page.waitForTimeout(10000);
@@ -103,9 +96,10 @@ export default class CreateBatchPage {
     await actionHelper.enterTextByLocator(this.Elements.totalAmounttoMix, amount.toString());
   }
 
-  async selectUOM(uom: string = 'g') {//"gal", "kg"
+  async selectUOM(uom: string = 'g') {//"gal gallon", "kg kg"
     await actionHelper.clickByTestId(this.Elements.unitOfMeasure);
-    await actionHelper.clickByRole('button', uom);
+    await actionHelper.customWait(2)
+    await actionHelper.clickByRole('option', uom);
   }
 
   async saveBatchId() {

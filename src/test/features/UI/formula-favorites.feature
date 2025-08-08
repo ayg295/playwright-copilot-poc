@@ -1,4 +1,4 @@
-@e2e
+@complete @formula
 Feature: MSO Formula Favorites
 #======== Favorites ==================================================================
 # Formula Favorites
@@ -9,5 +9,5 @@ Feature: MSO Formula Favorites
     Then I am on 'Painter Hub' page
 
   Scenario: I visit the Favorites page
-    When I click the Favorites icon on the sidebar 
+    When I click the Favorites icon on the sidebar
     Then I should be on the Favorites page

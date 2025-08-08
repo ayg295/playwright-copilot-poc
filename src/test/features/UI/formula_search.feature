@@ -1,4 +1,4 @@
-@e2e
+@complete @formula
 Feature: MSO Formula Search
 #======== Search ==================================================================
 # I search and see formula results
@@ -16,7 +16,7 @@ Feature: MSO Formula Search
     When I visit the formula search page
     And I search for 'Test'
     Then the formula results should be displayed
-      | Formula Number | Color Name         | Color Code | OEM | 
+      | Formula Number | Color Name         | Color Code | OEM |
       |      101958100 | BARCELONA RED MET. |        3R3 |     |
 
   Scenario: I check the tile view

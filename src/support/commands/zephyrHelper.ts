@@ -98,5 +98,6 @@ export async function uploadReport(reportPath: string) {
 
     // Parse response and extract test cycle key
     const resData = response.data;
+    console.log('Uploaded Cucumber JSON to Zephyr...');
     console.log(chalk`Test Cycle Key for ${reportName}: {green ${resData.testCycle?.key}}`);
 }

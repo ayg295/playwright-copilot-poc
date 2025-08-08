@@ -118,7 +118,7 @@ export function getContext(): BrowserContext {
  * This should be triggered after the process exits, ensuring all reports are generated.
  */
 // Adjust the environment check to match the allowed values or include 'QA.local' in your environment variable options if needed
-if (process.env.ENV === 'qa') {
+if (process.env.ENV === 'qa' || process.env.ENV === 'dev') {
     let zephyrUploadTriggered = false;
     process.on('beforeExit', async () => {
         if (zephyrUploadTriggered) return;
@@ -133,7 +133,6 @@ if (process.env.ENV === 'qa') {
             }
             const reportPath = path.join(testResultsDir, files[0]);
             await uploadReport(reportPath);
-            console.log('Uploaded Cucumber JSON to Zephyr...');
         } catch (err: any) {
             console.error('Zephyr upload failed:', err.response?.status, err.response?.data, err.message);
             process.exit(1);

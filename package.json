@@ -7,8 +7,17 @@
   "scripts": {
     "pretest": "npx ts-node src/support/utils/reports/resultsDirManager.ts",
 
+    "test:qa:complete": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @complete",
+    "test:dev:complete": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @complete",
+
     "test:qa:e2e": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
     "test:dev:e2e": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
+
+    "test:qa:batch": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @batch",
+    "test:dev:batch": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @batch",
+
+    "test:qa:formula": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @formula",
+    "test:dev:formula": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @formula",
 
     "test:dev:api": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
     "test:qa:api": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",

@@ -59,7 +59,7 @@ export default class LoginPage {
     return await assertHelper.getContainURL(process.env.DarwinLogin)
   }
 
-   async msoLogin(username: string, maxRetries = 3) {
+  async msoLogin(username: string, maxRetries = 3) {
     let attempt = 0;
     const { CodyPass, CodyPass1 } = process.env
 

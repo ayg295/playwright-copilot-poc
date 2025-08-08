@@ -98,7 +98,7 @@ jobs:
           -d @card.json
 
   deploy-coverage:
-    if: github.ref == 'refs/heads/main' && always()
+    if: always()
     needs: e2e
 
     permissions:

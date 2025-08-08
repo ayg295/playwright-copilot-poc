@@ -1,8 +1,8 @@
 node_modules/
 /test-results/
 /playwright/.cache/
-src/helper/env/.env.dev.local
-src/helper/env/.env.prod.local
-src/helper/env/.env.qa.local
+src/env/dev.local.env
+src/env/prod.local.env
+src/env/qa.local.env
 package-lock.json
 live

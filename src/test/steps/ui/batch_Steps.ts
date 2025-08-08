@@ -11,11 +11,16 @@ Then("I verify the success message as {string}", async function (msg: string) {
 
 Then('I select Mix Batch for {string} formula number', async function (formula: string) {
   await createBatchPage.clickMixBatchByUFN(formula)
-})
+});
 
 Then('I should see {string} Heading', async function (msg: string) {
   await createBatchPage.verifyMixBatchText(msg)
-  // await createBatchPage.verifyMixBatchFields();
+})
+
+Then('I validate {string} field to be {string} on create batch', async function (fields: string, expText) {
+  //can be used for individual field validation
+  //example: 'formulaName', 'BARCELONA RED MET.'
+  await createBatchPage.verifyMixBatchFields(fields, expText);
 })
 
 When('I click on Cody Painter user icon on right corner side', async function () {
@@ -49,6 +54,7 @@ Then('I save the batch id', async function () {
 })
 
 Then('I should be seeing the following formula details on Create Batch page', async function (data) {
+  //use to validate formula fields on create batch page based on role and using for datatable
   await actionHelper.waitforLoadPage();
   const expectedDetails = data.hashes();
   for (const detail of expectedDetails) {
