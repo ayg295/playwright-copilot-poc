@@ -76,9 +76,9 @@ export default class CreateBatchPage {
     await assertHelper.toBeVisible(this.Elements[field]);
     await assertHelper.toHaveText(this.Elements[field], expText);
   }
+
   async verifyusermenuOptions() {
     const expectedOptions = ['My Profile', 'Support', 'Language', 'Logout'];
-    // await this.page.waitForTimeout(10000);
     const actualOptions = await this.page.locator('ul[role="menu"] li p').allTextContents();
     expect(actualOptions).toEqual(expectedOptions);
   }
@@ -88,7 +88,6 @@ export default class CreateBatchPage {
   }
 
   async selectCodyPainterUserMenu() {
-    // await actionHelper.clickByRole("button", this.Elements.usermenu,undefined,undefined,10000);
     await this.page.click('//div[@aria-label="Open User Menu"]//*[name()="svg"]');
   }
 

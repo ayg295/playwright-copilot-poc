@@ -18,7 +18,8 @@ Then('I should see {string} Heading', async function (msg: string) {
 })
 
 Then('I validate {string} field to be {string} on create batch', async function (fields: string, expText) {
-  //can be used for individual field validation
+  //TO-DO
+  // can be used for individual field validation This method uses Locator.
   //example: 'formulaName', 'BARCELONA RED MET.'
   await createBatchPage.verifyMixBatchFields(fields, expText);
 })
@@ -54,7 +55,7 @@ Then('I save the batch id', async function () {
 })
 
 Then('I should be seeing the following formula details on Create Batch page', async function (data) {
-  //use to validate formula fields on create batch page based on role and using for datatable
+  //use to validate formula fields on create batch page based on Role and using for datatable
   await actionHelper.waitforLoadPage();
   const expectedDetails = data.hashes();
   for (const detail of expectedDetails) {
