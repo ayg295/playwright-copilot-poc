@@ -9,8 +9,8 @@ import GeneralApiPage from "../pageObject/apiPage/genericApiPage";
 import SearchPage from "../pageObject/uiPage/searchPage";
 import SharedPage from "../pageObject/uiPage/sharedPage";
 import FavoritesPage from "../pageObject/uiPage/favoritesPage";
+import SettingsPage from "../pageObject/uiPage/settingsPage";
 import SearchPageOld from "../pageObject/uiPage/searchPageOld";
-
 import Formuladb from "../pageObject/db/formuladbPage";
 import Paneldb from "../pageObject/db/paneldbPage";
 import CreateBatchPage from "../pageObject/uiPage/batchPage";
@@ -29,6 +29,7 @@ let searchPage: SearchPage;
 let createBatchPage: CreateBatchPage;
 let sharedPage: SharedPage;
 let favoritesPage: FavoritesPage;
+let settingsPage: SettingsPage;
 let searchPageOld: SearchPageOld;
 
 
@@ -65,6 +66,7 @@ export const setCurrPage = (page) => {
     createBatchPage = new CreateBatchPage(page)
     sharedPage = new SharedPage(page)
     favoritesPage = new FavoritesPage(page)
+    settingsPage = new SettingsPage(page)
     searchPageOld = new SearchPageOld(page)
     //axePage = new AccessibilityHelper(page)
 
@@ -93,6 +95,6 @@ export {
     createBatchPage,
     sharedPage,
     favoritesPage,
+    settingsPage,
     searchPageOld
-
 };

@@ -9,6 +9,7 @@ export default class SharedPage {
         // Buttons
         sidebarFavoritesButton: '[href="/favorites"]', //locator
         sidebarSearchButton: '[href="/formulas/search"]', //locator
+        sidebarSettingsButton: '[href="/settings"]' //locator
     }
 
     async getElements() {

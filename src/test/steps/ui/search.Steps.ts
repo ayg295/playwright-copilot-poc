@@ -31,6 +31,10 @@ When('I close the flyout', async function () {
     await actionHelper.clickByLocator((await searchPage.getElements()).closeFlyoutButton);
 });
 
+When('I close the compare formula modal', async function () {
+    await actionHelper.clickByLocator((await searchPage.getElements()).closeCompareButton);
+});
+
 When('I compare the first two formulas', async function () {
     await searchPage.compareFirstTwoFormulas();
 });

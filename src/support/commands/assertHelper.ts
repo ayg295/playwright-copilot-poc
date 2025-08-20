@@ -2,9 +2,6 @@ import { expect, Page } from "@playwright/test";
 import chalk from "chalk";
 import { actionHelper } from "./getPages";
 
-
-
-
 export default class AssertPage {
 
     constructor(private page: Page) { }
@@ -134,10 +131,10 @@ export default class AssertPage {
     }
 
     // To check element visible true or false using Placeholder
-    async isVisibleByPlaceholder(locator: string | RegExp, index = 0) {
+    async isVisibleByPlaceholder(locator: string | RegExp, index = 0, timeout = 10000) {
         const element = this.page.getByPlaceholder(locator).nth(index);;
         await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: 5000 });
+        return await element.isVisible({ timeout: timeout });
     }
 
     // To check element visible true or false using Label
@@ -159,6 +156,13 @@ export default class AssertPage {
         const element = this.page.locator(locator).nth(index);
         await this.page.waitForTimeout(1500)
         await expect(element).toBeVisible({ timeout: timeout })
+    }
+
+    // To check element visible true using Text
+    async toBeVisibleByText(locator: string | RegExp, index = 0, timeout = 10000) {
+        const element = this.page.getByText(locator).nth(index);;
+        await this.page.waitForTimeout(1500)
+        await expect(element).toBeVisible({ timeout: timeout });
     }
 
     // To check element visible true using TestId

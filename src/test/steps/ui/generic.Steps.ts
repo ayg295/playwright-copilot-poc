@@ -56,8 +56,13 @@ Then('I should be seeing following results Columns', async function (data) {
   await assertHelper.checkColumns(data)
 })
 
-Then('I click the Favorites icon on the sidebar', async function () {
-  await actionHelper.clickByLocator((await sharedPage.getElements()).sidebarFavoritesButton)
+// Then('I click the Favorites icon on the sidebar', async function () {
+//   await actionHelper.clickByLocator((await sharedPage.getElements()).sidebarFavoritesButton)
+// })
+
+When('I click the {string} icon on the sidebar', async function (iconName) {
+  await actionHelper.clickByLocator((await sharedPage.getElements())[`sidebar${iconName}Button`]);
+  //ex:sidebarFavoritesButton
 })
 
 Then('I should be seeing {string} Heading', async function (message) {

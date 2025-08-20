@@ -40,3 +40,4 @@ Feature: MSO Formula Search
     And I select two formulas to compare "101958100" "101936742"
     When I select compare formula
     Then the compare formula modal should be displayed
+    And I close the compare formula modal

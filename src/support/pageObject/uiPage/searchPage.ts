@@ -21,6 +21,7 @@ export default class SearchPage {
         attachRepairOrderButton: 'Attach Repair Order', //text
         unattachRepairOrderButton: 'button-remove-repair-order', //data-testid
         closeFlyoutButton: '[type="button"][name="close"]', //locator
+        closeCompareButton: '[type="button"][aria-label="close"]', //locator
         compareButton: 'Compare', //text
         searchButton: "Search", //text
         mixABatchButton: '[aria-label="mix-a-batch"]',

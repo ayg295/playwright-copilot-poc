@@ -5,6 +5,7 @@ import path from 'path';
 import chalk from "chalk";
 import { createPageObject } from "./getPages";
 const { performance } = require('perf_hooks');
+
 export default class ActionHelper {
     // constructor(private page: Page) { }
     baseUrl: string;
@@ -357,6 +358,16 @@ export default class ActionHelper {
             throw new Error(`Element not found for selector: ${selector}`);
         }
         await element.fill(text);
+    }
+
+    // If no other unique locator exists, fill in a text field by its label text
+    async typeByText(name: string, text: string, index = 0, timeout = 5000) {
+        const element = this.page.getByText(name).nth(index);
+        await element.waitFor({ state: 'visible', timeout: timeout });
+        if (!(await element.count())) {
+            throw new Error(`Element not found for text: ${name} at index: ${index}`);
+        }
+        element.fill(text);
     }
 
     //menuitem, button, cell, option, heading, link, listbox, combobox, textbox
