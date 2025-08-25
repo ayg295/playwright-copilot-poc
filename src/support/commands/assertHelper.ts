@@ -1,86 +1,156 @@
 import { expect, Page } from "@playwright/test";
-import chalk from "chalk";
 import { actionHelper } from "./getPages";
 
+// This class provides various assertion methods for Playwright tests.
 export default class AssertPage {
+
+    //Use waitFor({ state: 'attached' }) to wait for existence.
+    //Use timeout to control how long to wait for either.
 
     constructor(private page: Page) { }
 
-    // To check Page Tile 
+    /**
+     * Asserts that the page has the exact title.
+     * @param title - The expected title (string or RegExp).
+     */
     async toHaveTitle(title: string | RegExp) {
-        await expect(this.page).toHaveTitle(title)
+        await expect(this.page).toHaveTitle(title);
     }
 
-    // To verify text/message/warning based on Locator 
-    async verifyText(selector: string | RegExp, expectedText: string, index: number = 0) {
+    /**
+     * Verifies that the text content of an element matches the expected text.
+     * @param selector - The selector or RegExp for the element.
+     * @param expectedText - The expected text content.
+     * @param index - The index of the element if multiple match (default: 0).
+     */
+    async verifyText(
+        selector: string | RegExp,
+        expectedText: string,
+        index: number = 0,
+        timeout: number = 10000
+    ) {
         const element = await actionHelper.getElement(selector, index);
-        await this.page.waitForTimeout(1500)
-        const actualText = await element.textContent({ timeout: 5000 });
+        const actualText = await element.textContent({ timeout });
         if (actualText?.trim() !== expectedText) {
-            throw new Error(`Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`);
+            throw new Error(
+                `Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`
+            );
         }
     }
 
-    // To verify text/message/warning based on Locator 
-    async veryTextByTestId(selector: string | RegExp, expectedText: string, index: number = 0) {
-        const element = this.page.getByTestId(selector).nth(index)
-        await this.page.waitForTimeout(1500)
-        const actualText = await element.textContent({ timeout: 5000 });
+    /**
+     * Verifies that the text content of an element with a given test ID matches the expected text.
+     * @param selector - The test ID or RegExp for the element.
+     * @param expectedText - The expected text content.
+     * @param index - The index of the element if multiple match (default: 0).
+     */
+    async verifyTextByTestId(
+        selector: string | RegExp,
+        expectedText: string,
+        index: number = 0,
+        timeout: number = 10000
+    ) {
+        const element = this.page.getByTestId(selector).nth(index);
+        const actualText = await element.textContent({ timeout });
         if (actualText?.trim() !== expectedText) {
-            throw new Error(`Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`);
+            throw new Error(
+                `Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`
+            );
         }
     }
 
-    // To check Page Tile contains String
+    /**
+     * Asserts that the page title contains the specified string.
+     * @param title - The string to check for in the page title.
+     */
     async toContainTitle(title: string) {
         const pageTitle = await this.page.title();
         expect(pageTitle).toContain(title);
-        // or 
-        // expect(this.page.title).toContain(title)
     }
 
-    // To check URL exact match
+    /**
+     * Asserts that the current URL matches the expected URL.
+     * @param url - The expected URL (string or RegExp).
+     */
     async toHaveURL(url: string | RegExp) {
         await expect(this.page).toHaveURL(url);
     }
 
-    // To get current URL
+    /**
+     * Retrieves the current URL of the page.
+     * @returns The current page URL as a string.
+     */
     async getUrl() {
-        return this.page.url()
+        return this.page.url();
     }
-    // To check URL contains
+
+    /**
+     * Asserts that the current URL contains the specified string or RegExp.
+     * @param url - The string or RegExp to check for in the URL.
+     */
     async toContainURL(url: string | RegExp) {
         expect(this.page.url()).toContain(url);
     }
 
-    // To check URL contains and return boolean
+    /**
+     * Checks if the current URL contains the specified string.
+     * @param url - The string to check for in the URL.
+     * @returns True if the URL contains the string, false otherwise.
+     */
     async getContainURL(url: string) {
-        return (this.page.url()).includes(url)
+        return this.page.url().includes(url);
     }
 
-    // To check contains by Role locator
-    async toContainByRole(role, textboxName: string | RegExp, text: string, index = 0) {
-        const element = this.page.getByRole(role, { name: textboxName })
-        await this.page.waitForTimeout(1500)
-        await expect(element.nth(index)).toContainText(text);
-        //  }
+    /**
+     * Checks if an element contains the specified text using its role and accessible name.
+     * @param role - The ARIA role of the element.
+     * @param textboxName - The accessible name (label/text) of the element.
+     * @param text - The text expected to be contained in the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element contains the text, false otherwise.
+     */
+    async containsTextByRole(
+        role,
+        textboxName: string | RegExp,
+        text: string,
+        index: number = 0,
+        timeout: number = 10000
+    ) {
+        const element = this.page.getByRole(role, { name: textboxName }).nth(index);
+        await expect(element).toContainText(text, { timeout });
     }
 
-        // To check contains by locator
-    async toContainByLocator(selector, textboxName: string, index = 0) {
+    /**
+     * Asserts that an element with a given locator contains the specified text.
+     * @param selector - The selector for the element.
+     * @param textboxName - The accessible name (label/text) of the element.
+     * @param index - The index if multiple elements match (default: 0).
+     */
+    async toContainByLocator(
+        selector: string,
+        textboxName: string,
+        index = 0,
+        timeout = 10000
+    ) {
         const element = this.page.locator(selector).nth(index);
-        await this.page.waitForTimeout(1500);
-        await expect(element).toContainText(textboxName);
-        //  }
+        await expect(element).toContainText(textboxName, { timeout });
     }
 
-    async checkColumns(datatable) {
-        await actionHelper.waitforLoadPage()
+    /**
+     * Verifies that the column headers in a data table match the expected values.
+     * @param datatable - The Cucumber data table containing expected headers.
+     */
+    async verifyColumnNames(datatable) {
+        await actionHelper.waitforLoadPage();
         const data = datatable.hashes();
         for (let i = 0; i < data.length; i++) {
-            const column = await actionHelper.getTextByRole('columnheader', `${data[i]["Header"]}`)
+            const column = await actionHelper.getTextByRole(
+                "columnheader",
+                `${data[i]["Header"]}`
+            );
             expect(column).toBe(data[i]["Header"]);
-            console.log(chalk.green(`${column} Header is Available`))
+            console.log("[AUT]", `${column} Header is Available`);
         }
         //data-field example
         // | colorHexCode  |
@@ -95,191 +165,388 @@ export default class AssertPage {
         // | product       |
     }
 
-    // To check element visible true or false using Locator
-    async isVisible(locator: string, index = 0, timeout = 30000) {
+    /**
+     * Checks if an element is visible using a locator.
+     * @param locator - The selector for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 30000).
+     * @returns True if the element is visible, false otherwise.
+     */
+    async isVisible(
+        locator: string,
+        index: number = 0,
+        timeout: number = 30000
+    ): Promise<boolean> {
         const element = this.page.locator(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: timeout });
+        return await element.isVisible({ timeout });
     }
 
-    // To check element visible true or false using Locator
-    async isEnabled(locator: string) {
-        const element = this.page.locator(locator);
-        await this.page.waitForTimeout(1500)
-        return await element.isEnabled({ timeout: 5000 });
+    /**
+     * Checks if an element is enabled using a locator.
+     * @param locator - The selector for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is enabled, false otherwise.
+     */
+    async isEnabled(
+        locator: string,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.locator(locator).nth(index);
+        return await element.isEnabled({ timeout });
     }
 
-    // To check element visible true or false using text
-    async isVisibleByText(locator: string | RegExp) {
-        const element = this.page.getByText(locator);
-        await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: 5000 });
+    /**
+     * Checks if an element is visible using its text content.
+     * @param text - The text or RegExp to match.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is visible, false otherwise.
+     */
+    async isVisibleByText(
+        text: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByText(text).nth(index);
+        return await element.isVisible({ timeout });
     }
 
-    // To check element visible true or false using Role
-    async isEnabledByRole(role, locator: string | RegExp, index = 0) {
-        const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500)
-        return await element.isEnabled({ timeout: 5000 });
+    /**
+     * Checks if an element is visible using its placeholder text.
+     * @param placeholder - The placeholder text or RegExp.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is visible, false otherwise.
+     */
+    async isVisibleByPlaceholder(
+        placeholder: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByPlaceholder(placeholder).nth(index);
+        return await element.isVisible({ timeout });
     }
 
-    // To check element visible true or false using Role
-    async isVisibleByRole(role, locator: string | RegExp, index = 0, timeout = 10000) {
-        const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: timeout });
+    /**
+     * Checks if an element is enabled using its role and accessible name.
+     * @param role - The ARIA role of the element (e.g., 'button').
+     * @param name - The accessible name (label/text) of the element.
+     * @param index - The index if there are multiple matching elements (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if enabled, false otherwise.
+     */
+    async isEnabledByRole(
+        role,
+        name: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByRole(role, { name }).nth(index);
+        return await element.isEnabled({ timeout });
     }
 
-    // To check element visible true or false using Placeholder
-    async isVisibleByPlaceholder(locator: string | RegExp, index = 0, timeout = 10000) {
-        const element = this.page.getByPlaceholder(locator).nth(index);;
-        await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: timeout });
+    /**
+     * Checks if an element is disabled using its role and accessible name.
+     * @param role - The ARIA role of the element.
+     * @param name - The accessible name (label/text) of the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is disabled, false otherwise.
+     */
+    async isDisabledByRole(
+        role,
+        name: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByRole(role, { name }).nth(index);
+        return await element.isDisabled({ timeout });
     }
 
-    // To check element visible true or false using Label
-    async isVisibleByLabel(locator: string | RegExp, index = 0) {
-        const element = this.page.getByLabel(locator).nth(index);;
-        await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: 5000 });
+    /**
+     * Checks if an element is visible using its role and accessible name.
+     * @param role - The ARIA role of the element.
+     * @param name - The accessible name (label/text) of the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is visible, false otherwise.
+     */
+    async isVisibleByRole(
+        role,
+        name: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByRole(role, { name }).nth(index);
+        return await element.isVisible({ timeout });
     }
 
-    // To check element visible true or false using Label
-    async isVisibleByTestId(locator: string | RegExp, index = 0) {
-        const element = this.page.getByTestId(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        return await element.isVisible({ timeout: 5000 });
+    /**
+     * Checks if an element is visible using its label text.
+     * @param label - The label text or RegExp.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is visible, false otherwise.
+     */
+    async isVisibleByLabel(
+        label: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByLabel(label).nth(index);
+        return await element.isVisible({ timeout });
     }
 
-    // To check element visible true using Locator
+    /**
+     * Checks if an element is visible using its test ID.
+     * @param testId - The test ID or RegExp.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * @returns True if the element is visible, false otherwise.
+     */
+    async isVisibleByTestId(
+        testId: string | RegExp,
+        index: number = 0,
+        timeout: number = 10000
+    ): Promise<boolean> {
+        const element = this.page.getByTestId(testId).nth(index);
+        return await element.isVisible({ timeout });
+    }
+
+    /**
+     * Asserts that an element is visible using a locator.
+     * @param locator - The selector for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is not visible.
+     * Note: waitFor({ state: 'attached', timeout }) throws if the element does not exist or is not attached.
+     */
     async toBeVisible(locator: string, index = 0, timeout = 10000) {
         const element = this.page.locator(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        await expect(element).toBeVisible({ timeout: timeout })
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeVisible({ timeout });
     }
 
-    // To check element visible true using Text
-    async toBeVisibleByText(locator: string | RegExp, index = 0, timeout = 10000) {
-        const element = this.page.getByText(locator).nth(index);;
-        await this.page.waitForTimeout(1500)
-        await expect(element).toBeVisible({ timeout: timeout });
+    /**
+     * Asserts that an element is visible using its text content.
+     * @param locator - The text content or RegExp.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element (default: 10000).
+     * Note: waitFor({ state: 'attached', timeout }) throws if the element does not exist or is not attached.
+     */
+    async toBeVisibleByText(
+        locator: string | RegExp,
+        index = 0,
+        timeout = 10000
+    ) {
+        const element = this.page.getByText(locator).nth(index);
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeVisible({ timeout });
     }
 
-    // To check element visible true using TestId
-    async toBeVisibleByTestId(locator: string, index = 0) {
+    /**
+     * Asserts that an element with a given test ID is visible.
+     * @param locator - The test ID for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is not visible.
+     * Note: waitFor({ state: 'attached', timeout }) throws if the element does not exist or is not attached.
+     */
+    async toBeVisibleByTestId(locator: string, index = 0, timeout = 10000) {
         const element = this.page.getByTestId(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isVisible = await element.isVisible({ timeout: 15000 });
-        if (!isVisible) {
-            throw new Error(`Element with TestId "${locator}" is not visible.`);
-        }
-    }
-    // To check element visible true using Role
-    async toBeVisibleByRole(role, locator: string | RegExp, index = 0) {
-        const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500);
-        const isVisible = await element.isVisible({ timeout: 5000 });
-        if (!isVisible) {
-            throw new Error(`Element with role "${role}" and locator "${locator}" is not visible.`);
-        }
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeVisible({ timeout });
     }
 
-    // To check element not visible exists using Role
-    async notToBeVisibleByRole(role, locator: string | RegExp, index = 0) {
+    /**
+     * Asserts that an element with a given role and name is visible.
+     * @param role - The ARIA role of the element (e.g., 'button', 'textbox', etc.).
+     * @param locator - The accessible name (label/text) of the element. Can be a string or RegExp.
+     * @param index - The index if multiple elements match (default: 0).
+     * @param timeout - Timeout in ms to wait for the element to appear (default: 10000).
+     * @throws Error if the element is not visible within the timeout.
+     * Example usage:
+     *   await assertPage.toBeVisibleByRole('button', 'Submit');
+     */
+    async toBeVisibleByRole(
+        role,
+        locator: string | RegExp,
+        index = 0,
+        timeout = 10000
+    ) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isVisible = await element.isVisible({ timeout: 5000 });
-        if (isVisible) {
-            throw new Error(`Element with role "${role}" and locator "${locator}" is visible, but it should not be.`);
-        }
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeVisible({ timeout });
     }
 
-    // To check element not visible  exists using locator
-    async notToBeVisible(locator: string, index = 0) {
+    /**
+     * Asserts that an element with a given role and name is not visible.
+     * @param role - The ARIA role of the element.
+     * @param locator - The accessible name (label/text) of the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is visible.
+     */
+    async notToBeVisibleByRole(
+        role,
+        locator: string | RegExp,
+        index = 0,
+        timeout = 10000
+    ) {
+        const element = this.page.getByRole(role, { name: locator }).nth(index);
+        await expect(element).not.toBeVisible({ timeout });
+    }
+
+    /**
+     * Asserts that an element is not visible using a locator.
+     * @param locator - The selector for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is visible.
+     */
+    async notToBeVisible(locator: string, index = 0, timeout = 10000) {
         const element = this.page.locator(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isVisible = await element.isVisible({ timeout: 5000 });
-        if (isVisible) {
-            throw new Error(`Element with locator "${locator}" is visible, but it should not be.`);
-        }
+        await expect(element).not.toBeVisible({ timeout });
     }
-    // To check element not visible  exists using TestId
-    async notToBeVisibleByTestId(locator: string, index = 0) {
+
+    /**
+     * Asserts that an element with a given test ID is not visible.
+     * @param locator - The test ID for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is visible.
+     */
+    async notToBeVisibleByTestId(locator: string, index = 0, timeout = 10000) {
         const element = this.page.getByTestId(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isVisible = await element.isVisible({ timeout: 5000 });
-        if (isVisible) {
-            throw new Error(`Element with TestId "${locator}" is visible, but it should not be.`);
-        }
+        await expect(element).not.toBeVisible({ timeout });
     }
 
-    // To check element is disabled using Locator
-    async toBeDisabled(locator: string, index = 0) {
+    /**
+     * Asserts that an element is disabled using a locator.
+     * @param locator - The selector for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is not disabled.
+     * Note: waitFor({ state: 'attached', timeout }) throws if the element does not exist or is not attached.
+     */
+    async toBeDisabled(locator: string, index = 0, timeout = 10000) {
         const element = this.page.locator(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isDisabled = await element.isDisabled({ timeout: 5000 });
-        if (!isDisabled) {
-            throw new Error(`Element with locator "${locator}" is not disabled.`);
-        }
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeDisabled({ timeout });
     }
-    // To check element is disabled using TestId
-    async toBeDisabledByTestId(locator: string, index = 0) {
+
+    /**
+     * Asserts that an element with a given test ID is disabled.
+     * @param locator - The test ID for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is not disabled.
+     * Note: waitFor({ state: 'attached', timeout }) throws if the element does not exist or is not attached.
+     */
+    async toBeDisabledByTestId(locator: string, index = 0, timeout = 10000) {
         const element = this.page.getByTestId(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isDisabled = await element.isDisabled({ timeout: 5000 });
-        if (!isDisabled) {
-            throw new Error(`Element with TestId "${locator}" is not disabled.`);
-        }
-    }
-    // To check element is disabled using Role
-    async toBeDisabledByRole(role, locator: string | RegExp, index = 0) {
-        const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isDisabled = await element.isDisabled({ timeout: 5000 });
-        if (!isDisabled) {
-            throw new Error(`Element with role "${role}" and locator "${locator}" is not disabled.`);
-        }
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeDisabled({ timeout });
     }
 
-    // To check element is checked using Locator
-    async toBeChecked(locator: string, index = 0) {
+    /**
+     * Asserts that an element with a given role and name is disabled.
+     * @param role - The ARIA role of the element.
+     * @param locator - The accessible name (label/text) of the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is not disabled.
+     * Note: waitFor({ state: 'attached', timeout }) throws if the element does not exist or is not attached.
+     */
+    async toBeDisabledByRole(
+        role,
+        locator: string | RegExp,
+        index = 0,
+        timeout = 10000
+    ) {
+        const element = this.page.getByRole(role, { name: locator }).nth(index);
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeDisabled({ timeout });
+    }
+
+    /**
+     * Asserts that an element is checked using a locator.
+     * @param locator - The selector for the element.
+     * @param index - The index if multiple elements match (default: 0).
+     * @throws Error if the element is not checked.
+     */
+    async toBeChecked(locator: string, index = 0, timeout = 10000) {
         const element = this.page.locator(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        const isChecked = await element.isChecked({ timeout: 5000 });
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        const isChecked = await element.isChecked({ timeout });
         if (!isChecked) {
             throw new Error(`Element with locator "${locator}" is not checked.`);
         }
     }
 
-
-    async toHaveText(locator: string, expText: string, index = 0, timeout = 5000) {
-        await actionHelper.waitforLoadPage()
+    /**
+     * Asserts that an element has the expected text using a locator.
+     * @param locator - The selector for the element.
+     * @param expText - The expected text content.
+     * @param index - The index if multiple elements match (default: 0).
+     */
+    async toHaveText(
+        locator: string,
+        expText: string,
+        index = 0,
+        timeout = 10000
+    ) {
         const element = this.page.locator(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        await expect(element).toHaveText(expText, { timeout: timeout })
-        console.log(chalk.green(await element.textContent()))
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toHaveText(expText);
+        console.log("[AUT]", await element.textContent({ timeout }));
     }
 
-    async toHaveTextByTestId(locator: string, expText: string, index = 0, timeout = 10000) {
-        await actionHelper.waitforLoadPage()
+    /**
+     * Asserts that an element with a given test ID has the expected text.
+     * @param locator - The test ID for the element.
+     * @param expText - The expected text content.
+     * @param index - The index if multiple elements match (default: 0).
+     */
+    async toHaveTextByTestId(
+        locator: string,
+        expText: string,
+        index = 0,
+        timeout = 10000
+    ) {
         const element = this.page.getByTestId(locator).nth(index);
-        await this.page.waitForTimeout(1500)
-        await expect(element).toHaveText(expText, {timeout: timeout})
-        console.log(chalk.green(await element.textContent()))
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toHaveText(expText);
+        console.log("[AUT]", await element.textContent({ timeout }));
     }
 
-    async toHaveTextByRole(role, locator: string | RegExp, expText: string, index = 0) {
-        await actionHelper.waitforLoadPage()
+    /**
+     * Asserts that an element with a given role and name has the expected text.
+     * @param role - The ARIA role of the element.
+     * @param locator - The accessible name (label/text) of the element.
+     * @param expText - The expected text content.
+     * @param index - The index if multiple elements match (default: 0).
+     * @returns The inner text of the element.
+     */
+    async toHaveTextByRole(
+        role,
+        locator: string | RegExp,
+        expText: string,
+        index = 0,
+        timeout = 10000
+    ) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
-        await this.page.waitForTimeout(1500)
-        await expect(element).toHaveText(expText)
-        return await element.innerText()
+        await element.waitFor({ state: "attached", timeout });  //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toHaveText(expText, { timeout });
+        return await element.innerText();
     }
 
-    async alertDialogHeading(role = 'heading', locator: string | RegExp, expText: string) {
-        await actionHelper.waitforLoadPage()
-        const text = await this.toHaveTextByRole(role, locator, expText)
-        console.log(chalk.green(`${text}`))
+    /**
+     * Logs the heading of an alert dialog or any page heading.
+     * @param role - The ARIA role of the heading (default: 'heading').
+     * @param locator - The accessible name (label/text) of the heading.
+     * @param expText - The expected text content of the heading.
+     */
+    async alertDialogHeading(
+        role = "heading",
+        locator: string | RegExp,
+        expText: string
+    ) {
+        const text = await this.toHaveTextByRole(role, locator, expText);
+        console.log("[AUT]", `Page Heading: ${text}`);
     }
-
 }

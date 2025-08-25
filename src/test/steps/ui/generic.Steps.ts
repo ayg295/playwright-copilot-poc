@@ -53,7 +53,7 @@ Given('I verify downloaded file {string}', async function (fileName) {
 })
 
 Then('I should be seeing following results Columns', async function (data) {
-  await assertHelper.checkColumns(data)
+  await assertHelper.verifyColumnNames(data)
 })
 
 // Then('I click the Favorites icon on the sidebar', async function () {
@@ -65,8 +65,3 @@ When('I click the {string} icon on the sidebar', async function (iconName) {
   //ex:sidebarFavoritesButton
 })
 
-Then('I should be seeing {string} Heading', async function (message) {
-  await actionHelper.waitforLoadPage();
-  await assertHelper.alertDialogHeading('heading', message, message);
-  await actionHelper.waitforLoadPage();
-});

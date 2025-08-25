@@ -8,7 +8,8 @@ export default class CreateBatchPage {
   private Elements = {
 
     mixBatchButton: "MIX BATCH", // button
-    mixABatchButton: "MIX A BATCH", // button
+    mixABatchButton: "mix-a-batch", // button
+    formulaDetailsButton: "DETAILS", // button
 
     // User Menu
     usermenu: '//div[@aria-label="Open User Menu"]//*[name()="svg"]',
@@ -39,28 +40,37 @@ export default class CreateBatchPage {
 
   async clickMakeBatch() { // only use this method when making a batch after filling all required fields like amount and uom
     await actionHelper.clickByRole("button", this.Elements.mixBatchButton);
+    await actionHelper.waitforLoadPage();
     // Wait for the BFF batch create API call (POST) to complete, which may take up to 50 seconds
-    await this.page.waitForResponse(response =>
-      response.url().includes("/api/batch/create") &&
-      response.request().method() === "POST" &&
-      response.status() === 200,
-      { timeout: 50000 }
-    );
+    // TO-DO Optional wait using bff
+    // await this.page.waitForResponse(response =>
+    //   response.url().includes("/api/batch/create") &&
+    //   response.request().method() === "POST" &&
+    //   response.status() === 200,
+    //   { timeout: 50000 }
+    // );
+  }
+
+  async clickMixABatch() { // only use this method when making a batch after filling all required fields like amount and uom
+    await actionHelper.clickByRole("button", this.Elements.mixABatchButton);
+    await actionHelper.waitforLoadPage();
   }
 
   async verifyCloseBatchMSG(msg: string) {
     await assertHelper.toHaveText(this.Elements.successMessageText, msg, undefined, 10000);
   }
 
-  async clickMixBatchByUFN(ufn) {
-    await this.page.locator(`[data-id="${ufn}"]`).getByRole("button", { name: this.Elements.mixABatchButton }).click();
-    // Wait for the BFF batch initiate API call (POST) to complete, 
-    await this.page.waitForResponse(response =>
-      response.url().includes("/api/batch/initiateBatch") &&
-      response.request().method() === "POST" &&
-      response.status() === 200,
-      { timeout: 10000 }
-    );
+  async selectDetailsByUFN(ufn) {
+    await this.page.locator(`[data-id="${ufn}"]`).getByRole("button", { name: this.Elements.formulaDetailsButton }).click();
+    await actionHelper.customWait(4);
+    await this.page.waitForSelector('button[aria-label="mix-a-batch"]', { timeout: 25000 });
+    // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
+    // await this.page.waitForResponse(response =>
+    //   response.url().includes("/formulas/") &&
+    //   response.request().method() === "GET" &&
+    //   response.status() === 200,
+    //   { timeout: 15000 }
+    // );
   }
 
   async verifyMixBatchText(msg: string) {

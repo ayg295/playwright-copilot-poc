@@ -9,8 +9,8 @@ Then("I verify the success message as {string}", async function (msg: string) {
   await createBatchPage.verifyCloseBatchMSG(msg);
 });
 
-Then('I select Mix Batch for {string} formula number', async function (formula: string) {
-  await createBatchPage.clickMixBatchByUFN(formula)
+Then('I select Details for {string} formula number', async function (formula: string) {
+  await createBatchPage.selectDetailsByUFN(formula)
 });
 
 Then('I should see {string} Heading', async function (msg: string) {
@@ -66,4 +66,8 @@ Then('I should be seeing the following formula details on Create Batch page', as
 
 When('I choose {string} from user menu', async function (s: string) {
   await createBatchPage.clickLogout();
+})
+
+When('I click on Mix A Batch button', async function () {
+  await createBatchPage.clickMixABatch();
 })

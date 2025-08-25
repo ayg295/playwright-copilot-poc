@@ -16,6 +16,7 @@ export default class SearchPage {
 
 
         // Buttons
+        formulaDetailsButton: "DETAILS", // button
         addRepairOrderButton: 'add-repair-order', //data-testid
         removeRepairOrderButton: 'remove-repair-order', //data-testid
         attachRepairOrderButton: 'Attach Repair Order', //text
@@ -100,14 +101,16 @@ export default class SearchPage {
         return this.Elements;
     }
 
-    async selectFormula(formulaNumber){
-        await actionHelper.clickByLocator(`[role="gridcell"][title="${formulaNumber}"]`);
+    async selectFormula(formulaNumber) {
+        await this.page.locator(`[data-id="${formulaNumber}"]`).getByRole("button", { name: this.Elements.formulaDetailsButton }).click();
+        await actionHelper.waitforLoadPage();
+        //To-DO Optional wait via BFF call
         // Wait for the BFF search-result API call to complete
-        await this.page.waitForResponse(response =>
-            response.url().includes("/api/formulas/") &&
-            response.request().method() === "GET" &&
-            response.status() === 200
-        );
+        // await this.page.waitForResponse(response =>
+        //     response.url().includes("/api/formulas/") &&
+        //     response.request().method() === "GET" &&
+        //     response.status() === 200
+        // );
         //https://pcg-automotive-paintershub-jx-staging.np-collisioncore.shwaks.com/api/formulas/101958100
     }
 

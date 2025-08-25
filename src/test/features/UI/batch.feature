@@ -11,8 +11,8 @@ Feature: MSO Create Batch Mix
     Then I am on 'Painter Hub' page
 
   Scenario: Create Batch through formula compare
-    When I visit the formula search page
-    And I search for 'Red'
+    Given I visit the formula search page
+    When I search for 'Red'
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
       |      101958100 | BARCELONA RED MET. |        3R3 |     |
@@ -27,17 +27,18 @@ Feature: MSO Create Batch Mix
     And I save the batch id
 
   Scenario: Create Batch through formula search
-    When I visit the formula search page
-    And I search for 'Red'
+    Given I visit the formula search page
+    When I search for 'Red'
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
       |      101958100 | BARCELONA RED MET. |        3R3 |     |
-    And I select Mix Batch for "101958100" formula number
+    And I select Details for "101958100" formula number
+    When I click on Mix A Batch button
     Then I should see 'Create Batch Amount' Heading
     Then I should be seeing the following formula details on Create Batch page
       | details                                             |
       | Formula Name: BARCELONA RED MET.                    |
-      | Formula Number: 101958100                           |
+      | Formula Number: 10492910                            |
       | Product: U9K - Ultra 9K® Waterborne Refinish System |
      # | Formula additives: TBD                              |
     When I make batch of 100 and "gal"

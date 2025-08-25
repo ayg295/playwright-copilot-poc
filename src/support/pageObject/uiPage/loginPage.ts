@@ -38,7 +38,10 @@ export default class LoginPage {
   async goToMsoLoginPage() {
     await actionHelper.navigateTo(process.env.login);
     await this.page.waitForSelector('button.MuiButtonBase-root[type="button"]')
-    await assertHelper.isVisibleByRole('button', this.Elements.login_button);
+    const isVisible = await assertHelper.isVisibleByRole('button', this.Elements.login_button);
+    if (!isVisible) {
+      throw new Error("Login button is not visible on the page.");
+    }
   }
 
   async goToMsoHomePage() {
@@ -130,7 +133,7 @@ export default class LoginPage {
   }
 
   async loginFailureMso(message = "Invalid login or password") {
-    await assertHelper.toContainByRole('alert', '', message);
+    await assertHelper.containsTextByRole('alert', '', message);
   }
 
   async msoCookie() {

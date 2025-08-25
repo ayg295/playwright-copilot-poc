@@ -19,7 +19,8 @@ When('I select formula number {string} from the result', async function (formula
 });
 
 Then('the formula flyout should be displayed', async function () {
-    await assertHelper.toBeVisibleByTestId('formula-details-flyout')
+    // The following assertion checks for the presence of the Formula Details flyout container
+    await assertHelper.toBeVisible('[class="MuiBox-root mui-10pajjh"]');
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
 });
 
