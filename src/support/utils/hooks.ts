@@ -1,12 +1,13 @@
 import { BeforeAll, AfterAll, Before, After, Status, setDefaultTimeout, ITestCaseHookParameter } from "@cucumber/cucumber";
-import { Browser, BrowserContext, devices, Page } from "@playwright/test";
-import { getMobileDeviceOptions, invokeBrowser } from "./browserFactory";
+import { Browser, BrowserContext, Page } from "@playwright/test";
+import { createContext, invokeBrowser } from "./browserFactory";
 import { setCurrPage } from "../commands/getPages";
 import chalk from "chalk";
 import { generateAllureReport } from "./reports/report";
 import { uploadReport } from "../commands/zephyrHelper";
 import path from "path";
 import { getEnv } from "./env";
+import { globalSetup } from "./globalSetup";
 
 //import fs from "fs-extra";
 const fs = require("fs-extra");
@@ -22,24 +23,13 @@ BeforeAll(async function () {
     getEnv(); // Load environment variables or configurations
     console.log(("Running global setup..."));
 
+    // Run globalSetup to ensure storageState.json is up-to-date
+    await globalSetup();
+
     // Initialize the browser instance
     browser = await invokeBrowser();
-    const mode = process.env.MODE || 'desktop'; // Default to desktop mode if not specified
-    // Check if the mode is set to 'mobile' and configure the browser context accordingly
-    if (mode === 'mobile') {
-        const deviceOption = getMobileDeviceOptions(); // Retrieve mobile device options
-        context = await browser.newContext({ ...devices[`${deviceOption}`], isMobile: true }); // Create a mobile-specific context
-    } else {
-        // Create a new browser context with specific options
-        context = await browser.newContext({
-            viewport: {
-                width: 1530,
-                height: 800, // Set viewport dimensions
-            },
-            ignoreHTTPSErrors: true, // Ignore HTTPS errors
-            acceptDownloads: true, // Enable file downloads
-        })
-    }
+    // Create a new browser context
+    context = await createContext(browser);
     // Create a new page in the browser context
     page = await context.newPage();
 

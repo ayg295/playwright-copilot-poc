@@ -13,18 +13,18 @@ export default class LoginPage {
   private Elements = {
 
     //PCG
-    login_button: 'LOGIN',
+    login_button: /LOGIN/i,
     //CDC Login Elements
-    username_textbox: "Email",
-    password_textbox: "Password *",
-    selectPaas_button: '[value="Password"]',
-    mobileLogin_button: 'Mobile Login',
-    employeeLogin_button: '#Azure OIDC_btn', //Sign in with', //Role image
-    select_password_button: "Password",
-    select_code_button: "Email Code",
-    submit_button: "Submit",
+    username_textbox: /Email/i,
+    password_textbox: /Password/i,
+    selectPass_button: '[value="Password"]',
+    mobileLogin_button: /Mobile Login/i,
+    employeeLogin_button: '#Azure OIDC_btn',
+    select_password_button: /Password/i,
+    select_code_button: /Email Code/i,
+    submit_button: /submit/i,
     login_failure: "Invalid login or password",
-    signout_button: "Sign Out", // await page.getByRole('menuitem', { name: 'Sign Out' }).click();
+    signout_button: /Sign Out/i, //menuitem
     cookieBanner: '#ensBannerDescription',
     accept_cookie: '#ensAcceptBanner',
     reject_cookie: '#ensRejectBanner',
@@ -32,6 +32,8 @@ export default class LoginPage {
     confirm_cookie: "Confirm Choices",
     cookieBannerPopUp: '#ensModalWrapper',
     userMenu: '[class*=gcp-user-menu]',
+    error_message: '[class="gigya-error-msg gigya-form-error-msg gigya-error-code-403042 gigya-error-msg-active"]',
+
   }
 
 
@@ -45,8 +47,8 @@ export default class LoginPage {
   }
 
   async goToMsoHomePage() {
-    await actionHelper.navigateTo(process.env.HomePage);
-    await this.page.waitForTimeout(4000)
+    await actionHelper.navigateTo(process.env.BASEURL);
+    await this.page.waitForSelector('button[type="submit"]', { timeout: 30000 });
   }
 
 
@@ -64,29 +66,21 @@ export default class LoginPage {
 
   async msoLogin(username: string, maxRetries = 3) {
     let attempt = 0;
+    const user_name = process.env[username];
     const { CodyPass, CodyPass1 } = process.env
 
     while (attempt < maxRetries) {
       try {
         console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
-        // Go to login page
-        if (await assertHelper.isVisibleByRole('button', this.Elements.login_button, undefined, 0) === false) {
-          await this.goToMsoLoginPage()
+        // Fill in login form
+        if (user_name.startsWith('cody')) {
+          await this.entermsoCredentials(user_name, CodyPass)
         }
-        await actionHelper.clickByRole('button', this.Elements.login_button)
-        await this.page.waitForTimeout(5000);
-        //await this.waitforLoadPage()
-        if (await this.checkDarwinUrl() === true && await this.checkUserFieldExist() === true) {
-          // Fill in login form
-          if (username.startsWith('cody')) {
-            await this.entermsoCredentials(username, CodyPass)
-          }
-          else {
-            await this.entermsoCredentials(username, CodyPass1)
-          }
-          await actionHelper.waitforLoadPage()
-          return; // Exit if successful
+        else {
+          await this.entermsoCredentials(user_name, CodyPass1)
         }
+        await actionHelper.waitforLoadPage()
+        return; // Exit if successful
       } catch (error) {
         console.error(chalk.red(`Login attempt ${attempt + 1} failed:`, error.message));
         attempt++;
@@ -98,16 +92,20 @@ export default class LoginPage {
   }
 
   async entermsoCredentials(username: string, password: string) {
-    // Fill username
-    await this.page.getByRole('textbox', { name: this.Elements.username_textbox }).fill(username);
+
+    //await this.page.goto(process.env.BASEURL, { timeout: 60000 });
+    await this.goToMsoLoginPage()
+    await actionHelper.clickByRole('button', this.Elements.login_button);
+    //Enter User Name
+    await actionHelper.typeByRole('textbox', this.Elements.username_textbox, username);
 
     // Submit username
     await actionHelper.clickByRole('button', this.Elements.submit_button);
     await this.page.waitForTimeout(500);
 
     // Select password option if available
-    if (await assertHelper.isVisible(this.Elements.selectPaas_button)) {
-      await actionHelper.clickByLocator(this.Elements.selectPaas_button);
+    if (await assertHelper.isVisible(this.Elements.selectPass_button)) {
+      await actionHelper.clickByLocator(this.Elements.selectPass_button);
       await this.page.waitForTimeout(500);
     }
 
@@ -119,7 +117,7 @@ export default class LoginPage {
     await actionHelper.waitforLoadPage();
 
     // Handle login failure
-    if (await assertHelper.isVisible('[class="gigya-error-msg gigya-form-error-msg gigya-error-code-403042 gigya-error-msg-active"]')) {
+    if (await assertHelper.isVisible(this.Elements.error_message)) {
       await this.loginFailureMso();
       console.error(chalk.red("Unable to Login due to incorrect Username or Password"));
       throw new Error('Unable to Login due to incorrect Username or Password');

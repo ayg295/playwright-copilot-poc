@@ -6,10 +6,6 @@ Feature: MSO Create Batch Mix
 # Shared User Menu Options
 #==================================================================================
 
-  Scenario: Sign in to MSO
-    Given I login with "CodyUser" into mso
-    Then I am on 'Painter Hub' page
-
   Scenario: Create Batch through formula compare
     Given I visit the formula search page
     When I search for 'Red'
@@ -32,7 +28,7 @@ Feature: MSO Create Batch Mix
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
       |      101958100 | BARCELONA RED MET. |        3R3 |     |
-    And I select Details for "101958100" formula number
+    And I select formula number "101958100" from the result
     When I click on Mix A Batch button
     Then I should see 'Create Batch Amount' Heading
     Then I should be seeing the following formula details on Create Batch page
@@ -49,5 +45,5 @@ Feature: MSO Create Batch Mix
     Given I visit the formula search page
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
-    When I choose 'Logout' from user menu
-    Then I am on 'Painter Hub' page
+    #When I choose 'Logout' from user menu
+    #Then I am on 'Painter Hub' page

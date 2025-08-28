@@ -1,5 +1,5 @@
 import { Then, When } from "@cucumber/cucumber";
-import { actionHelper, assertHelper, createBatchPage } from "../../../support/commands/getPages";
+import { actionHelper, assertHelper, createBatchPage, searchPage } from "../../../support/commands/getPages";
 
 Then('I click Mix Batch button', async function () {
   await createBatchPage.clickMakeBatch();
@@ -9,9 +9,6 @@ Then("I verify the success message as {string}", async function (msg: string) {
   await createBatchPage.verifyCloseBatchMSG(msg);
 });
 
-Then('I select Details for {string} formula number', async function (formula: string) {
-  await createBatchPage.selectDetailsByUFN(formula)
-});
 
 Then('I should see {string} Heading', async function (msg: string) {
   await createBatchPage.verifyMixBatchText(msg)

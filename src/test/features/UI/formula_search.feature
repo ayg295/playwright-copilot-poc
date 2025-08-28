@@ -8,10 +8,6 @@ Feature: MSO Formula Search
 # I compare formulas
 #===================================================================================
 
-  Scenario: Sign in to MSO
-    Given I login with "CodyUser" into mso
-    Then I am on 'Painter Hub' page
-
   Scenario: I search and see formula results
     When I visit the formula search page
     And I search for 'Test'

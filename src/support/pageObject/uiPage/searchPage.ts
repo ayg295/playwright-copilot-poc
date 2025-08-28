@@ -16,15 +16,15 @@ export default class SearchPage {
 
 
         // Buttons
-        formulaDetailsButton: "DETAILS", // button
+        formulaDetailsButton: /DETAILS/i, // button
         addRepairOrderButton: 'add-repair-order', //data-testid
         removeRepairOrderButton: 'remove-repair-order', //data-testid
-        attachRepairOrderButton: 'Attach Repair Order', //text
+        attachRepairOrderButton: /Attach Repair Order/i, //button
         unattachRepairOrderButton: 'button-remove-repair-order', //data-testid
         closeFlyoutButton: '[type="button"][name="close"]', //locator
         closeCompareButton: '[type="button"][aria-label="close"]', //locator
-        compareButton: 'Compare', //text
-        searchButton: "Search", //text
+        compareButton: /Compare/i, //button
+        searchButton: /Search/i, //button
         mixABatchButton: '[aria-label="mix-a-batch"]',
         detailViewButton: '[class="MuiBox-root mui-cx1x0w"]',//'[class*=MuiSvgIcon-colorDisabled]',
         tileViewButton: '[class="MuiBox-root mui-10by22o"]',
@@ -67,7 +67,7 @@ export default class SearchPage {
         await this.page.waitForResponse(response =>
             response.url().includes("/api/formulas/compare") &&
             response.request().method() === "POST" &&
-            response.status() === 200
+            response.status() === 200, { timeout: 30000 }
         );
     }
 
@@ -101,19 +101,17 @@ export default class SearchPage {
         return this.Elements;
     }
 
-    async selectFormula(formulaNumber) {
-        await this.page.locator(`[data-id="${formulaNumber}"]`).getByRole("button", { name: this.Elements.formulaDetailsButton }).click();
-        await actionHelper.waitforLoadPage();
-        //To-DO Optional wait via BFF call
-        // Wait for the BFF search-result API call to complete
+    async selectDetailsByUFN(ufn) {
+        await this.page.locator(`[data-id="${ufn}"]`).getByRole("button", { name: this.Elements.formulaDetailsButton }).click();
+        await this.page.waitForSelector('[class="gcp-ingredient-table"]', { timeout: 30000 });
+        // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
         // await this.page.waitForResponse(response =>
-        //     response.url().includes("/api/formulas/") &&
-        //     response.request().method() === "GET" &&
-        //     response.status() === 200
+        //   response.url().includes("/formulas/") &&
+        //   response.request().method() === "GET" &&
+        //   response.status() === 200,
+        //   { timeout: 15000 }
         // );
-        //https://pcg-automotive-paintershub-jx-staging.np-collisioncore.shwaks.com/api/formulas/101958100
     }
-
     async formulaResultTable(datatable: DataTable) {
         await actionHelper.waitforLoadPage()
         await assertHelper.toBeVisible((await searchPage.getElements()).formulaResultsGrid);

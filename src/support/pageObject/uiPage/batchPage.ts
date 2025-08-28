@@ -7,9 +7,9 @@ export default class CreateBatchPage {
 
   private Elements = {
 
-    mixBatchButton: "MIX BATCH", // button
-    mixABatchButton: "mix-a-batch", // button
-    formulaDetailsButton: "DETAILS", // button
+    mixBatchButton: /MIX BATCH/i, // button
+    mixABatchButton: /mix-a-batch/i, // button
+    formulaDetailsButton: /DETAILS/i, // button
 
     // User Menu
     usermenu: '//div[@aria-label="Open User Menu"]//*[name()="svg"]',
@@ -17,7 +17,7 @@ export default class CreateBatchPage {
 
     // Messages
     successMessageText: "//p[normalize-space()='Completed Mix']", // text
-    mixBatchText: "//p[@class='MuiTypography-root MuiTypography-body1 mix-batch mui-fyswvn']", // text
+    mixBatchText: "//p[@class='MuiTypography-root MuiTypography-body1 mix-batch mui-whyfdd']", // text
 
     // Fields
     formulaName: "//div[@class='MuiBox-root mui-45mq27']//h6[1]",
@@ -54,27 +54,17 @@ export default class CreateBatchPage {
   async clickMixABatch() { // only use this method when making a batch after filling all required fields like amount and uom
     await actionHelper.clickByRole("button", this.Elements.mixABatchButton);
     await actionHelper.waitforLoadPage();
+    await this.page.waitForSelector('[data-testid="mix-batch-button"]', { timeout: 30000 });
   }
 
   async verifyCloseBatchMSG(msg: string) {
     await assertHelper.toHaveText(this.Elements.successMessageText, msg, undefined, 10000);
   }
 
-  async selectDetailsByUFN(ufn) {
-    await this.page.locator(`[data-id="${ufn}"]`).getByRole("button", { name: this.Elements.formulaDetailsButton }).click();
-    await actionHelper.customWait(4);
-    await this.page.waitForSelector('button[aria-label="mix-a-batch"]', { timeout: 25000 });
-    // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
-    // await this.page.waitForResponse(response =>
-    //   response.url().includes("/formulas/") &&
-    //   response.request().method() === "GET" &&
-    //   response.status() === 200,
-    //   { timeout: 15000 }
-    // );
-  }
-
   async verifyMixBatchText(msg: string) {
-    await assertHelper.toHaveText(this.Elements.mixBatchText, msg);
+    // Use a generic locator for the mix batch text since the class changes dynamically
+    const mixBatchTextLocator = "//p[contains(@class, 'mix-batch') and contains(text(), '" + msg + "')]";
+    await assertHelper.toHaveText(mixBatchTextLocator, msg);
   }
 
   async verifyCompletedMix(status: string, formula: string) {

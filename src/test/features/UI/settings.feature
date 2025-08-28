@@ -1,12 +1,8 @@
-@complete
+@complete @mobile
 Feature: MSO User Settings
 #======== Settings =================================================================
 # User Settings
 #===================================================================================
-
-  Scenario: Sign in to MSO
-    Given I login with "CodyUser" into mso
-    Then I am on 'Painter Hub' page
 
   Scenario: I visit the Settings page
     When I click the "Settings" icon on the sidebar

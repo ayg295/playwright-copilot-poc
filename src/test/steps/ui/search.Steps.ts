@@ -15,12 +15,12 @@ Then('the formula results should be displayed', async function (data) {
 });
 
 When('I select formula number {string} from the result', async function (formula_number) {
-    await searchPage.selectFormula(formula_number);
+    await searchPage.selectDetailsByUFN(formula_number);
 });
 
 Then('the formula flyout should be displayed', async function () {
     // The following assertion checks for the presence of the Formula Details flyout container
-    await assertHelper.toBeVisible('[class="MuiBox-root mui-10pajjh"]');
+    await assertHelper.toBeVisible('[class*="MuiDrawer-paperAnchorRight"]');
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
 });
 

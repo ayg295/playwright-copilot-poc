@@ -6,3 +6,4 @@ src/env/prod.local.env
 src/env/qa.local.env
 package-lock.json
 live
+storageState.json

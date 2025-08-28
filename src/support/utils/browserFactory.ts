@@ -1,11 +1,11 @@
-import { LaunchOptions, chromium, firefox, webkit } from "@playwright/test";
+import { Browser, BrowserContext, LaunchOptions, chromium, devices, firefox, webkit } from "@playwright/test";
 
 const options: LaunchOptions = {
     headless: process.env.HEADLESS === 'true',
     downloadsPath: 'downloads',
 }
 // Launches a browser instance based on the BROWSER environment variable.
-export const invokeBrowser = () => {
+export function invokeBrowser(): Promise<Browser> {
     const browserType = process.env.BROWSER || "chrome";
     switch (browserType) {
         case "chrome":
@@ -23,7 +23,7 @@ export const invokeBrowser = () => {
 }
 
 // Returns the mobile device options based on the MOBILE environment variable.
-export const getMobileDeviceOptions = () => {
+export function getMobileDeviceOptions() {
     //if (!device) device = 'iPhone 12';
     const device = process.env.MOBILE || "iPhone 12";
     const normalized = device.replace(/\s+/g, '').toLowerCase();
@@ -44,3 +44,28 @@ export const getMobileDeviceOptions = () => {
     }
 
 };
+
+const fs = require("fs-extra");
+
+const STORAGE_STATE_PATH = 'storageState.json';
+
+export async function createContext(browser: Browser): Promise<BrowserContext> {
+    const mode = process.env.MODE || 'desktop';
+    const storageState = fs.existsSync(STORAGE_STATE_PATH) ? STORAGE_STATE_PATH : undefined;
+
+    if (mode === 'mobile') {
+        const deviceOption = getMobileDeviceOptions();
+        return await browser.newContext({
+            ...devices[`${deviceOption}`],
+            isMobile: true,
+            storageState,
+        });
+    } else {
+        return await browser.newContext({
+            viewport: { width: 1530, height: 800 },
+            ignoreHTTPSErrors: true,
+            acceptDownloads: true,
+            storageState,
+        });
+    }
+}
