@@ -11,8 +11,12 @@ Then("I verify the success message as {string}", async function (msg: string) {
 
 
 Then('I should see {string} Heading', async function (msg: string) {
-  await createBatchPage.verifyMixBatchText(msg)
-})
+  if (msg === 'Create Batch Amount') {
+    await createBatchPage.verifyMixBatchText(msg);
+  } else if (msg === 'Mix History') {
+    await createBatchPage.verifyMixHistoryText(msg);
+  }
+});
 
 Then('I validate {string} field to be {string} on create batch', async function (fields: string, expText) {
   //TO-DO
@@ -56,6 +60,7 @@ Then('I should be seeing the following formula details on Create Batch page', as
   await actionHelper.waitforLoadPage();
   const expectedDetails = data.hashes();
   for (const detail of expectedDetails) {
+    //below method uses Role
     // Assuming the key is 'details', adjust if your key is different
     await assertHelper.alertDialogHeading('heading', detail.details, detail.details);
   }
@@ -64,6 +69,10 @@ Then('I should be seeing the following formula details on Create Batch page', as
 When('I choose {string} from user menu', async function (s: string) {
   await createBatchPage.clickLogout();
 })
+
+When('I choose "Mix History" from the sidebar', async function () {
+  await createBatchPage.clickMixHistory();
+});
 
 When('I click on Mix A Batch button', async function () {
   await createBatchPage.clickMixABatch();

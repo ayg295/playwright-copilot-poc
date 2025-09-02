@@ -28,6 +28,9 @@ export default class CreateBatchPage {
     amount: "//label[@id='«r5»-label']",
     unitOfMeasure: "uom-icon-button", // testId
 
+    mixHistorySidebar: '//a[@aria-label="Mix History"]//*[name()="svg"]',
+    mixHistoryHeading: "//h1[normalize-space()='Mix History']"
+
   };
 
   async getElements() {
@@ -65,6 +68,10 @@ export default class CreateBatchPage {
     // Use a generic locator for the mix batch text since the class changes dynamically
     const mixBatchTextLocator = "//p[contains(@class, 'mix-batch') and contains(text(), '" + msg + "')]";
     await assertHelper.toHaveText(mixBatchTextLocator, msg);
+  }
+
+  async verifyMixHistoryText(msg: string) {
+    await assertHelper.toHaveText(this.Elements.mixHistoryHeading, msg);
   }
 
   async verifyCompletedMix(status: string, formula: string) {
@@ -107,6 +114,10 @@ export default class CreateBatchPage {
     const match = text?.match(/batch ID is #(\d+)/i);
     const batchId = match ? match[1] : null;
     console.log(`Batch ID saved: ${batchId}`);
+  }
+
+  async clickMixHistory() {
+    await this.page.click(this.Elements.mixHistorySidebar);
   }
 
 }

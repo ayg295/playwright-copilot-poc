@@ -1,4 +1,4 @@
-@complete @batch
+@complete @batch @mobile
 Feature: MSO Create Batch Mix
 #======== Batch ==================================================================
 # Create Batch through formula compare

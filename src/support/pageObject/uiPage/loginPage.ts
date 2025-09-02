@@ -66,18 +66,18 @@ export default class LoginPage {
 
   async msoLogin(username: string, maxRetries = 3) {
     let attempt = 0;
-    const user_name = process.env[username];
+    const userName = process.env[username];
     const { CodyPass, CodyPass1 } = process.env
 
     while (attempt < maxRetries) {
       try {
         console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
         // Fill in login form
-        if (user_name.startsWith('cody')) {
-          await this.entermsoCredentials(user_name, CodyPass)
+        if (userName.startsWith('cody')) {
+          await this.enterMsoCredentials(userName, CodyPass)
         }
         else {
-          await this.entermsoCredentials(user_name, CodyPass1)
+          await this.enterMsoCredentials(userName, CodyPass1)
         }
         await actionHelper.waitforLoadPage()
         return; // Exit if successful
@@ -91,7 +91,7 @@ export default class LoginPage {
     }
   }
 
-  async entermsoCredentials(username: string, password: string) {
+  async enterMsoCredentials(username: string, password: string) {
 
     //await this.page.goto(process.env.BASEURL, { timeout: 60000 });
     await this.goToMsoLoginPage()

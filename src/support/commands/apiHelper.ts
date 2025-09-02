@@ -188,24 +188,24 @@ export default class ApiHelperPage {
     }
 
     //get username and password from env file
-    async getTokenDetailsENV(dataTable: DataTable) {
+    async getTokenDetailsEnv(dataTable: DataTable) {
         //client_id, client_secret,grant_type,scope
         const data = dataTable.hashes() || {}
-        const Client_id = process.env[data[0]['Key']];
-        const Client_secret = process.env[data[1]['Key']];
-        const Grant_type = process.env[data[2]['Key']];
-        const Scope = process.env[data[3]['Key']];
-        return { Client_id, Client_secret, Grant_type, Scope }
+        const clientId = process.env[data[0]['Key']];
+        const clientSecret = process.env[data[1]['Key']];
+        const grantType = process.env[data[2]['Key']];
+        const scope = process.env[data[3]['Key']];
+        return { clientId, clientSecret, grantType, scope }
     }
 
     async generateToken(dataTable: DataTable, fileName: any) {
-        const { Client_id, Client_secret, Grant_type, Scope } = await this.getTokenDetailsENV(dataTable)
+        const { clientId, clientSecret, grantType, scope } = await this.getTokenDetailsEnv(dataTable)
         try {
             const data = new URLSearchParams();
-            data.append('Client_id', Client_id); // Replace with your actual client_id
-            data.append('client_secret', Client_secret); // Replace with your actual client_secret (if required)
-            data.append('grant_type', Grant_type); // Can be "authorization_code", "password", etc.
-            data.append('scope', Scope);  // Add required scopes
+            data.append('client_id', clientId); // Replace with your actual client_id
+            data.append('client_secret', clientSecret); // Replace with your actual client_secret (if required)
+            data.append('grant_type', grantType); // Can be "authorization_code", "password", etc.
+            data.append('scope', scope);  // Add required scopes
             const response = axios.post(this.endpoint, data.toString(), {
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'

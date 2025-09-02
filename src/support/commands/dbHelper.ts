@@ -36,11 +36,11 @@ export async function dbFindIndex(resultData, columnName, Id) {
     expect(resultData.metaData, 'Expected database result to contain columns').to.be.an('array');
 
     // Find the index of the _id column ex: formula_id and Panel_id
-    const IdIndex = resultData.metaData.findIndex((col) => col.name === `${columnName}`);
-    expect(IdIndex, `${columnName} column not found in database result`).to.be.greaterThan(-1);
+    const idIndex = resultData.metaData.findIndex((col) => col.name === `${columnName}`);
+    expect(idIndex, `${columnName} column not found in database result`).to.be.greaterThan(-1);
 
     // Validate each row to match with the search id
-    const matchingRows = resultData.rows.filter((row) => row[IdIndex] === Id)
+    const matchingRows = resultData.rows.filter((row) => row[idIndex] === Id)
     //console.log(chalk.green('Matching rows:', matchingRows);
     // grab the result row match and comparing exact id eq id (extra expect step)
     expect(matchingRows[0][0], `No matching rows found for ${columnName} = ${Id}`).to.be.eq(Id)

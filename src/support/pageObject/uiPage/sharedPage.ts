@@ -9,6 +9,7 @@ export default class SharedPage {
         // Buttons
         sidebarFavoritesButton: '[href="/favorites"]', //locator
         sidebarSearchButton: '[href="/formulas/search"]', //locator
+        sidebarMixratioButton: '[href="/batch/mix-history"]', //locator
         sidebarSettingsButton: '[href="/settings"]' //locator
     }
 

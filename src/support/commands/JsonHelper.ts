@@ -13,12 +13,12 @@ export async function storeResponse(property, fileName: any, response) {
     }
 }
 
-// Read response in a JSON file. Provide FileNae and Payload
+// Read response in a JSON file. Provide FileName and Payload
 export async function readJson(fileName, payload) {
-    const JsonFilePath = `src/fixtures/${fileName}.json`
-    //console.log(chalk.green( "reading json: " + JsonFilePath)
+    const jsonFilePath = `src/fixtures/${fileName}.json`
+    //console.log(chalk.green( "reading json: " + jsonFilePath)
     try {
-        const data = fs.readFileSync(JsonFilePath, 'utf-8');
+        const data = fs.readFileSync(jsonFilePath, 'utf-8');
         const parsedData = JSON.parse(data);
         return parsedData[payload];
     } catch (error) {
@@ -54,17 +54,17 @@ export function extractKeysFromJson(jsonData: any, keyPaths: string[]) {
 // Store and Read response in and from a JSON file. Provide key(property) FileName and value(text)
 export async function readwriteJson(property, fileName: any, text: any) {
     try {
-        const JsonFilePath = `src/fixtures/${fileName}.json`
+        const jsonFilePath = `src/fixtures/${fileName}.json`
         // Read existing data or initialize an empty object
         let data: Record<string, string> = {};
-        if (fs.existsSync(JsonFilePath)) {
-            const fileContent = fs.readFileSync(JsonFilePath, 'utf-8');
+        if (fs.existsSync(jsonFilePath)) {
+            const fileContent = fs.readFileSync(jsonFilePath, 'utf-8');
             data = JSON.parse(fileContent);
         }
         // Add or update the keys for the scenario
         data[property] = text;
         // Write the updated data back to the file
-        fs.writeFileSync(JsonFilePath, JSON.stringify(data, null, 2), 'utf-8');
+        fs.writeFileSync(jsonFilePath, JSON.stringify(data, null, 2), 'utf-8');
         console.log(chalk.green(`${property}: "${text}" has been saved.`));
     } catch (error) {
         console.error(chalk.red(`Error saving ${property}: ${error.message}`));
