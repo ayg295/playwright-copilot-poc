@@ -9,8 +9,9 @@ Feature: MSO Formula Search
 #===================================================================================
 
   Scenario: I search and see formula results
-    When I visit the formula search page
-    And I search for 'Test'
+    Given I visit the mso home page
+    And I click the 'Search' icon on the sidebar
+    When I search for 'Test'
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
       |      101958100 | BARCELONA RED MET. |        3R3 |     |

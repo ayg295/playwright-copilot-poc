@@ -28,6 +28,8 @@ export default class SearchPage {
         mixABatchButton: '[aria-label="mix-a-batch"]',
         detailViewButton: '[class="MuiBox-root mui-cx1x0w"]',//'[class*=MuiSvgIcon-colorDisabled]',
         tileViewButton: '[class="MuiBox-root mui-10by22o"]',
+        addFavoriteButton: /FAVORITES/i, //button
+
         // Inputs
         formulaSearch: '[type="text"]', //locator
         repairOrderDropdown: '[role="combobox"][type="text"]', //locator
@@ -112,10 +114,10 @@ export default class SearchPage {
         //   { timeout: 15000 }
         // );
     }
-    async formulaResultTable(datatable: DataTable) {
+    async formulaResultTable(data_table: DataTable) {
         await actionHelper.waitforLoadPage()
         await assertHelper.toBeVisible((await searchPage.getElements()).formulaResultsGrid);
-        const data = datatable.hashes();
+        const data = data_table.hashes();
         for (let i = 0; i < data.length; i++) {
             //Get text for formula, color name, colorchip, oem, ufn and product
             const colorCode = await this.page.locator(this.Elements.colorCode).nth(i).innerText()
@@ -133,5 +135,14 @@ export default class SearchPage {
             if (data[i]["Published Date"]) { expect(publishedDate).toBe(data[i]["Published Date"]); }
             await actionHelper.waitforLoadPage()
         }
+    }
+
+    async addFavorite(data_table: DataTable) {
+        await actionHelper.waitforLoadPage()
+        const data = data_table.hashes()[0];
+        await actionHelper.enterTextByLocator('[type="text"][name="name"]', data["Favorite Name"]);
+        await actionHelper.clickByText(data["Category"]);
+        await actionHelper.clickByText(data["Mix Ratio"]);
+        await actionHelper.clickByLocator('[aria-label="save-as-favorite"]')
     }
 }

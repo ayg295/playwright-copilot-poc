@@ -13,6 +13,6 @@ Feature: MSO User Settings
     Then I should be viewing the formula and batch settings
 
   Scenario: I fill out the UOM settings
-    When I set the "primaryUOM" setting to "g"
-    And I set the "secondaryUOM" setting to "g"
-    And I set the "totalUOM" setting to "g"
+    When I set the "primaryUom" setting to "g"
+    And I set the "secondaryUom" setting to "g"
+    And I set the "totalUom" setting to "g"

@@ -2,16 +2,12 @@ import { Then, When, } from "@cucumber/cucumber";
 import { actionHelper, assertHelper, createBatchPage, searchPage } from "../../../support/commands/getPages";
 
 
-When('I visit the formula search page', async function () {
-    await searchPage.goto();
-})
-
 Then('I search for {string}', async function (search_text) {
     await searchPage.searchFormulaByText(search_text);
 });
 
 Then('the formula results should be displayed', async function (data) {
-    await searchPage.formulaResultTable(data)
+    await searchPage.formulaResultTable(data);
 });
 
 When('I select formula number {string} from the result', async function (formula_number) {
@@ -89,3 +85,20 @@ Then('I should see {string} in the repair order header', async function (order_t
 Then('I remove the repair order', async function () {
     await searchPage.removeRepairOrder();
 });
+
+When("I click Add to Favorites", async function () {
+    await actionHelper.clickByRole('button', (await searchPage.getElements()).addFavoriteButton);
+});
+
+When ('I add the favorite with the following details', async function (data) {
+    await searchPage.addFavorite(data);
+});
+
+Then ('the favorite should be successfully added', async function () {
+    await assertHelper.isVisibleByText('Saved to Favorites!');
+})
+
+When ('I click the See All Favorites button', async function () {
+    await assertHelper.isVisibleByRole('button', 'SEE ALL FAVORITES');
+    await actionHelper.clickByRole('button', 'SEE ALL FAVORITES');
+})

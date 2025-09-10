@@ -7,7 +7,8 @@ Feature: MSO Create Batch Mix
 #==================================================================================
 
   Scenario: Create Batch through formula compare
-    Given I visit the formula search page
+    Given I visit the mso home page
+    And I click the "Search" icon on the sidebar
     When I search for 'Red'
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
@@ -23,7 +24,7 @@ Feature: MSO Create Batch Mix
     And I save the batch id
 
   Scenario: Create Batch through formula search
-    Given I visit the formula search page
+    Given I click the "Search" icon on the sidebar
     When I search for 'Red'
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
@@ -42,7 +43,7 @@ Feature: MSO Create Batch Mix
     And I save the batch id
 
   Scenario: Shared User Menu Options and Logout
-    Given I visit the formula search page
+    Given I click the "Search" icon on the sidebar
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
     #When I choose 'Logout' from user menu

@@ -12,9 +12,9 @@ When('I click on the formula and batch tab', async function () {
 });
 
 Then('I should be viewing the formula and batch settings', async function () {
-    await assertHelper.toBeVisibleByText((await settingsPage.getElements()).primaryUOMInput);
+    await assertHelper.toBeVisibleByText((await settingsPage.getElements()).primaryUomInput);
 });
 
-When('I set the {string} setting to {string}', async function (uomType, uom) {
-    await settingsPage.setUOM(uomType, uom);
+When('I set the {string} setting to {string}', async function (uom_type, uom) {
+    await settingsPage.setUom(uom_type, uom);
 });
