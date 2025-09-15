@@ -21,15 +21,22 @@ setDefaultTimeout(125000)
 // Open the browser and page once for all tests (for UI tests)
 BeforeAll(async function () {
     getEnv(); // Load environment variables or configurations
-    console.log(("Running global setup..."));
 
-    // Run globalSetup to ensure storageState.json is up-to-date
-    await globalSetup();
+    const shouldSkipGlobalSetup = process.argv.some(arg => arg.includes('--tags') && arg.includes('@login'));
+    let skipStorageState: boolean;
 
+    if (shouldSkipGlobalSetup) {
+        console.log(chalk.yellow("Skipping global setup because @login tag is present in the test run."));
+        skipStorageState = false;
+    } else {
+        console.log("Running global setup...");
+        // Run globalSetup to ensure storageState.json is up-to-date
+        await globalSetup();
+    }
     // Initialize the browser instance
     browser = await invokeBrowser();
     // Create a new browser context
-    context = await createContext(browser);
+    context = await createContext(browser, skipStorageState);
     // Create a new page in the browser context
     page = await context.newPage();
 
@@ -38,14 +45,14 @@ BeforeAll(async function () {
 
     console.log(("Global setup completed."));
 
-    const loggedRequests = new Set<string>(); // Avoid duplicate logging
-    page.on('response', async (response) => {
-        const key = `${response.url()}_${response.status()}`;
-        if (response.status() >= 400 && !loggedRequests.has(key)) {
-            loggedRequests.add(key);
-            console.error(chalk.red(`Network Error: ${response.status()} - ${response.url()}`));
-        }
-    });
+    // const loggedRequests = new Set<string>(); // Avoid duplicate logging
+    // page.on('response', async (response) => {
+    //     const key = `${response.url()}_${response.status()}`;
+    //     if (response.status() >= 400 && !loggedRequests.has(key)) {
+    //         loggedRequests.add(key);
+    //         console.error(chalk.red(`Network Error: ${response.status()} - ${response.url()}`));
+    //     }
+    // });
 });
 
 Before(async function ({ pickle }) {

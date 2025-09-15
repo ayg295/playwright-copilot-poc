@@ -43,7 +43,8 @@ export default class SearchPage {
 
         // Headers
         formulaFlyoutHeader: '[class="FormulaDetailsFlyoutBody_formula-details-label__aDplh"]', //locator
-        repairOrderHeader: 'repair-order-title', //data-testid
+        repairOrderHeader: 'repairOrderHeader', //data-testid
+        repairOrderTitle: '[data-testid="repair-order-title"] .MuiBox-root.mui-13tqxrv',//locator
         colorNameTitle: '[class="MuiTypography-root MuiTypography-h6 mui-kqcbhx"]', //"Color Name: BARCELONA RED MET."
         // Misc
         formulaTile: '[class*=MuiCard-root]', //locator

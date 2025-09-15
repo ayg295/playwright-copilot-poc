@@ -1,5 +1,5 @@
 import { Locator, Page } from "@playwright/test";
-import { actionHelper } from "../../commands/getPages";
+import { actionHelper } from "../support/commands/getPages";
 
 
 export default class SearchPageOld {

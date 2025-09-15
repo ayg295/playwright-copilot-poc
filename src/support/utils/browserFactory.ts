@@ -49,9 +49,9 @@ const fs = require("fs-extra");
 
 const STORAGE_STATE_PATH = 'storageState.json';
 
-export async function createContext(browser: Browser): Promise<BrowserContext> {
+export async function createContext(browser: Browser, skipStorageState: boolean): Promise<BrowserContext> {
     const mode = process.env.MODE || 'desktop';
-    const storageState = fs.existsSync(STORAGE_STATE_PATH) ? STORAGE_STATE_PATH : undefined;
+    const storageState = (!skipStorageState && fs.existsSync(STORAGE_STATE_PATH) ? STORAGE_STATE_PATH : undefined);
 
     if (mode === 'mobile') {
         const deviceOption = getMobileDeviceOptions();

@@ -1,5 +1,7 @@
-import { Given } from "@cucumber/cucumber";
+import { Given, When, Then } from "@cucumber/cucumber";
 import { loginPage } from "../../../support/commands/getPages";
+import { expect } from "playwright/test";
+
 
 Given('I login with {string} into mso', async function (username: string) {
     const userName = process.env[username];
@@ -10,4 +12,101 @@ Given('I login with {string} into mso', async function (username: string) {
 
 Given('I visit the mso home page', async function () {
     await loginPage.goToMsoHomePage();
+});
+
+Given('I am on the Painters Hub login page', async function () {
+    await loginPage.goToMsoLoginPage();
+});
+
+When('I click on submit button', async function () {
+    await loginPage.selectSubmitButton();
+});
+
+When('I enter the username {string} and click on forgot password', async function (username: string) {
+    const userName = process.env[username];
+    await loginPage.initiateForgotPassword(userName);
+});
+
+When('I enter the username {string} and password {string}', async function (username: string, password: string) {
+    const userName = process.env[username];
+    if (password === 'CodyPass') {
+        const { CodyPass } = process.env;
+        console.log("Using CodyPass for authentication");
+        this.loginStatus = await loginPage.authenticateWithCredentials(userName, CodyPass);
+    } else {
+        console.log("Using provided password for authentication");
+        this.loginStatus = await loginPage.authenticateWithCredentials(userName, password);
+    }
+});
+
+When('I enter the username {string} and click on change login method', async function (username: string) {
+    const userName = process.env[username];
+    await loginPage.initiateChangeLoginMethod(userName);
+});
+
+When('I select {string} method', async function (methodType:string) {
+    await loginPage.clickOnEmailCodeOrPassword(methodType);
+});
+
+When('I click on change login method', async function () {
+    await loginPage.clickChangeLoginMethod();
+});
+
+When('I click on Back to login screen link', async function () {
+    await loginPage.clickBackToLoginScreenLink();
+});
+
+When('I navigate to Distributor login page', async function () {
+    await loginPage.goToDistributorLoginPage();
+});
+
+When('I click on Employee login button', async function () {
+    await loginPage.clickEmployeeLoginButton();
+});
+
+Then('user should be signed in successfully', async function () {
+    const isSignedIn = await loginPage.signedIn();
+    expect(isSignedIn).toBeTruthy();
+});
+
+Then('I should see an error message for invalid login', async function () {
+    if (this.loginStatus === 'invalid_credentials') {
+        await loginPage.loginFailureMso();
+    } else {
+        throw new Error('Expected invalid credentials error, but got: ' + this.loginStatus);
+    }
+});
+
+Then('I should see the login screen', async function () {
+    const isLoginVisible = await loginPage.isLoginScreenVisible();
+    if (!isLoginVisible) {
+        throw new Error('Login screen is not visible after logout.');
+    }
+});
+
+Then('I should see a warning message for required field', async function () {
+    await loginPage.assertEmailRequiredWarning();
+});
+
+Then('I should see a toast message for email sent', async function () {
+    await loginPage.assertToastMessageForEmailSent();
+});
+
+Then('I should see textbox for {string}', async function (textBoxType:string) {
+    const isTextboxDisplayed = await loginPage.isAuthTextboxDisplayed(textBoxType);  
+    expect(isTextboxDisplayed).toBeTruthy();   
+});
+
+Then('I should see user name text box', async function () {
+    const isUserNameTextboxDisplayed = await loginPage.isUserNameTextboxDisplayed();
+    expect(isUserNameTextboxDisplayed).toBeTruthy();
+});
+
+Then('user should be signed in to distributor successfully', async function () {
+    const isSignedIn = await loginPage.isUserSignedInToDistributorApplication();
+    expect(isSignedIn).toBeTruthy();
+});
+
+Then('I should see a new window with {string} title', async function (title:string) {
+    await loginPage.verifyNewWindowTitle(title);
 });

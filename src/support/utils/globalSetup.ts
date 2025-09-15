@@ -52,7 +52,7 @@ export async function globalSetup() {
   // Check if the storage state file is expired or missing
   if (isStorageStateExpired(STORAGE_STATE_PATH)) {
     // Load environment variables
-    await getEnv();
+    getEnv();
 
     // Launch a headless browser
     const browser = await chromium.launch({ headless: true });
@@ -60,7 +60,8 @@ export async function globalSetup() {
 
     // Set the current page for login commands
     setCurrPage(page);
-
+    // Go to MSO login page
+    await loginPage.goToMsoLoginPage()
     // Perform login using the loginPage helper
     await loginPage.msoLogin('CodyUser');
 

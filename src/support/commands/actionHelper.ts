@@ -1,23 +1,64 @@
+/**
+ * ActionHelper is a utility class for Playwright-based UI automation.
+ * 
+ * This class provides a comprehensive set of helper methods to interact with web pages,
+ * including navigation, element interaction, waiting for page states, file upload/download,
+ * PDF validation, pagination handling, and more. It is designed to streamline the process
+ * of writing robust and maintainable end-to-end tests.
+ * 
+ * ## Features
+ * - Navigation: Methods to navigate to URLs, reload pages, and capture the current URL.
+ * - Waiting: Custom waits, waiting for page load states, and dynamic waits for API responses.
+ * - Element Interaction: Click, type, check/uncheck, select, and retrieve text/value from elements using various selectors (CSS, role, testId, text, RegExp).
+ * - Table Utilities: Find, click, and verify table cells; handle pagination and row counting.
+ * - File Handling: Upload and download files, verify downloads, and validate PDF content (via API or blob URL).
+ * - Tab Management: Switch, close, and manage browser tabs.
+ * - Token Management: Retrieve and store tokens from session storage.
+ * - Screenshot: Capture screenshots for test scenarios.
+ * - DataTable Utilities: Convert Cucumber DataTables to arrays.
+ * - Performance: Record and log timing for BFF (Backend For Frontend) API calls.
+ * 
+ * ## Usage
+ * Instantiate ActionHelper with a Playwright Page object:
+ * 
+ * ```typescript
+ * const actionHelper = new ActionHelper(page);
+ * await actionHelper.goto('/dashboard');
+ * await actionHelper.clickByRole('button', 'Submit');
+ * ```
+ * 
+ * ## Dependencies
+ * - Playwright Page object
+ * - Node.js modules: fs, path
+ * - pdf-parse for PDF validation
+ * - chalk for colored console output
+ * - Custom helpers: assertHelper, storeResponse
+ * 
+ * ## Notes
+ * - Many methods throw errors with descriptive messages if actions fail.
+ * - Designed for extensibility and integration with Cucumber.js and Playwright test suites.
+ * - Some methods assume specific selectors or UI conventions; adjust as needed for your application.
+ * 
+ * @class ActionHelper
+ * @export
+ */
 import { expect, Page } from "@playwright/test";
+import { assertHelper, createPageObject } from "./getPages";
 import { storeResponse } from "./JsonHelper";
 import fs from "fs";
+import pdfParse from 'pdf-parse';
 import path from 'path';
 import chalk from "chalk";
-import { createPageObject } from "./getPages";
 const { performance } = require('perf_hooks');
 
+
 export default class ActionHelper {
-    // constructor(private page: Page) { }
     baseUrl: string;
     cellValue: string;
     start: any;
-    page: Page;
 
-    constructor(page: Page) {
+    constructor(private page: Page) {
         this.baseUrl = process.env.BASEURL;
-        this.page = page;
-    }
-    private Element = {
     }
 
     // Custom wait
@@ -26,31 +67,53 @@ export default class ActionHelper {
         await this.page.waitForTimeout(duration);
     }
 
-    // This method waits for the page to load completely by checking various states and elements.
+    /**
+     * Waits for the page to be fully loaded and ready for interaction.
+     * - Waits for DOMContentLoaded.
+     * - Waits for document.readyState === 'complete'.
+     * - Waits for <body> to be attached.
+     * - Adds a short buffer timeout.
+     * @param timeout - Maximum time to wait for each step (default: 60000ms).
+     */
     async waitforLoadPage(timeout = 60000) {
         try {
-            await Promise.all([
-                //await this.page.waitForLoadState('domcontentloaded', { timeout: 25000 }),
-                // await this.page.waitForLoadState('networkidle', { timeout: 25000 }),
-                await this.page.waitForLoadState('domcontentloaded', { timeout: timeout }).catch(err => {
-                    console.error(chalk.red(`Error during load state: ${err.message}`));
-                    throw new Error('Page load state failed.');
-                }),
-                // Ensure JS execution is done
-                await this.page.waitForFunction(() => document.readyState === 'complete').catch(err => {
-                    console.error(chalk.red(`Error during JS execution check: ${err.message}`));
-                    throw new Error('Document ready state check failed.');
-                }),
-                // Confirm key elements exist
-                await this.page.waitForSelector('body', { state: 'attached', timeout: 35000 }).catch(err => {
-                    console.error(chalk.red(`Error during body selector check: ${err.message}`));
-                    throw new Error('Body element not found.');
-                }),
-                await this.page.waitForTimeout(3000) // Extra buffer time
-            ]);
+            await this.page.waitForLoadState('domcontentloaded', { timeout });
+            await this.page.waitForFunction(() => document.readyState === 'complete', null, { timeout });
+            await this.page.waitForSelector('body', { state: 'attached', timeout });
+            await this.page.waitForTimeout(3000); // Extra buffer
         } catch (error) {
-            console.error(chalk.red(`Error during page load process: ${error.message}`));
+            console.error(chalk.red(`[waitforLoadPage] ${error.message}`));
             throw error;
+        }
+    }
+
+    /**
+     * Waits dynamically for a BFF (Backend For Frontend) API call to complete.
+     * @param endpoint - The API endpoint substring to match in the request URL (e.g., '/api/CreateFavoriteForFormula').
+     * @param method - The HTTP method to match (default: 'POST').
+     * @param statusCode - The expected response status code (default: 200).
+     * @param timeout - Maximum wait time in milliseconds (default: 60000).
+     * @param asBuffer - If true, returns the response body as a Buffer (for binary files like PDF).
+     */
+    async waitForBffResponse(endpoint: string, method: string = 'POST', statusCode: number = 200, timeout: number = 60000, asBuffer: boolean = false) {
+        const res = await this.page.waitForResponse(response =>
+            response.url().includes(`/api/${endpoint}`) &&
+            response.request().method() === method &&
+            response.status() === statusCode,
+            { timeout }
+        );
+        if (asBuffer) {
+            return await res.body(); // returns Buffer
+        }
+        const text = await res.text();
+        if (!text) {
+            return null; // No content in response
+        }
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            // Not valid JSON, return as text or handle as needed
+            return text;
         }
     }
 
@@ -63,11 +126,18 @@ export default class ActionHelper {
     async endTime() {
         await this.page.waitForLoadState()
         const end = performance.now();
-        console.log(`Time taken: ${chalk.blue((end - this.start).toFixed(2))} ms`)
+        console.log('[AUT]', `Time taken: ${chalk.blue((end - this.start).toFixed(2))} ms`)
     }
 
-    // Wait for a selector to appear
-    async waitForSelector(selector: string, timeout: number = 5000) {
+    /**
+     * Waits for a selector to appear on the page within a specified timeout.
+     *
+     * @param selector - The CSS selector to wait for.
+     * @param timeout - Maximum time to wait for the selector in milliseconds (default: 15000).
+     * @returns A promise that resolves when the selector appears.
+     * @throws An error if the selector does not appear within the timeout.
+     */
+    async waitForSelector(selector, timeout: number = 15000) {
         await this.page.waitForSelector(selector, { timeout });
     }
 
@@ -87,17 +157,16 @@ export default class ActionHelper {
         await this.waitforLoadPage();
     }
 
-
     /**
      * Navigates to a specific URL with a timeout and handles errors during navigation.
      * 
      * @param pageUrl - The URL to navigate to.
-     * @param timeout - The maximum time to wait for the navigation to complete, in milliseconds. Defaults to 30000.
+     * @param timeout - The maximum time to wait for the navigation to complete, in milliseconds. Defaults to 60000.
      * @throws An error if the navigation or page load process fails.
-     */    
-    async navigateTo(pageUrl: string, timeout = 15000) {
+     */
+    async navigateTo(pageUrl: string, timeout = 60000) {
         try {
-            await this.page.goto(pageUrl, { timeout: timeout });
+            await this.page.goto(pageUrl, { timeout, waitUntil: 'load' });
             await this.waitforLoadPage();
         } catch (error) {
             console.error(chalk.red(`Error during navigation to ${pageUrl}: ${error.message}`));
@@ -105,79 +174,119 @@ export default class ActionHelper {
         }
     }
 
-    //menuitem, button, cell, option, heading, link, listbox, combobox, textbox
-    // click any element using Role 
+    /**
+     * Clicks an element using its ARIA role and accessible name.
+     *
+     * @param role - The ARIA role of the element (e.g., 'button', 'menuitem').
+     * @param selector - The accessible name or RegExp to match the element.
+     * @param option - (Optional) If true, matches the name exactly.
+     * @param index - (Optional) The zero-based index of the matching element. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @throws Will throw an error if the element is not found or not visible.
+     * menuitem, button, cell, option, heading, link, listbox, combobox, textbox
+     * @example
+     * await actionHelper.clickByRole('button', 'Submit');
+     */
     async clickByRole(role, selector: string | RegExp, option?: boolean, index = 0, timeout = 5000) {
         const elements = this.page.getByRole(role, { name: selector, exact: option }).nth(index);
         await elements.waitFor({
-            state: "visible", timeout: timeout
+            state: "visible", timeout
         });
-        if (!(await elements.count())) {
-            throw new Error(`Element not found for role: ${role}, selector: ${selector}, index: ${index}`);
-        }
-        await elements.click({ timeout: timeout });
-        await this.waitforLoadPage();
+        await elements.click({ timeout });
     }
 
-    // This method presses keyboard keys sequentially.
+    /**
+     * Presses a keyboard arrow key (default: 'ArrowDown') followed by 'Enter'.
+     *
+     * This method simulates keyboard navigation, typically used for selecting items
+     * in dropdowns or autocomplete fields. It presses the specified arrow key,
+     * waits briefly, then presses the Enter key.
+     *
+     * @param key - The arrow key to press first (default: 'ArrowDown').
+     * @param key2 - The key to press after the arrow (default: 'Enter').
+     * @returns {Promise<void>} A promise that resolves after the keys are pressed.
+     *
+     * @example
+     * await actionHelper.pressArrowWithEnter(); // ArrowDown + Enter
+     * await actionHelper.pressArrowWithEnter('ArrowUp', 'Enter');
+     */
     async pressArrowWithEnter(key = 'ArrowDown', key2 = 'Enter') {
         await this.page.keyboard.press(key);
-        await this.page.waitForTimeout(100)
+        await this.page.waitForTimeout(100);
         await this.page.keyboard.press(key2);
+        await this.customWait(1);
     }
 
-    // Click any element $() is ElementHandles
+    /**
+     * Clicks on a specified element after waiting for the page to load.
+     *
+     * @param selector - The selector or regular expression used to locate the element.
+     * @param index - The index of the element to click if multiple elements match the selector. Defaults to 0.
+     * @param timeout - The maximum time to wait for the element to be clickable, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves when the click action is completed.
+     */
     async click(selector: string | RegExp, index = 0, timeout = 5000) {
-        await this.waitforLoadPage()
         const element = await this.getElement(selector, index);
-        await element.click({ timeout: timeout });
+        await element.click({ timeout });
     }
 
-    // Click any element using Locator
+    /**
+     * Clicks on an element located by the given selector and index after waiting for it to become visible.
+     *
+     * @param selector - The selector string used to locate the element.
+     * @param index - The index of the element to click if multiple elements match the selector. Defaults to 0.
+     * @param timeout - The maximum time to wait for the element to become visible and clickable, in milliseconds. Defaults to 5000ms.
+     * @throws Will throw an error if the element does not become visible or clickable within the specified timeout.
+     */
     async clickByLocator(selector: string, index = 0, timeout = 5000) {
-        await this.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
-        await element.click({ timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        await element.click({ timeout });
     }
 
-    // Click any element based on its text content.
+    /**
+     * Clicks on an element containing the specified text.
+     *
+     * This method searches for an element on the page that matches the provided text or regular expression,
+     * waits for it to become visible, and then performs a click action on it.
+     *
+     * @param name - The text or regular expression to match the element by.
+     * @param index - (Optional) The index of the matching element to click if multiple are found. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible and clickable, in milliseconds. Defaults to 5000 ms.
+     *
+     * @throws Will throw an error if the element does not become visible within the specified timeout.
+     */
     async clickByText(name: string | RegExp, index = 0, timeout = 5000) {
-        await this.waitforLoadPage();
         const element = this.page.getByText(name).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for text: ${name} at index: ${index}`);
-        }
-        await element.click({ timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        await element.click({ timeout });
     }
 
-    // This method clicks a specific cell in a table based on its value.
+    /**
+     * Clicks a specific cell in a table based on its value.
+     *
+     * This method iterates through all cells matched by the selector, compares their text content
+     * to the provided value (`obj`), and clicks the first cell that matches.
+     * Throws an error if no matching cell is found.
+     *
+     * @param selector - The locator for the table cells (e.g., a column selector).
+     * @param obj - The value to match in the cell.
+     * @param timeout - The maximum time to wait for each cell's text, in milliseconds. Defaults to 5000.
+     * @throws Error if the value is not found in any cell.
+     */
     async clickAnyCellInTable(selector: string, obj: string, timeout = 5000) {
-        await this.waitforLoadPage()
-        const columnLocator = this.page.locator(selector); // Replace with actual locator 
-        await this.page.waitForTimeout(1000);
-        const rowCount = await columnLocator.count(); // Get the number of rows in the column
+        const columnLocator = this.page.locator(selector); // Locator for the column/cells
+        const rowCount = await columnLocator.count(); // Get the number of rows/cells
         let isFound = false;
         for (let i = 0; i < rowCount; i++) {
-            const cellValue = await columnLocator.nth(i).innerText({ timeout: timeout }); // Get the text of the cell
+            const cellValue = await columnLocator.nth(i).innerText({ timeout }); // Get the text of the cell
             if (cellValue === obj) {
                 console.log('[AUT]', `Found matching CellValue at row ${i}: ${cellValue}`);
-                await this.page.waitForTimeout(1500);
-                await columnLocator.nth(i).click({ timeout: timeout }); // Click on the matching cell
-                await this.page.waitForTimeout(1000);
-                isFound = true; // Set flag to true when match is found
-                break; // Exit the loop after clicking the first match
-            } else {
-                const loggedRequests = new Set<string>(); // Avoid duplicate logging
-                const errorMessage = `Matching ${obj} not exist`
-                if (cellValue !== obj && !loggedRequests.has(errorMessage)) {
-                    loggedRequests.add(errorMessage);
-                    console.log('[AUT]', errorMessage)
-                }
+                await this.page.waitForTimeout(1500); // Buffer before clicking
+                await columnLocator.nth(i).click({ timeout }); // Click on the matching cell
+                await this.page.waitForTimeout(1000); // Buffer after clicking
+                isFound = true;
+                break; // Exit after clicking the first match
             }
         }
         if (!isFound) {
@@ -185,19 +294,40 @@ export default class ActionHelper {
         }
     }
 
+    /**
+     * Checks that a specific formula ID is NOT present in a column.
+     * Throws an error if the formula is found.
+     * 
+     * @param selector - The column selector.
+     * @param obj - The formula ID to check for.
+     * @param timeout - Timeout for each cell lookup (default: 5000).
+     */
+    async verifyObjNotPresentInColumn(selector, obj, timeout = 5000) {
+        const columnLocator = this.page.locator(selector);
+        const rowCount = await columnLocator.count();
+        let isFound = false;
+        for (let i = 0; i < rowCount; i++) {
+            const cellValue = await columnLocator.nth(i).innerText({ timeout });
+            if (cellValue === obj) {
+                isFound = true;
+                break;
+            }
+        }
+        if (isFound) {
+            throw new Error(`Object '${obj}' should not be visible in the list, but was found.`);
+        } else {
+            console.log('[AUT]', `Object '${obj}' is not present in the list as expected.`);
+        }
+    }
+
     // This method retrieves the row index of a cell in a table based on its value.
     async getRowIndexByLocatorAndObj(selector: string, obj: string, timeout = 30000) {
-        await this.page.waitForTimeout(500);
-        const columnLocator = this.page.locator(selector); // Replace with actual locator 
-        if (!(await columnLocator.count())) {
-            throw new Error(`No elements found for selector: ${selector}`);
-        }
-        await this.page.waitForTimeout(500);
-        const rowCount = await columnLocator.count(); // Get the number of rows in the column
+        const columnLocator = this.page.locator(selector);
+        const rowCount = await columnLocator.count();
         await this.page.waitForTimeout(500);
         for (let i = 0; i < rowCount; i++) {
             try {
-                this.cellValue = await columnLocator.nth(i).innerText({ timeout: timeout }); // Get the text of the cell
+                this.cellValue = await columnLocator.nth(i).innerText({ timeout });
                 if (this.cellValue === obj) {
                     console.log('[AUT]', `Found matching CellValue at row ${i}: ${this.cellValue}`);
                     await this.page.waitForTimeout(1500);
@@ -210,6 +340,31 @@ export default class ActionHelper {
         throw new Error(`Object '${obj}' not found in the table. Last checked cell value: ${this.cellValue}`);
     }
 
+    /**
+     * Clicks the next page button until the target formula cell is found and clicked, or no more pages.
+     * @param Obj - The formula UFN to search for.
+     * @param nextPageSelector - Selector for the "next page" button.
+     * @param maxPages - Optional: maximum number of pages to search (default: 50).
+     * @returns true if found and clicked, false if not found after all pages.
+     */
+    async clickNextUntilFound(selector, nextButton, obj: string, maxPages: number = 50): Promise<boolean> {
+        for (let i = 0; i < maxPages; i++) {
+            try {
+                await this.clickAnyCellInTable(selector, obj);
+                await this.customWait(2);//Extra Buffer
+                return true;
+            } catch (error) {
+                // Not found on this page, try next page if available
+                const nextBtn = nextButton;
+                if (!nextBtn || !(await assertHelper.isEnabledByRole('button', nextBtn))) {
+                    break; // No more pages
+                }
+                await this.clickByRole('button', nextBtn);
+                await this.customWait(4);// Extra Buffer for page to load
+            }
+        }
+        return false; // Not found after all pages
+    }
 
     /**
      * Retrieves a specific element on the page based on the provided selector and index.
@@ -222,208 +377,284 @@ export default class ActionHelper {
      * @throws An error if the element is not found or does not become visible within the specified timeout.
      */
     async getByLocator(selector: string, index = 0, timeout = 5000) {
-        await this.waitforLoadPage();
         const element = this.page.locator(selector).nth(index);
         await element.waitFor({
-            state: "visible", timeout: timeout
+            state: "visible", timeout
         });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
         return element;
     }
 
-    // This method checks a checkbox using a selector and index.
+    /**
+     * Checks a checkbox using a selector and index.
+     *
+     * @param selector - The CSS selector (string) or RegExp to match the checkbox.
+     * @param index - (Optional) The zero-based index of the matching checkbox. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.check('.my-checkbox');
+     */
     async check(selector: string | RegExp, index: number = 0, timeout = 5000) {
-        let element;
-        try {
-            element = await this.getElement(selector, index);
-        } catch (error) {
-            console.error(chalk.red(`Error: Element not found for selector: ${selector} at index: ${index}`));
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
-
-        const isChecked = await element.isChecked({ timeout: timeout });
+        const element = await this.getElement(selector, index);
+        const isChecked = await element.isChecked({ timeout });
         if (!isChecked) {
-            await element.check({ timeout: timeout });
+            await element.check({ timeout });
             console.log('[AUT]', `Checked ${await element.innerText()}`);
         }
     }
 
-    // This method unchecks a checkbox using a selector and index.
+    /**
+     * Unchecks a checkbox using a selector and index.
+     *
+     * @param selector - The CSS selector (string) or RegExp to match the checkbox.
+     * @param index - (Optional) The zero-based index of the matching checkbox. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.uncheck('.my-checkbox');
+     */
     async uncheck(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = await this.getElement(selector, index);
-        if (!element) {
-            console.error(chalk.red(`Element not found for selector: ${selector} at index: ${index}`));
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
-        const isChecked = await element.isChecked({ timeout: timeout });
+        const isChecked = await element.isChecked({ timeout });
         if (isChecked) {
             await element.uncheck({ timeout: 5000 });
             console.log('[AUT]', `UnChecked ${await element.textContent()}`);
         }
     }
 
-    // This method checks a checkbox using its role and selector.
+    /**
+     * Checks a checkbox using its ARIA role and accessible name.
+     *
+     * @param selector - The accessible name or RegExp to match the checkbox.
+     * @param index - (Optional) The zero-based index of the matching checkbox. Defaults to 0.
+     * @param option - (Optional) If true, matches the name exactly.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.checkByRole('My Checkbox');
+     */
     async checkByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            console.error(chalk.red(`Element not found for role: 'checkbox', selector: ${selector}`));
-            throw new Error(`Element not found for role: 'checkbox', selector: ${selector}`);
-        }
-        await element.setChecked(true, { timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        await element.setChecked(true, { timeout });
         expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
 
-    // This method unchecks a checkbox using its role and selector.
+    /**
+     * Unchecks a checkbox using its ARIA role and accessible name.
+     *
+     * @param selector - The accessible name or RegExp to match the checkbox.
+     * @param index - (Optional) The zero-based index of the matching checkbox. Defaults to 0.
+     * @param option - (Optional) If true, matches the name exactly.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.uncheckByRole('My Checkbox');
+     */
     async uncheckByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            console.error(chalk.red(`Element not found for role: 'checkbox', selector: ${selector}`));
-            throw new Error(`Element not found for role: 'checkbox', selector: ${selector}`);
-        }
-        await element.setChecked(false, { timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        await element.setChecked(false, { timeout });
         expect(element).not.toBeChecked();
         console.log('[AUT]', `UnChecked ${await element.textContent()}`);
     }
 
-    // This method unchecks a checkbox using its TestId.
+    /**
+     * Unchecks a checkbox using its TestId.
+     *
+     * @param selector - The TestId or regular expression to match the element.
+     * @param index - (Optional) The zero-based index of the matching element. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.uncheckByTestId('my-checkbox');
+     */
     async uncheckByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            console.error(chalk.red(`Element not found for TestId: ${selector}`));
-            throw new Error(`Element not found for TestId: ${selector}`);
-        }
-        await element.setChecked(false, { timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        await element.setChecked(false, { timeout });
         expect(element).not.toBeChecked();
         console.log('[AUT]', `UnChecked ${await element.textContent()}`);
     }
 
-    // This method checks a checkbox using its TestId.
+    /**
+     * Checks a checkbox using its TestId.
+     *
+     * @param selector - The TestId or regular expression to match the element.
+     * @param index - (Optional) The zero-based index of the matching element. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.checkByTestId('my-checkbox');
+     */
     async checkByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            console.error(chalk.red(`Element not found for TestId: ${selector}`));
-            throw new Error(`Element not found for TestId: ${selector}`);
-        }
-        await element.setChecked(true, { timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        await element.setChecked(true, { timeout });
         expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
 
-    // This method checks a checkbox using its locator.
+    /**
+     * Checks a checkbox using its locator.
+     *
+     * @param selector - The CSS selector for the checkbox.
+     * @param index - (Optional) The zero-based index of the checkbox if multiple match. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.checkByLocator('.my-checkbox');
+     */
     async checkByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            console.error(chalk.red(`Element not found for selector: ${selector}`));
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
+        await element.waitFor({ state: 'visible', timeout });
         if (element.uncheck) { await element.click(); }
         expect(element).toBeChecked();
-        console.log(chalk.green(`Checked element: ${selector}`));
+        console.log('[AUT]', `Checked element with text: ${await element.textContent()}`);
     }
 
-    // This method unchecks a checkbox using its locator.
+    /**
+     * Unchecks a checkbox using its locator.
+     *
+     * @param selector - The CSS selector for the checkbox.
+     * @param index - (Optional) The zero-based index of the checkbox if multiple match. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @example
+     * await actionHelper.uncheckByLocator('.my-checkbox');
+     */
     async uncheckByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            console.error(chalk.red(`Element not found for selector: ${selector}`));
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
+        await element.waitFor({ state: 'visible', timeout });
         if (await element.isChecked()) {
             await element.click();
         }
         expect(element).not.toBeChecked();
-        console.log('[AUT]', `Unchecked element: ${await element.textContent()}`);
+        console.log('[AUT]', `Unchecked element with text: ${await element.textContent()}`);
     }
 
-    // Type in to any textbox using Locator // some time unable to find element so use below enterTextByLocator
+    /**
+     * Types text into a textbox or input element using a selector (string or RegExp).
+     * This method uses the getElement utility to locate the element and then fills it with the provided text.
+     * Useful when Playwright's built-in locator methods have trouble finding the element.
+     *
+     * @param selector - The CSS selector (string) or RegExp to match the element.
+     * @param text - The text to type into the element.
+     * @param index - (Optional) The zero-based index of the matching element. Defaults to 0.
+     * @example
+     * await actionHelper.enterText('.my-input', 'Hello World');
+     */
     async enterText(selector: string | RegExp, text: string, index: number = 0) {
         const element = await this.getElement(selector, index);
         await element.fill(text);
     }
 
-    // This method types text into a textbox using a locator.
-    async enterTextByLocator(selector: string, text: string, index: number = 0, timeout = 10000) {
+    /**
+     * Enters the specified text into an element located by the given selector.
+     *
+     * Waits for the element to become visible before filling it with the provided text.
+     * Optionally, an index can be specified to target a specific element if multiple elements match the selector.
+     * The timeout for waiting for the element to become visible can also be customized.
+     *
+     * @param selector - The selector string used to locate the element.
+     * @param text - The text to enter into the located element.
+     * @param index - (Optional) The index of the element to target if multiple elements match the selector. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000ms.
+     * @returns A promise that resolves when the text has been entered.
+     */
+    async enterTextByLocator(selector: string, text: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
+        await element.waitFor({ state: 'visible', timeout });
         await element.fill(text);
     }
 
-    // If no other unique locator exists, fill in a text field by its label text
-    async typeByText(name: string, text: string, index = 0, timeout = 5000) {
-        const element = this.page.getByText(name).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for text: ${name} at index: ${index}`);
-        }
-        element.fill(text);
-    }
-
-    //menuitem, button, cell, option, heading, link, listbox, combobox, textbox
-    // This method types text into a textbox using its role and selector.
+    /**
+     * Types text into an input element identified by its ARIA role and accessible name.
+     *
+     * @param role - The ARIA role of the element (e.g., 'textbox', 'combobox').
+     * @param selector - The accessible name or RegExp to match the element.
+     * @param text - The text to type into the element.
+     * @param index - (Optional) The zero-based index of the matching element. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     *
+     * @example
+     * await actionHelper.typeByRole('textbox', 'Username', 'myuser');
+     */
     async typeByRole(role, selector: string | RegExp, text: string, index = 0, timeout = 5000) {
         const elements = this.page.getByRole(role, { name: selector }).nth(index);
         await elements.waitFor({
-            state: "visible", timeout: timeout
+            state: "visible", timeout
         });
-        if (!(await elements.count())) {
-            throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
-        }
-        await elements.fill(text, { timeout: timeout });
-        // await this.waitforLoadPage();
-    }
-    // This method types text into a textbox using its TestId.
-    async typeByTestId(locator: string | RegExp, text: string, index = 0, timeout = 5000) {
-        const element = this.page.getByTestId(locator).nth(index);
-        await element.waitFor({ state: "visible", timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for TestId: ${locator}`);
-        }
-        await element.fill(text, { timeout: timeout });
+        await elements.fill(text, { timeout });
     }
 
-    // This method clicks an element using its TestId.
+    /**
+     * Types text into a textbox using its TestId.
+     *
+     * @param locator - The TestId or regular expression to match the element.
+     * @param text - The text to type into the element.
+     * @param index - (Optional) The zero-based index of the matching element. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     *
+     * @example
+     * await actionHelper.typeByTestId('username-input', 'myuser');
+     */
+    async typeByTestId(locator: string | RegExp, text: string, index = 0, timeout = 5000) {
+        const element = this.page.getByTestId(locator).nth(index);
+        await element.waitFor({ state: "visible", timeout });
+        await element.fill(text, { timeout });
+    }
+
+    /**
+     * Clicks an element using its TestId.
+     *
+     * @param locator - The TestId or regular expression to match the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @throws Will throw an error if the element is not found or if any error occurs while clicking the element.
+     *
+     * @example
+     * ```typescript
+     * await actionHelper.clickByTestId('submit-button');
+     * ```
+     */
     async clickByTestId(locator: string | RegExp, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(locator).nth(index);
         await element.waitFor({
-            state: "visible", timeout: timeout
+            state: "visible", timeout
         });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for TestId: ${locator}`);
-        }
-        await element.click({ timeout: timeout });
+        await element.click({ timeout });
+        await this.waitforLoadPage();
     }
 
-    // Select option or list using this.page.$$
+    /**
+     * Selects an option from a <select> element or list using a selector and value.
+     *
+     * @param selector - The CSS selector or RegExp to locate the <select> element.
+     * @param value - The value to select from the list.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @throws Will throw an error if the element is not found.
+     *
+     * Example usage:
+     *   await actionHelper.selectFromList('.my-select', 'optionValue');
+     */
     async selectFromList(selector: string | RegExp, value: string, index: number = 0) {
         const element = await this.getElement(selector, index);
-        if (!element) {
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
         await element.selectOption(value);
     }
 
-    //Get textContent using Locator
+    /**
+     * Retrieves the text content of an element using a locator.
+     *
+     * @param selector - The selector used to locate the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the text content of the matched element.
+     * @throws Will throw an error if the element is not found or if any error occurs while retrieving the text content.
+     *
+     * @example
+     * ```typescript
+     * const text = await actionHelper.getTextByLocator('.my-selector');
+     * ```
+     */
     async getTextByLocator(selector, index = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
-        return await element.textContent({ timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        return await element.textContent({ timeout });
     }
-
 
     /**
      * Retrieves the input value of an element identified by its role and selector.
@@ -437,113 +668,160 @@ export default class ActionHelper {
      */
     async getInputValueByLocator(selector, index = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
-        await element.waitFor({ state: 'visible', timeout: timeout });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
-        return await element.inputValue({ timeout: timeout });
+        await element.waitFor({ state: 'visible', timeout });
+        return await element.inputValue({ timeout });
     }
 
-    // This method retrieves the inner text of an element using a locator.
+    /**
+     * Retrieves the inner text of an element using a locator.
+     *
+     * @param selector - The selector used to locate the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the inner text of the matched element.
+     * @throws Will throw an error if the element is not found or if any error occurs while retrieving the inner text.
+     *
+     * @example
+     * ```typescript
+     * const text = await actionHelper.getInnerTextByLocator('.my-selector');
+     * ```
+     */
     async getInnerTextByLocator(selector, index = 0, timeout = 5000) {
         try {
             const element = this.page.locator(selector).nth(index);
-            await element.waitFor({ state: 'visible', timeout: timeout });
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
-            return await element.innerText({ timeout: timeout });
+            await element.waitFor({ state: 'visible', timeout });
+            return await element.innerText({ timeout });
         } catch (error) {
             console.error(chalk.red(`Error while getting inner text for selector: ${selector}`));
             throw new Error(`Failed to get inner text: ${error.message}`);
         }
     }
 
-    //Get Text using Locator ($$) and Regex
+    /**
+     * Retrieves the text content of an element using a selector (string or RegExp) and index.
+     * Uses getElement utility to find the element, then returns its text content.
+     *
+     * @param selector - The CSS selector (string) or RegExp to match elements.
+     * @param index - The index of the element to retrieve (0-based). Defaults to 0.
+     * @param timeout - The maximum time to wait for the element's text content, in milliseconds. Defaults to 5000.
+     * @returns The text content of the found element.
+     * @throws Error if the element is not found.
+     *
+     * Example usage:
+     *   const text = await actionHelper.getText('.my-class', 0);
+     */
     async getText(selector: string | RegExp, index = 0, timeout = 5000) {
         const element = await this.getElement(selector, index);
-        if (!element) {
-            throw new Error(`Element not found for selector: ${selector} at index: ${index}`);
-        }
-        return element.textContent({ timeout: timeout });
+        return element.textContent({ timeout });
     }
 
-    //Get Text using Role
+    /**
+     * Retrieves the text content of an element identified by its ARIA role and selector.
+     * 
+     * @param role - The ARIA role of the element to locate (e.g., 'button', 'textbox').
+     * @param selector - The name or regular expression used to identify the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the text content of the matched element.
+     * @throws Will throw an error if the element is not found or if any error occurs while retrieving the text content.
+     *
+     * @example
+     * ```typescript
+     * const text = await actionHelper.getTextByRole('button', 'Submit');
+     * ```
+     */
     async getTextByRole(role, selector: string | RegExp, index = 0, timeout = 5000) {
-        try {
-            const element = this.page.getByRole(role, { name: selector }).nth(index);
-            await element.waitFor({ state: 'visible', timeout: timeout });
-            if (!(await element.count())) {
-                throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
-            }
-            return await element.textContent({ timeout: timeout });
-        } catch (error) {
-            console.error(chalk.red(`Error while getting text content for role: ${role}, selector: ${selector}`));
-            throw new Error(`Failed to get text content: ${error.message}`);
-        }
+        const element = this.page.getByRole(role, { name: selector }).nth(index);
+        await element.waitFor({ state: 'visible', timeout });
+        return await element.textContent({ timeout });
     }
 
-    //Get inputValue using Role
+    /**
+     * Retrieves the input value of an element identified by its ARIA role and selector.
+     *
+     * @param role - The ARIA role of the element to locate (e.g., 'textbox', 'combobox').
+     * @param selector - The name or regular expression used to identify the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the input value of the found element.
+     * @throws An error if the element is not found or does not become visible within the specified timeout.
+     *
+     * @example
+     * ```typescript
+     * const value = await actionHelper.getInputValueByRole('textbox', 'Username');
+     * ```
+     */
     async getInputValueByRole(role, selector: string | RegExp, index = 0, timeout = 5000) {
-        try {
-            const element = this.page.getByRole(role, { name: selector }).nth(index);
-            await element.waitFor({ state: 'visible', timeout: timeout });
-            if (!(await element.count())) {
-                throw new Error(`Element not found for role: ${role}, selector: ${selector}`);
-            }
-            return await element.inputValue({ timeout: timeout });
-        } catch (error) {
-            console.error(chalk.red(`Error while getting input value for role: ${role}, selector: ${selector}`));
-            throw new Error(`Failed to get input value: ${error.message}`);
-        }
+        const element = this.page.getByRole(role, { name: selector }).nth(index);
+        await element.waitFor({ state: 'visible', timeout });
+        return await element.inputValue({ timeout });
     }
 
-    //Get Text using TestId
+    /**
+     * Retrieves the text content of an element identified by its TestId.
+     * 
+     * @param selector - The TestId or regular expression to match the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the text content of the matched element.
+     * @throws Will throw an error if the element is not found or if any error occurs while retrieving the text content.
+     *
+     * @example
+     * ```typescript
+     * const text = await actionHelper.getTextByTestId('username-label');
+     * ```
+     */
     async getTextByTestId(selector: string | RegExp, index = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
         await element.waitFor({
-            state: "visible", timeout: timeout
+            state: "visible", timeout
         });
-        if (!(await element.count())) {
-            throw new Error(`Element not found for selector: ${selector}`);
-        }
-        return element.textContent({ timeout: timeout });
+        return element.textContent({ timeout });
     }
 
-    //Get inputValue using TestId
+    /**
+     * Retrieves the input value of an element identified by its TestId.
+     *
+     * @param selector - The TestId or regular expression to match the element.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the input value of the matched element.
+     * @throws Will throw an error if the element is not found or if any error occurs while retrieving the input value.
+     *
+     * @example
+     * ```typescript
+     * const value = await actionHelper.getInputValueByTestId('username-input');
+     * ```
+     */
     async getInputValueByTestId(selector: string | RegExp, index = 0, timeout = 5000) {
-        try {
-            const element = this.page.getByTestId(selector).nth(index);
-            await element.waitFor({
-                state: "visible", timeout: timeout
-            });
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
-            return element.inputValue({ timeout: timeout });
-        } catch (error) {
-            console.error(chalk.red(`Error while getting input value for selector: ${selector}`));
-            throw new Error(`Failed to get input value: ${error.message}`);
-        }
+        const element = this.page.getByTestId(selector).nth(index);
+        await element.waitFor({
+            state: "visible", timeout
+        });
+        return element.inputValue({ timeout });
     }
 
-    //innerText returns the visible text contained in a node, while textContent returns the full text
+    /**
+     * Retrieves the inner text of an element identified by its visible text content.
+     *
+     * @param selector - The text or regular expression to match the element's visible text.
+     * @param index - (Optional) The zero-based index of the matching element to select. Defaults to 0.
+     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+     * @returns A promise that resolves to the inner text of the matched element.
+     * @throws Will throw an error if the element is not found or if any error occurs while retrieving the inner text.
+     *
+     * @example
+     * ```typescript
+     * const text = await actionHelper.getInnerTextByText('Submit');
+     * ```
+     */
     async getInnerTextByText(selector: string | RegExp, index = 0, timeout = 5000) {
-        try {
-            const element = this.page.getByText(selector).nth(index);
-            await element.waitFor({
-                state: "visible", timeout: timeout
-            });
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
-            return await element.innerText({ timeout: timeout });
-        } catch (error) {
-            console.error(chalk.red(`Error while getting Inner text for selector: ${selector}`));
-            throw new Error(`Failed to get Ineer text: ${error.message}`);
-        }
+        const element = this.page.getByText(selector).nth(index);
+        await element.waitFor({
+            state: "visible", timeout
+        });
+        return await element.innerText({ timeout });
     }
-
 
     /**
      * Retrieves the text content of an element identified by its text content.
@@ -554,31 +832,37 @@ export default class ActionHelper {
      * @returns A promise that resolves to the text content of the found element.
      * @throws An error if the element is not found or does not become visible within the specified timeout.
      */
-
-    async gettextContentByText(selector: string | RegExp, index = 0, timeout = 5000) {
-        try {
-            const element = this.page.getByText(selector).nth(index);
-            await element.waitFor({
-                state: "visible", timeout: timeout
-            });
-            if (!(await element.count())) {
-                throw new Error(`Element not found for selector: ${selector}`);
-            }
-            return await element.textContent({ timeout: timeout });
-        } catch (error) {
-            console.error(chalk.red(`Error while getting text content for selector: ${selector}`));
-            throw new Error(`Failed to get text content: ${error.message}`);
-        }
+    async getTextContentByText(selector: string | RegExp, index = 0, timeout = 5000) {
+        const element = this.page.getByText(selector).nth(index);
+        await element.waitFor({
+            state: "visible", timeout
+        });
+        return await element.textContent({ timeout });
     }
 
-    // Main getElement method used in the above few methods to get locator
-    // example: check method selectFromList use the below to locate element
+    /**
+     * Retrieves an element handle from the page based on a selector and index.
+     * 
+     * This is the main utility method used by other methods (e.g., check, selectFromList)
+     * to locate and return an element handle for further actions.
+     * 
+     * @param selector - The CSS selector (string) or RegExp to match elements.
+     * @param index - The index of the element to retrieve (0-based).
+     * @returns The element handle at the specified index.
+     * @throws Error if no elements are found or if the index is out of bounds.
+     * 
+     * Example usage:
+     *   const element = await actionHelper.getElement('.my-class', 0);
+     *   await element.click();
+     */
     async getElement(selector: string | RegExp, index: number) {
         let elements: string | any[];
 
         if (typeof selector === 'string') {
+            // If selector is a string, use it directly to find all matching elements
             elements = await this.page.$$(selector);
         } else {
+            // If selector is a RegExp, use its source to find all matching elements
             elements = await this.page.$$(selector.source);
         }
 
@@ -592,6 +876,15 @@ export default class ActionHelper {
     }
 
     // This method converts a data table to an array of steps.
+    /**
+     * Converts a Cucumber DataTable object to an array of strings, where each string
+     * represents the first cell of each row in the DataTable.
+     *
+     * @param dataTable - The DataTable object, typically provided by Cucumber.js step definitions.
+     *                    It is expected to have a `rows()` method that returns an array of row arrays.
+     * @returns An array of strings containing the first cell from each row of the DataTable.
+     * @throws Error if the DataTable is empty or invalid.
+     */
     async dataTableToArray(dataTable) {
         if (!dataTable || !dataTable.rows || !dataTable.rows().length) {
             throw new Error("DataTable is empty or invalid.");
@@ -603,10 +896,50 @@ export default class ActionHelper {
         return steps;
     }
 
-    //Switch between TABS based on index provide
+    /** PDF Validation via Filepath
+     * Validates the content of a PDF file.
+     * @param pdfPath - The path to the PDF file.
+     * @param expectedText - The text expected to be found in the PDF.
+     * @returns A promise that resolves to true if the expected text is found, false otherwise.
+     */
+    async validatePdfContentViaFilepath(pdfPath: string, expectedText: string): Promise<boolean> {
+        const dataBuffer = fs.readFileSync(pdfPath);
+        const data = await pdfParse(dataBuffer);
+        return data.text.includes(expectedText);
+    }
+
+    /**
+     * Intercepts the PDF API response and validates its content.
+     * @param apiEndpoint - The unique part of the PDF API URL (e.g., '/api/CreateManualDispenseBatchTicketPdf').
+     * @param expectedText - The text expected to be found in the PDF.
+     * @returns void (throws if validation fails)
+     * 
+     * Use this method once you make the trigger, like clicking Manual Dispense button which will trigger the pdf generation 
+     */
+    async getPdfContentFromApi(apiEndpoint: string, method: string = 'GET', statusCode: number = 200) {
+        // Wait for the PDF API response after triggering the PDF generation (e.g., clicking a button)
+        const pdfBuffer = await this.waitForBffResponse(apiEndpoint, method, statusCode, 30000, true);
+        // Parse the PDF content
+        const data = await pdfParse(pdfBuffer);
+        //console.log('Parsed PDF', data.text); // For debugging
+        return data
+    }
+
+    /**
+     * Switches to a browser tab by its index.
+     *
+     * This method retrieves all open tabs (pages) in the current browser context,
+     * logs their URLs for debugging, and brings the tab at the specified index to the front.
+     * Throws an error if the index is invalid or the tab does not exist.
+     *
+     * @param tabIndex - The index of the tab to switch to (0-based).
+     * @returns The Playwright Page object for the switched tab.
+     * @throws An error if the tab index is invalid or the tab is not found.
+     */
     async switchTabByIndex(tabIndex: number) {
         // Get all pages (tabs)
         const pages = this.page.context().pages();
+        pages.forEach((p, i) => console.log(`Tab ${i}: ${p.url()}`));
         if (tabIndex < 0 || tabIndex >= pages.length) {
             throw new Error(`Invalid tab index: ${tabIndex}. Available tabs: ${pages.length}`);
         }
@@ -621,9 +954,48 @@ export default class ActionHelper {
         return targetTab;
     }
 
-    // Close tabs based on Index. 
-    // If you have two tabs opened close second one index starts from 0 so closing second tab is 1
-    async closeTab(tabIndex) {
+    /**
+     * Clicks a button that opens a new window/tab and verifies the new window's title.
+     * Closes the new window after validation.
+     * @param expectedTitle - The expected title of the new window.
+     * @param buttonSelector - The selector for the button that triggers the new window.
+     */
+    async verifyNewWindowTitleAndCloseWindow(expectedTitle: string, buttonSelector: string) {
+        // Wait for the new page to open after clicking the button
+        const [newPage] = await Promise.all([
+            this.page.context().waitForEvent('page'),
+            this.clickByLocator(buttonSelector)
+        ]);
+        await newPage.waitForLoadState('load', { timeout: 30000 });
+
+        // Retry getting the title up to 3 times in case of timing issues
+        let actualTitle: string;
+        for (let i = 0; i < 3; i++) {
+            try {
+                actualTitle = await newPage.title();
+                if (actualTitle) break;
+            } catch (err) {
+                if (i === 2) throw new Error(`Failed to get new window title after 3 attempts: ${err.message}`);
+                await newPage.waitForTimeout(1000);
+            }
+        }
+
+        if (actualTitle !== expectedTitle) {
+            await newPage.close();
+            throw new Error(`Expected title "${expectedTitle}", but got "${actualTitle}"`);
+        }
+        console.log(chalk.green(`New window title validated: "${actualTitle}"`));
+        await newPage.close();
+    }
+
+    /**
+     * Closes a browser tab by its index.
+     * 
+     * @param tabIndex - The index of the tab to close (0-based).
+     * If only one tab is open, no action is taken.
+     * Logs the tab title before closing.
+     */
+    async closeTab(tabIndex: number) {
         const pages = this.page.context().pages();
         const targetTab = pages[tabIndex];
         if (pages.length > 1) {
@@ -634,7 +1006,15 @@ export default class ActionHelper {
         }
     }
 
-    // This method closes all extra tabs except the main one.
+    /**
+     * Closes all extra browser tabs except the main one (index 0).
+     *
+     * This method iterates through all open tabs in the current browser context,
+     * closes every tab except the first (main) tab, and brings the main tab to the front.
+     * Logs actions for debugging purposes.
+     *
+     * @returns A promise that resolves when all extra tabs are closed and the main tab is focused.
+     */
     async closeExtraTabs() {
         const pages = this.page.context().pages();
         if (pages.length > 1) {
@@ -647,7 +1027,6 @@ export default class ActionHelper {
         }
     }
 
-
     /**
      * Retrieves a token from the UI and stores it in a file.
      * 
@@ -655,7 +1034,7 @@ export default class ActionHelper {
      * @param fileName - The name of the file where the token will be stored.
      * @param property - The property name under which the token will be stored in the file. Defaults to 'token'.
      */
-    async getTokenUI(key: string, fileName: string, property = 'token') {
+    async getAndStoreTokenUI(key: string, fileName: string, property = 'token') {
         await this.waitforLoadPage()
         //const session = await this.page.context().storageState()
         const token = await this.page.evaluate((storageKey) => {
@@ -670,12 +1049,12 @@ export default class ActionHelper {
      * 
      * @param fileName - The name of the file to verify.
      * @throws An error if the file is not found in the 'downloads' directory.
-     */    async verifyFileDownload(fileName: string) {
+     */
+    async verifyFileDownload(fileName: string) {
         const filePath = path.join('downloads', fileName);
         // Verify the file exists
         if (!fs.existsSync(filePath)) {
             throw (new Error(`File not found: ${filePath}`));
-
         }
         console.log('[AUT]', `File found successfully: ${filePath}`);
     }
@@ -692,9 +1071,9 @@ export default class ActionHelper {
     async downloadFile(locator: any, timeout = 25000) {
         const [download] = await Promise.all([
             // Wait for the download event to be triggered.
-            this.page.waitForEvent('download', { timeout: timeout }),
+            this.page.waitForEvent('download', { timeout }),
             // Click the element identified by the locator to start the download.
-            this.page.click(`#${locator}`, { timeout: timeout }),
+            this.page.click(`#${locator}`, { timeout }),
             // Add a buffer time to ensure the download process completes.
             this.page.waitForTimeout(6000)
         ]);
@@ -713,35 +1092,237 @@ export default class ActionHelper {
         return downloadedFilePath;
     }
 
+    /**
+     * Captures and logs the current URL of the page.
+     *
+     * This asynchronous helper method retrieves the current URL from the page instance
+     * and logs it to the console with the '[AUT]' prefix for debugging or tracking purposes.
+     *
+     * @returns A promise that resolves when the URL has been logged.
+     */
     async captureURL() {
         const current_url = await this.page.url();
         console.log('[AUT]', current_url);
     }
 
+    /**
+     * Reloads the current page and waits for the page to finish loading.
+     *
+     * This method performs a page reload with a timeout of 30 seconds,
+     * then calls `waitforLoadPage` to ensure the page is fully loaded
+     * before proceeding.
+     *
+     * @returns A promise that resolves when the page has been reloaded and loaded completely.
+     */
     async reloadPage() {
         await this.page.reload({ timeout: 30000 });
         await this.waitforLoadPage()
     }
 
-    async takeScreenshot({ pickle }) {
-        const name = await this.page.title();
-        await this.page.screenshot({
-            path: `utils/screenshots/${name + "--" + pickle.name}.png`,
-            fullPage: true,
-            timeout: 3000,
-            type: 'png'
-        })
+    /**
+     * Uploads a file using an <input type="file"> element and verifies the file name appears in the UI.
+     * 
+     * @param filePath - The path to the file to upload (relative or absolute).
+     * @throws An error if the file name is not found in the UI after upload.
+     */
+    async uploadFile(filePath: string): Promise<void> {
+        // Set the file for the input[type="file"] element
+        await this.page.setInputFiles('input[type="file"]', filePath);
+        // Extract the file name from the file path
+        const fileName = path.basename(filePath);
+        // Verify the file name appears in the UI (adjust selector as needed)
+        expect(await this.getTextByLocator('[class="file-name"]')).toContain(fileName);
     }
 
-    async pressKeyboard(press) {
-        await this.page.keyboard.press(press)
+    /**
+     * Presses a specified key on the keyboard.
+     *
+     * @param press - The name of the key to press (e.g., 'Enter', 'ArrowDown', 'Tab').
+     * @returns A promise that resolves when the key press is complete.
+     *
+     * @example
+     * await actionHelper.pressKeyboard('Enter');
+     */
+    async pressKeyboard(press: string) {
+        await this.page.keyboard.press(press);
     }
 
-    // // get locator of any Page class using the ClassPage Path and element Name/key 
+    /**
+     * Retrieves a Playwright Locator for a given element name from a page object.
+     * 
+     * @param classobj - The page object instance containing the getElements() method.
+     * @param name - The key/name of the element to retrieve from the page object's elements.
+     * @returns A Playwright Locator for the specified element.
+     * @throws An error if the selector is not found in the page object's elements.
+     */
     async getLocator(pagePath, name) {
         const pageObj = await createPageObject(this.page, pagePath)
         const selector = pageObj.Elements[name];// as keyof typeof className.Elements
         if (!selector) throw new Error(`Locator '${name}' not found in Elements.`);
         return this.page.locator(selector);
+    }
+
+    /**
+     * Retrieves the total row count from a table.
+     * 
+     * @param selector - The locator for the element containing the total row count (e.g., "1-10 of 330").
+     * @returns The total number of rows as a number.
+     * @throws An error if the text cannot be retrieved from the locator.
+     * 
+     * Example: If the text is "1-10 of 330", this method will return 330.
+     */
+    async getTotalRowCount(selector): Promise<number> { // for pmp
+        const text = await this.getTextByLocator(selector);
+        if (!text) {
+            throw new Error(`Failed to retrieve text from locator: ${selector}`);
+        }
+        // Extract the last number from the string (e.g., "1-10 of 330" -> 330)
+        const match = text.match(/\d+$/);
+        return match ? parseInt(match[0]) : 0;
+    }
+
+    /**
+     * Retrieves the first number found in the text content of the element matching the given selector.
+     *
+     * This method is typically used to extract the starting number from a pagination summary,
+     * such as "1-10 of 30", where it would return 1.
+     *
+     * @param selector - The selector used to locate the element on the page. Should be a string compatible with Playwright's locator.
+     * @returns A promise that resolves to the first number found in the element's text content, or 0 if no number is found.
+     * @throws Will throw an error if the element is not found or if its text content cannot be retrieved.
+     */
+    async getFirstNumPerPage(selector, timeout: number = 5000): Promise<number> {
+        const element = this.page.locator(selector);
+        await element.waitFor({
+            state: "visible", timeout
+        });
+        const text = await element.textContent();
+        console.log(text)
+        if (!text) {
+            throw new Error(`Failed to retrieve text content from locator: ${selector}`);
+        }
+        const match = text.match(/\d+/); // Extract first number (e.g., 1)
+        // 1-10 of 30
+        return match ? parseInt(match[0]) : 0;
+    }
+
+    /**
+     * Retrieves the number of rows displayed per page from a table's pagination summary.
+     *
+     * This method is typically used to extract the second number from a pagination summary,
+     * such as "1-10 of 30", where it would return 10.
+     *
+     * @param selector - The selector used to locate the element on the page. Should be a string compatible with Playwright's locator.
+     * @returns A promise that resolves to the number of rows per page, or 0 if not found.
+     * @throws Will throw an error if the element is not found or if its text content cannot be retrieved.
+     */
+    async getRowsPerPage(selector, timeout: number = 5000): Promise<number> {
+        const elements = this.page.locator(selector);
+        await elements.waitFor({
+            state: "visible", timeout
+        });
+        const text = await elements.textContent();
+        if (!text) {
+            throw new Error(`Failed to retrieve text from locator: ${elements}`);
+        }
+        const match = text.match(/\d+/g);
+        // If only one number is found (e.g., text is just "25"), return that number
+        if (match && match.length === 1) {
+            return parseInt(match[0]);
+        }
+        // If multiple numbers are found (e.g., "1-25 of 100"), return the second number
+        return match && match.length > 1 ? parseInt(match[1]) : 0;
+    }
+
+    /**
+     * Sets the number of rows per page in a paginated table by interacting with a dropdown.
+     *
+     * @param selector - The selector used to locate the pagination dropdown element.
+     * @param value - The number of rows to select per page.
+     * @throws Will throw an error if the pagination dropdown or the specified value option is not found.
+     * @remarks
+     * - This method assumes that the dropdown options have a `data-value` attribute matching the desired value.
+     * - Waits for the page to finish loading after changing the rows per page.
+     */
+    async setRowsPerPage(selector, value: number) { //for pmp
+        // const paginationDropdown = this.page.locator(selector);
+        // if (!(await paginationDropdown.count())) {
+        //     throw new Error('Pagination dropdown not found.');
+        // }
+        // await paginationDropdown.click();
+        await this.clickByLocator(selector);
+
+        const valueOption = this.page.locator(`[data-value="${value}"]`);
+        if (!(await valueOption.count())) {
+            throw new Error(`Option with value "${value}" not found.`);
+        }
+        await valueOption.click();
+
+        await this.waitforLoadPage();
+    }
+
+    /**
+     * Validates pagination functionality in a table.
+     *
+     * This method checks that pagination works as expected by:
+     *  - Setting the rows per page to each expected option.
+     *  - Navigating through all pages using the "next" button.
+     *  - Logging the current page range and total records.
+     *  - Preventing infinite loops with a maxPages limit.
+     *
+     * @param getrowselector - Selector for the element showing current rows per page.
+     * @param gettotalrowselector - Selector for the element showing total row count.
+     * @param perpageselector - Selector for the pagination dropdown.
+     * @param nextbutton - Selector or role name for the "next page" button.
+     * @param firstnumberselector - Selector for the element showing the first row number on the current page.
+     * @param secondnumberselector - Selector for the element showing the last row number on the current page.
+     */
+    async validatePagination(
+        getrowselector: string,
+        gettotalrowselector: string,
+        perpageselector: string,
+        nextbutton: string,
+        numberselector: string,
+    ) {
+        // Log the current rows per page value
+        console.log('[AUT]', `Current Rows Per Page: ${await this.getTextByLocator(getrowselector)}`);
+        // Get and log the total number of records
+        const totalRecords = await this.getTotalRowCount(gettotalrowselector);
+        console.log('[AUT]', `Total Records Available: ${totalRecords}`);
+
+        // Define the pagination options to test (e.g., 25 rows per page)
+        const expectedOptions = [25]; // Add more options as needed, e.g., [5, 10, 25]
+
+        // Iterate over each pagination option
+        for (const option of expectedOptions) {
+            // Set the rows per page
+            await this.setRowsPerPage(perpageselector, option);
+            await this.waitforLoadPage(); // Wait for UI update
+
+            // If the option is greater than total records, log a message
+            if (option > totalRecords) {
+                console.log('[AUT]', `Option ${option} is not valid (only ${totalRecords} records available)`);
+            }
+
+            // Navigate through all pages using the "next" button
+            const maxPages = 100; // Prevent infinite loops
+            let pageCount = 0;
+            while (await assertHelper.isEnabledByRole('button', nextbutton) === true && pageCount < maxPages) {
+                await this.clickByRole('button', nextbutton);
+                await this.waitforLoadPage();
+                pageCount++;
+                // If the "next" button is disabled, we've reached the last page
+                if (await assertHelper.isDisabledByRole('button', nextbutton) === true) {
+                    const start = await this.getFirstNumPerPage(numberselector);
+                    const end = await this.getRowsPerPage(numberselector);
+                    console.log('[AUT]', `Reached last page for rows per page: ${option} displaying: ${start}-${end} of ${totalRecords}`);
+                    break;
+                }
+            }
+            // Warn if the maxPages limit was reached (possible infinite loop)
+            if (pageCount === maxPages) {
+                console.warn('[AUT] Pagination stopped after maxPages limit to prevent infinite loop.');
+            }
+        }
     }
 }

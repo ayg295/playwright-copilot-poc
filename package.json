@@ -6,62 +6,56 @@
   "main": "index.js",
   "scripts": {
     "pretest": "npx ts-node src/support/utils/reports/resultsDirManager.ts",
-
     "test:qa:complete": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @complete",
     "test:dev:complete": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @complete",
-
+    "test:dev:login": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags=@login",
+    "test:qa:login": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags=@login",
     "test:dev:mobile:complete": "npm run pretest && cross-env ENV=dev MODE=mobile MOBILE=iPhone12 HEADLESS=true cucumber-js --config=cucumber.js --tags=\"@mobile and @complete\"",
-
     "test:qa:e2e": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
     "test:dev:e2e": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
-
     "test:qa:batch": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @batch",
     "test:dev:batch": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @batch",
-
     "test:qa:formula": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @formula",
     "test:dev:formula": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @formula",
-
     "test:dev:api": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
     "test:qa:api": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
-
     "test:qa:single": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
     "test:dev:single": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
-
     "test:dev": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",
     "test:qa": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",
-
     "test:qa:mobile": "npm run pretest && cross-env ENV=qa MODE=mobile MOBILE=iPhone12 HEADLESS=false cucumber-js --config=cucumber.js --tags @mobile"
-
   },
   "keywords": [],
   "license": "ISC",
   "devDependencies": {
-    "allure-cucumberjs": "^3.2.2",
-    "allure-commandline": "^2.17.2",
-    "@axe-core/playwright": "4.10.2",
-    "@cucumber/cucumber": "11.0.1",
+    "@axe-core/playwright": "4.10.1",
+    "@cucumber/cucumber": "^11.3.0",
+    "@cucumber/messages": "^28.0.0",
     "@cucumber/pretty-formatter": "1.0.1",
-    "@playwright/test": "1.51.1",
-    "@types/chai": "5.2.2",
+    "@playwright/test": "^1.55.0",
+    "@types/chai": "5.0.1",
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^22.7.5",
+    "adm-zip": "^0.5.16",
+    "allure-commandline": "^2.17.2",
+    "allure-cucumberjs": "^3.2.2",
     "axe-html-reporter": "2.2.11",
     "axios": "1.8.2",
-    "chai": "5.2.1",
-    "chalk": "^4.1.2",
+    "chai": "4.5.0",
+    "chalk": "4.1.2",
     "cross-env": "7.0.3",
     "csv-parse": "^5.6.0",
     "csv-parser": "3.2.0",
-    "fs-extra": "11.3.0",
-    "dotenv": "^17.2.0",
+    "dotenv": "16.4.5",
+    "form-data": "^4.0.3",
+    "fs-extra": "11.2.0",
     "lighthouse": "12.5.1",
-    "oracledb": "6.9.0",
+    "oracledb": "^6.7.1",
     "pally": "0.2.3",
-    "pdf-parse": "1.1.1",
+    "pdf-parse": "^1.1.1",
     "perf_hooks": "^0.0.1",
-    "playwright": "1.51.1",
-    "playwright-zephyr": "1.2.0",
     "ts-node": "10.9.2",
     "typescript": "5.6.3",
-    "zephyr-scale-results-publisher": "1.1.4"
+    "zephyr-scale-results-publisher": "^1.1.4"
   }
 }

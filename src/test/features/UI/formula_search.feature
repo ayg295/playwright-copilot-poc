@@ -22,8 +22,8 @@ Feature: MSO Formula Search
     And I select Formula Result "Detail View"
 
   Scenario: I add a repair order on search results
-    When I add the repair order '123' from the header
-    Then I should see "Repair Order: 123" in the repair order header
+    When I add the repair order '1234' from the header
+    Then I should see "Repair Order: 1234" in the repair order header
     When I remove the repair order
     Then I should see "Add a Repair Order" in the repair order header
 

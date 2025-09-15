@@ -79,7 +79,7 @@ Then('the tile view should be displayed', async function () {
 });
 
 Then('I should see {string} in the repair order header', async function (order_text) {
-    await assertHelper.toHaveTextByTestId((await searchPage.getElements()).repairOrderHeader, order_text)
+    await assertHelper.toHaveTextByTestId((await searchPage.getElements()).repairOrderTitle, order_text)
 });
 
 Then('I remove the repair order', async function () {
