@@ -40,7 +40,7 @@
     "allure-commandline": "^2.17.2",
     "allure-cucumberjs": "^3.2.2",
     "axe-html-reporter": "2.2.11",
-    "axios": "1.8.2",
+    "axios": "^1.12.2",
     "chai": "4.5.0",
     "chalk": "4.1.2",
     "cross-env": "7.0.3",
@@ -59,3 +59,4 @@
     "zephyr-scale-results-publisher": "^1.1.4"
   }
 }
+ 
