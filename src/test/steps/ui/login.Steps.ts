@@ -29,14 +29,23 @@ When('I enter the username {string} and click on forgot password', async functio
 
 When('I enter the username {string} and password {string}', async function (username: string, password: string) {
     const userName = process.env[username];
+    const { CodyPass, DistributorPass } = process.env;
+
+    let passwordToUse: string;
     if (password === 'CodyPass') {
-        const { CodyPass } = process.env;
-        console.log("Using CodyPass for authentication");
-        this.loginStatus = await loginPage.authenticateWithCredentials(userName, CodyPass);
+        if (!CodyPass) throw new Error('Environment variable CodyPass is not set. Please define it in your environment.');
+        passwordToUse = CodyPass;
+        console.log("Using provided CodyPass for authentication");
+
+    } else if (password === 'DistributorPass') {
+        if (!DistributorPass) throw new Error('Environment variable DistributorPass is not set. Please define it in your environment.');
+        passwordToUse = DistributorPass;
+        console.log("Using provided DistributorPass for authentication");
     } else {
+        passwordToUse = password;
         console.log("Using provided password for authentication");
-        this.loginStatus = await loginPage.authenticateWithCredentials(userName, password);
     }
+    this.loginStatus = await loginPage.authenticateWithCredentials(userName, passwordToUse);
 });
 
 When('I enter the username {string} and click on change login method', async function (username: string) {
@@ -44,7 +53,7 @@ When('I enter the username {string} and click on change login method', async fun
     await loginPage.initiateChangeLoginMethod(userName);
 });
 
-When('I select {string} method', async function (methodType:string) {
+When('I select {string} method', async function (methodType: string) {
     await loginPage.clickOnEmailCodeOrPassword(methodType);
 });
 
@@ -92,9 +101,9 @@ Then('I should see a toast message for email sent', async function () {
     await loginPage.assertToastMessageForEmailSent();
 });
 
-Then('I should see textbox for {string}', async function (textBoxType:string) {
-    const isTextboxDisplayed = await loginPage.isAuthTextboxDisplayed(textBoxType);  
-    expect(isTextboxDisplayed).toBeTruthy();   
+Then('I should see textbox for {string}', async function (textBoxType: string) {
+    const isTextboxDisplayed = await loginPage.isAuthTextboxDisplayed(textBoxType);
+    expect(isTextboxDisplayed).toBeTruthy();
 });
 
 Then('I should see user name text box', async function () {
@@ -107,6 +116,6 @@ Then('user should be signed in to distributor successfully', async function () {
     expect(isSignedIn).toBeTruthy();
 });
 
-Then('I should see a new window with {string} title', async function (title:string) {
+Then('I should see a new window with {string} title', async function (title: string) {
     await loginPage.verifyNewWindowTitle(title);
 });

@@ -421,20 +421,23 @@ export default class ActionHelper {
     }
 
     /**
-     * Checks a checkbox using its ARIA role and accessible name.
-     *
-     * @param selector - The accessible name or RegExp to match the checkbox.
-     * @param index - (Optional) The zero-based index of the matching checkbox. Defaults to 0.
-     * @param option - (Optional) If true, matches the name exactly.
-     * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
-     * @example
-     * await actionHelper.checkByRole('My Checkbox');
-     */
+        * Checks a checkbox using its ARIA role and accessible name.
+        *
+        * @param selector - The accessible name or RegExp to match the checkbox.
+        * @param index - (Optional) The zero-based index of the matching checkbox. Defaults to 0.
+        * @param option - (Optional) If true, matches the name exactly.
+        * @param timeout - (Optional) The maximum time to wait for the element to become visible, in milliseconds. Defaults to 5000.
+        * @example
+        * await actionHelper.checkByRole('My Checkbox');
+        */
     async checkByRole(selector: string | RegExp, index: number = 0, option?, timeout = 5000) {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
         await element.waitFor({ state: 'visible', timeout });
-        await element.setChecked(true, { timeout });
-        expect(element).toBeChecked();
+        // Only set checked if not already checked to avoid unnecessary state changes
+        if (!await element.isChecked()) {
+            await element.setChecked(true, { timeout });
+        } 
+        await expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
 
@@ -452,7 +455,7 @@ export default class ActionHelper {
         const element = this.page.getByRole('checkbox', { name: selector, exact: option }).nth(index);
         await element.waitFor({ state: 'visible', timeout });
         await element.setChecked(false, { timeout });
-        expect(element).not.toBeChecked();
+        await expect(element).not.toBeChecked();
         console.log('[AUT]', `UnChecked ${await element.textContent()}`);
     }
 
@@ -469,7 +472,7 @@ export default class ActionHelper {
         const element = this.page.getByTestId(selector).nth(index);
         await element.waitFor({ state: 'visible', timeout });
         await element.setChecked(false, { timeout });
-        expect(element).not.toBeChecked();
+        await expect(element).not.toBeChecked();
         console.log('[AUT]', `UnChecked ${await element.textContent()}`);
     }
 
@@ -485,8 +488,11 @@ export default class ActionHelper {
     async checkByTestId(selector: string | RegExp, index: number = 0, timeout = 5000) {
         const element = this.page.getByTestId(selector).nth(index);
         await element.waitFor({ state: 'visible', timeout });
-        await element.setChecked(true, { timeout });
-        expect(element).toBeChecked();
+        // Only set checked if not already checked to avoid unnecessary state changes
+        if (!await element.isChecked()) {
+            await element.setChecked(true, { timeout });
+        } 
+        await expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
 
@@ -502,8 +508,11 @@ export default class ActionHelper {
     async checkByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
         await element.waitFor({ state: 'visible', timeout });
-        if (element.uncheck) { await element.click(); }
-        expect(element).toBeChecked();
+        // Only set checked if not already checked to avoid unnecessary state changes
+        if (!await element.isChecked()) {
+            await element.setChecked(true, { timeout });
+        }
+        await expect(element).toBeChecked();
         console.log('[AUT]', `Checked element with text: ${await element.textContent()}`);
     }
 
@@ -519,10 +528,8 @@ export default class ActionHelper {
     async uncheckByLocator(selector: string, index: number = 0, timeout = 5000) {
         const element = this.page.locator(selector).nth(index);
         await element.waitFor({ state: 'visible', timeout });
-        if (await element.isChecked()) {
-            await element.click();
-        }
-        expect(element).not.toBeChecked();
+        await element.setChecked(false, { timeout });
+        await expect(element).not.toBeChecked();
         console.log('[AUT]', `Unchecked element with text: ${await element.textContent()}`);
     }
 

@@ -22,7 +22,7 @@ Feature: Dashboard Functionality - Chrome Browser
   @login
   Scenario: Message "No open jobs to display. Click the '+ New Job' button above to create one" seen on first Login
     Given I am on the Painters Hub login page
-    When  I enter the username 'DistributorUser' and password 'password123'
+    When  I enter the username 'DistributorUser' and password 'DistributorPass'
     Then  user should be signed in successfully
     When  I click on table view toggle button
     Then  I should see "No open jobs to display. Click the '+ New Job' button above to create one." message when no work order created
