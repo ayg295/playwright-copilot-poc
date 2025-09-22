@@ -1,6 +1,6 @@
 import { Page, Browser } from "@playwright/test";
 import chalk from "chalk";
-import { actionHelper, assertHelper } from "../../commands/getPages";
+import { actionHelper, assertHelper, dashboardPage } from "../../commands/getPages";
 
 
 export default class LoginPage {
@@ -39,7 +39,7 @@ export default class LoginPage {
     changeLoginMethod_link: 'text=Change login method',
     backToLoginScreen_link: "Back to login screen",
     emailCode_textbox: '#gigya-textbox-email-otp-auth',
-    userMenu_distributor: '[aria-controls="primary-user-account-menu"]'
+    userMenu_distributor: '[aria-controls="primary-user-account-menu"]',
   }
 
 
@@ -57,9 +57,8 @@ export default class LoginPage {
 
   async goToMsoHomePage() {
     await actionHelper.navigateTo(process.env.BASEURL);
-    await this.page.waitForSelector('button[type="submit"]', { timeout: 30000 });
+    await actionHelper.waitForSelector((await dashboardPage.getElements()).dashboardSidebarItem, 30000);
   }
-
 
   async checkUserFieldExist() {
     return await assertHelper.isVisibleByRole('textbox', this.Elements.username_textbox);

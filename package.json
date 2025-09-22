@@ -10,6 +10,8 @@
     "test:dev:complete": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @complete",
     "test:dev:login": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags=@login",
     "test:qa:login": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags=@login",
+    "test:dev:dashboard": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags=@dashboard",
+    "test:qa:dashboard": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags=@dashboard",
     "test:dev:mobile:complete": "npm run pretest && cross-env ENV=dev MODE=mobile MOBILE=iPhone12 HEADLESS=true cucumber-js --config=cucumber.js --tags=\"@mobile and @complete\"",
     "test:qa:e2e": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",
     "test:dev:e2e": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @e2e",

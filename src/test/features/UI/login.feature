@@ -50,7 +50,3 @@ Feature: Login Functionality - Chrome Browser
     When  I click on change login method
     And   I click on Back to login screen link
     Then  I should see user name text box
-
- 
-
- 
