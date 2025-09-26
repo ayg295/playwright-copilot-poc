@@ -79,9 +79,9 @@ export default class CreateBatchPage {
     await assertHelper.toContainByLocator('[class="formula-info"]', formula);
   }
 
-  async verifyMixBatchFields(field, expText) {
+  async verifyMixBatchFields(field, exp_text) {
     await assertHelper.toBeVisible(this.Elements[field]);
-    await assertHelper.toHaveText(this.Elements[field], expText);
+    await assertHelper.toHaveText(this.Elements[field], exp_text);
   }
 
   async verifyusermenuOptions() {

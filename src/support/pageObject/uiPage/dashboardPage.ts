@@ -11,8 +11,8 @@ export default class DashboardPage {
 
   private Elements = {
     //button
-    usermenu_button: 'div.gcp-user-menu--chevron[aria-label="Open User Menu"]',
-    logout_menu_item: 'li.MuiMenuItem-root:has(.filled-icon:has-text("logout"))',
+    userMenuButton: 'div.gcp-user-menu--chevron[aria-label="Open User Menu"]',
+    logoutMenuItem: 'li.MuiMenuItem-root:has(.filled-icon:has-text("logout"))',
     nextPageButton: '[aria-label="Go to next page"]',
     cardViewToggleButton: '[value="cards"]',
     tableViewToggleButton: '[value="table"]',
@@ -38,16 +38,16 @@ export default class DashboardPage {
     if (!(await loginPage.isLoginSuccessful())) {
       throw new Error("User is not logged in.");
     }
-    await actionHelper.clickByLocator(this.Elements.usermenu_button);
+    await actionHelper.clickByLocator(this.Elements.userMenuButton);
     await actionHelper.customWait(1);
-    await this.page.waitForSelector(this.Elements.logout_menu_item, { timeout: 30000 });
-    await actionHelper.clickByLocator(this.Elements.logout_menu_item);
+    await this.page.waitForSelector(this.Elements.logoutMenuItem, { timeout: 30000 });
+    await actionHelper.clickByLocator(this.Elements.logoutMenuItem);
     await actionHelper.customWait(5);
     //To-Do//await this.page.waitForURL(/https:\/\/pcg-automotive-paintershub-jx-staging\.np-collisioncore\.shwaks\.com\//, { waitUntil: 'domcontentloaded', timeout: 60000 });
   }
 
-  async assertPainterHubApplicationName(applicationName) {
-    await assertHelper.verifyText(this.Elements.painterHubParagraph, applicationName);
+  async assertPainterHubApplicationName(application_name) {
+    await assertHelper.verifyText(this.Elements.painterHubParagraph, application_name);
   }
 
   async getElements() {
@@ -119,10 +119,10 @@ export default class DashboardPage {
     await actionHelper.clickByLocator(this.Elements.tableViewToggleButton);
   }
 
-  async assertNoOpenJobsMessage(expectedMessage:string){
+  async assertNoOpenJobsMessage(expected_message:string){
     const actualMessage = await this.page.locator(this.Elements.noOpenJobsToDisplay_message).textContent();
-    if (actualMessage.trim() !== expectedMessage) {
-      throw new Error(`Expected message "${expectedMessage}", but found "${actualMessage.trim()}"`);
+    if (actualMessage.trim() !== expected_message) {
+      throw new Error(`Expected message "${expected_message}", but found "${actualMessage.trim()}"`);
     }
   }
 }

@@ -95,14 +95,14 @@ export default class ActionHelper {
      * @param timeout - Maximum wait time in milliseconds (default: 60000).
      * @param asBuffer - If true, returns the response body as a Buffer (for binary files like PDF).
      */
-    async waitForBffResponse(endpoint: string, method: string = 'POST', statusCode: number = 200, timeout: number = 60000, asBuffer: boolean = false) {
+    async waitForBffResponse(endpoint: string, method: string = 'POST', status_code: number = 200, timeout: number = 60000, as_buffer: boolean = false) {
         const res = await this.page.waitForResponse(response =>
             response.url().includes(`/api/${endpoint}`) &&
             response.request().method() === method &&
-            response.status() === statusCode,
+            response.status() === status_code,
             { timeout }
         );
-        if (asBuffer) {
+        if (as_buffer) {
             return await res.body(); // returns Buffer
         }
         const text = await res.text();
@@ -146,12 +146,12 @@ export default class ActionHelper {
      * Navigates the browser to the specified page URL by appending it to the base URL.
      * Waits for the DOM content to be fully loaded before proceeding.
      * 
-     * @param pageUrl - The relative URL of the page to navigate to.
+     * @param page_url - The relative URL of the page to navigate to.
      * @returns A promise that resolves once the navigation and page load are complete.
      * Ex:formulasearch will be www.paintmixerpro.com/formulasearch
      */
-    async goto(pageUrl: string) {
-        const url = `${this.baseUrl}${pageUrl}`
+    async goto(page_url: string) {
+        const url = `${this.baseUrl}${page_url}`
         console.log('[AUT]', "Navigating to: " + url)
         await this.page.goto(url, { waitUntil: "domcontentloaded" });
         await this.waitforLoadPage();
@@ -160,16 +160,16 @@ export default class ActionHelper {
     /**
      * Navigates to a specific URL with a timeout and handles errors during navigation.
      * 
-     * @param pageUrl - The URL to navigate to.
+     * @param page_url - The URL to navigate to.
      * @param timeout - The maximum time to wait for the navigation to complete, in milliseconds. Defaults to 60000.
      * @throws An error if the navigation or page load process fails.
      */
-    async navigateTo(pageUrl: string, timeout = 60000) {
+    async navigateTo(page_url: string, timeout = 60000) {
         try {
-            await this.page.goto(pageUrl, { timeout, waitUntil: 'load' });
+            await this.page.goto(page_url, { timeout, waitUntil: 'load' });
             await this.waitforLoadPage();
         } catch (error) {
-            console.error(chalk.red(`Error during navigation to ${pageUrl}: ${error.message}`));
+            console.error(chalk.red(`Error during navigation to ${page_url}: ${error.message}`));
             throw error;
         }
     }
@@ -343,19 +343,19 @@ export default class ActionHelper {
     /**
      * Clicks the next page button until the target formula cell is found and clicked, or no more pages.
      * @param Obj - The formula UFN to search for.
-     * @param nextPageSelector - Selector for the "next page" button.
-     * @param maxPages - Optional: maximum number of pages to search (default: 50).
+     * @param selector - Selector for the "next page" button.
+     * @param max_pages - Optional: maximum number of pages to search (default: 50).
      * @returns true if found and clicked, false if not found after all pages.
      */
-    async clickNextUntilFound(selector, nextButton, obj: string, maxPages: number = 50): Promise<boolean> {
-        for (let i = 0; i < maxPages; i++) {
+    async clickNextUntilFound(selector, next_button, obj: string, max_pages: number = 50): Promise<boolean> {
+        for (let i = 0; i < max_pages; i++) {
             try {
                 await this.clickAnyCellInTable(selector, obj);
                 await this.customWait(2);//Extra Buffer
                 return true;
             } catch (error) {
                 // Not found on this page, try next page if available
-                const nextBtn = nextButton;
+                const nextBtn = next_button;
                 if (!nextBtn || !(await assertHelper.isEnabledByRole('button', nextBtn))) {
                     break; // No more pages
                 }
@@ -892,40 +892,40 @@ export default class ActionHelper {
      * @returns An array of strings containing the first cell from each row of the DataTable.
      * @throws Error if the DataTable is empty or invalid.
      */
-    async dataTableToArray(dataTable) {
-        if (!dataTable || !dataTable.rows || !dataTable.rows().length) {
+    async dataTableToArray(data_table) {
+        if (!data_table || !data_table.rows || !data_table.rows().length) {
             throw new Error("DataTable is empty or invalid.");
         }
         let steps = [];
-        for (let i = 0; i < dataTable.rows().length; i++) {
-            steps.push(dataTable.rows()[i][0]);
+        for (let i = 0; i < data_table.rows().length; i++) {
+            steps.push(data_table.rows()[i][0]);
         }
         return steps;
     }
 
     /** PDF Validation via Filepath
      * Validates the content of a PDF file.
-     * @param pdfPath - The path to the PDF file.
-     * @param expectedText - The text expected to be found in the PDF.
+     * @param pdf_path - The path to the PDF file.
+     * @param expected_text - The text expected to be found in the PDF.
      * @returns A promise that resolves to true if the expected text is found, false otherwise.
      */
-    async validatePdfContentViaFilepath(pdfPath: string, expectedText: string): Promise<boolean> {
-        const dataBuffer = fs.readFileSync(pdfPath);
+    async validatePdfContentViaFilepath(pdf_path: string, expected_text: string): Promise<boolean> {
+        const dataBuffer = fs.readFileSync(pdf_path);
         const data = await pdfParse(dataBuffer);
-        return data.text.includes(expectedText);
+        return data.text.includes(expected_text);
     }
 
     /**
      * Intercepts the PDF API response and validates its content.
-     * @param apiEndpoint - The unique part of the PDF API URL (e.g., '/api/CreateManualDispenseBatchTicketPdf').
+     * @param api_endpoint - The unique part of the PDF API URL (e.g., '/api/CreateManualDispenseBatchTicketPdf').
      * @param expectedText - The text expected to be found in the PDF.
      * @returns void (throws if validation fails)
      * 
      * Use this method once you make the trigger, like clicking Manual Dispense button which will trigger the pdf generation 
      */
-    async getPdfContentFromApi(apiEndpoint: string, method: string = 'GET', statusCode: number = 200) {
+    async getPdfContentFromApi(api_endpoint: string, method: string = 'GET', status_code: number = 200) {
         // Wait for the PDF API response after triggering the PDF generation (e.g., clicking a button)
-        const pdfBuffer = await this.waitForBffResponse(apiEndpoint, method, statusCode, 30000, true);
+        const pdfBuffer = await this.waitForBffResponse(api_endpoint, method, status_code, 30000, true);
         // Parse the PDF content
         const data = await pdfParse(pdfBuffer);
         //console.log('Parsed PDF', data.text); // For debugging
@@ -939,39 +939,39 @@ export default class ActionHelper {
      * logs their URLs for debugging, and brings the tab at the specified index to the front.
      * Throws an error if the index is invalid or the tab does not exist.
      *
-     * @param tabIndex - The index of the tab to switch to (0-based).
+     * @param tab_index - The index of the tab to switch to (0-based).
      * @returns The Playwright Page object for the switched tab.
      * @throws An error if the tab index is invalid or the tab is not found.
      */
-    async switchTabByIndex(tabIndex: number) {
+    async switchTabByIndex(tab_index: number) {
         // Get all pages (tabs)
         const pages = this.page.context().pages();
         pages.forEach((p, i) => console.log(`Tab ${i}: ${p.url()}`));
-        if (tabIndex < 0 || tabIndex >= pages.length) {
-            throw new Error(`Invalid tab index: ${tabIndex}. Available tabs: ${pages.length}`);
+        if (tab_index < 0 || tab_index >= pages.length) {
+            throw new Error(`Invalid tab index: ${tab_index}. Available tabs: ${pages.length}`);
         }
         // Switch to the tab at the specified index
-        const targetTab = pages[tabIndex];
+        const targetTab = pages[tab_index];
         if (!targetTab) {
-            throw new Error(`Tab not found at index: ${tabIndex}`);
+            throw new Error(`Tab not found at index: ${tab_index}`);
         }
         // Bring the target tab to the front and perform actions
         await targetTab.bringToFront();
-        console.log('[AUT]', `Switched to tab at index ${tabIndex}: ${await targetTab.title()}`);
+        console.log('[AUT]', `Switched to tab at index ${tab_index}: ${await targetTab.title()}`);
         return targetTab;
     }
 
     /**
      * Clicks a button that opens a new window/tab and verifies the new window's title.
      * Closes the new window after validation.
-     * @param expectedTitle - The expected title of the new window.
-     * @param buttonSelector - The selector for the button that triggers the new window.
+     * @param expected_title - The expected title of the new window.
+     * @param button_selector - The selector for the button that triggers the new window.
      */
-    async verifyNewWindowTitleAndCloseWindow(expectedTitle: string, buttonSelector: string) {
+    async verifyNewWindowTitleAndCloseWindow(expected_title: string, button_selector: string) {
         // Wait for the new page to open after clicking the button
         const [newPage] = await Promise.all([
             this.page.context().waitForEvent('page'),
-            this.clickByLocator(buttonSelector)
+            this.clickByLocator(button_selector)
         ]);
         await newPage.waitForLoadState('load', { timeout: 30000 });
 
@@ -987,9 +987,9 @@ export default class ActionHelper {
             }
         }
 
-        if (actualTitle !== expectedTitle) {
+        if (actualTitle !== expected_title) {
             await newPage.close();
-            throw new Error(`Expected title "${expectedTitle}", but got "${actualTitle}"`);
+            throw new Error(`Expected title "${expected_title}", but got "${actualTitle}"`);
         }
         console.log(chalk.green(`New window title validated: "${actualTitle}"`));
         await newPage.close();
@@ -998,13 +998,13 @@ export default class ActionHelper {
     /**
      * Closes a browser tab by its index.
      * 
-     * @param tabIndex - The index of the tab to close (0-based).
+     * @param tab_index - The index of the tab to close (0-based).
      * If only one tab is open, no action is taken.
      * Logs the tab title before closing.
      */
-    async closeTab(tabIndex: number) {
+    async closeTab(tab_index: number) {
         const pages = this.page.context().pages();
-        const targetTab = pages[tabIndex];
+        const targetTab = pages[tab_index];
         if (pages.length > 1) {
             console.log('[AUT]', `Closing tab with title: ${await targetTab.title()}`);
             await targetTab.close();
@@ -1038,27 +1038,27 @@ export default class ActionHelper {
      * Retrieves a token from the UI and stores it in a file.
      * 
      * @param key - The key used to retrieve the token from session storage.
-     * @param fileName - The name of the file where the token will be stored.
+     * @param file_name - The name of the file where the token will be stored.
      * @param property - The property name under which the token will be stored in the file. Defaults to 'token'.
      */
-    async getAndStoreTokenUI(key: string, fileName: string, property = 'token') {
+    async getAndStoreTokenUI(key: string, file_name: string, property = 'token') {
         await this.waitforLoadPage()
         //const session = await this.page.context().storageState()
         const token = await this.page.evaluate((storageKey) => {
             return sessionStorage.getItem(storageKey);
         }, key);
-        await storeResponse(property, fileName, token)
+        await storeResponse(property, file_name, token)
         //return sessionData;
     }
 
     /**
      * This method verifies if a file has been downloaded successfully.
      * 
-     * @param fileName - The name of the file to verify.
+     * @param file_name - The name of the file to verify.
      * @throws An error if the file is not found in the 'downloads' directory.
      */
-    async verifyFileDownload(fileName: string) {
-        const filePath = path.join('downloads', fileName);
+    async verifyFileDownload(file_name: string) {
+        const filePath = path.join('downloads', file_name);
         // Verify the file exists
         if (!fs.existsSync(filePath)) {
             throw (new Error(`File not found: ${filePath}`));
@@ -1129,14 +1129,14 @@ export default class ActionHelper {
     /**
      * Uploads a file using an <input type="file"> element and verifies the file name appears in the UI.
      * 
-     * @param filePath - The path to the file to upload (relative or absolute).
+     * @param file_path - The path to the file to upload (relative or absolute).
      * @throws An error if the file name is not found in the UI after upload.
      */
-    async uploadFile(filePath: string): Promise<void> {
+    async uploadFile(file_path: string): Promise<void> {
         // Set the file for the input[type="file"] element
-        await this.page.setInputFiles('input[type="file"]', filePath);
+        await this.page.setInputFiles('input[type="file"]', file_path);
         // Extract the file name from the file path
-        const fileName = path.basename(filePath);
+        const fileName = path.basename(file_path);
         // Verify the file name appears in the UI (adjust selector as needed)
         expect(await this.getTextByLocator('[class="file-name"]')).toContain(fileName);
     }
@@ -1162,8 +1162,8 @@ export default class ActionHelper {
      * @returns A Playwright Locator for the specified element.
      * @throws An error if the selector is not found in the page object's elements.
      */
-    async getLocator(pagePath, name) {
-        const pageObj = await createPageObject(this.page, pagePath)
+    async getLocator(page_path, name) {
+        const pageObj = await createPageObject(this.page, page_path)
         const selector = pageObj.Elements[name];// as keyof typeof className.Elements
         if (!selector) throw new Error(`Locator '${name}' not found in Elements.`);
         return this.page.locator(selector);
@@ -1277,24 +1277,23 @@ export default class ActionHelper {
      *  - Logging the current page range and total records.
      *  - Preventing infinite loops with a maxPages limit.
      *
-     * @param getrowselector - Selector for the element showing current rows per page.
-     * @param gettotalrowselector - Selector for the element showing total row count.
-     * @param perpageselector - Selector for the pagination dropdown.
-     * @param nextbutton - Selector or role name for the "next page" button.
-     * @param firstnumberselector - Selector for the element showing the first row number on the current page.
-     * @param secondnumberselector - Selector for the element showing the last row number on the current page.
+     * @param get_row_selector - Selector for the element showing current rows per page.
+     * @param get_total_row_selector - Selector for the element showing total row count.
+     * @param per_page_selector - Selector for the pagination dropdown.
+     * @param next_button - Selector or role name for the "next page" button.
+     * @param number_selector - Selector for the element showing the row number on the current page.
      */
     async validatePagination(
-        getrowselector: string,
-        gettotalrowselector: string,
-        perpageselector: string,
-        nextbutton: string,
-        numberselector: string,
+        get_row_selector: string,
+        get_total_row_selector: string,
+        per_page_selector: string,
+        next_button: string,
+        number_selector: string,
     ) {
         // Log the current rows per page value
-        console.log('[AUT]', `Current Rows Per Page: ${await this.getTextByLocator(getrowselector)}`);
+        console.log('[AUT]', `Current Rows Per Page: ${await this.getTextByLocator(get_row_selector)}`);
         // Get and log the total number of records
-        const totalRecords = await this.getTotalRowCount(gettotalrowselector);
+        const totalRecords = await this.getTotalRowCount(get_total_row_selector);
         console.log('[AUT]', `Total Records Available: ${totalRecords}`);
 
         // Define the pagination options to test (e.g., 25 rows per page)
@@ -1303,7 +1302,7 @@ export default class ActionHelper {
         // Iterate over each pagination option
         for (const option of expectedOptions) {
             // Set the rows per page
-            await this.setRowsPerPage(perpageselector, option);
+            await this.setRowsPerPage(per_page_selector, option);
             await this.waitforLoadPage(); // Wait for UI update
 
             // If the option is greater than total records, log a message
@@ -1314,14 +1313,14 @@ export default class ActionHelper {
             // Navigate through all pages using the "next" button
             const maxPages = 100; // Prevent infinite loops
             let pageCount = 0;
-            while (await assertHelper.isEnabledByRole('button', nextbutton) === true && pageCount < maxPages) {
-                await this.clickByRole('button', nextbutton);
+            while (await assertHelper.isEnabledByRole('button', next_button) === true && pageCount < maxPages) {
+                await this.clickByRole('button', next_button);
                 await this.waitforLoadPage();
                 pageCount++;
                 // If the "next" button is disabled, we've reached the last page
-                if (await assertHelper.isDisabledByRole('button', nextbutton) === true) {
-                    const start = await this.getFirstNumPerPage(numberselector);
-                    const end = await this.getRowsPerPage(numberselector);
+                if (await assertHelper.isDisabledByRole('button', next_button) === true) {
+                    const start = await this.getFirstNumPerPage(number_selector);
+                    const end = await this.getRowsPerPage(number_selector);
                     console.log('[AUT]', `Reached last page for rows per page: ${option} displaying: ${start}-${end} of ${totalRecords}`);
                     break;
                 }

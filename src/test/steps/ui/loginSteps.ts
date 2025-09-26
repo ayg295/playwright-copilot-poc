@@ -53,8 +53,8 @@ When('I enter the username {string} and click on change login method', async fun
     await loginPage.initiateChangeLoginMethod(userName);
 });
 
-When('I select {string} method', async function (methodType: string) {
-    await loginPage.clickOnEmailCodeOrPassword(methodType);
+When('I select {string} method', async function (method_type: string) {
+    await loginPage.clickOnEmailCodeOrPassword(method_type);
 });
 
 When('I click on change login method', async function () {
@@ -101,8 +101,8 @@ Then('I should see a toast message for email sent', async function () {
     await loginPage.assertToastMessageForEmailSent();
 });
 
-Then('I should see textbox for {string}', async function (textBoxType: string) {
-    const isTextboxDisplayed = await loginPage.isAuthTextboxDisplayed(textBoxType);
+Then('I should see textbox for {string}', async function (text_box_type: string) {
+    const isTextboxDisplayed = await loginPage.isAuthTextboxDisplayed(text_box_type);
     expect(isTextboxDisplayed).toBeTruthy();
 });
 

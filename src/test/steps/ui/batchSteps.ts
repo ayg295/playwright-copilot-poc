@@ -18,11 +18,11 @@ Then('I should see {string} Heading', async function (msg: string) {
   }
 });
 
-Then('I validate {string} field to be {string} on create batch', async function (fields: string, expText) {
+Then('I validate {string} field to be {string} on create batch', async function (fields: string, exp_text) {
   //TO-DO
   // can be used for individual field validation This method uses Locator.
   //example: 'formulaName', 'BARCELONA RED MET.'
-  await createBatchPage.verifyMixBatchFields(fields, expText);
+  await createBatchPage.verifyMixBatchFields(fields, exp_text);
 })
 
 When('I click on Cody Painter user icon on right corner side', async function () {

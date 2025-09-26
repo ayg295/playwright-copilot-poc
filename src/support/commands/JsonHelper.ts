@@ -2,18 +2,18 @@ import chalk from 'chalk';
 import * as fs from 'fs';
 
 
-// Store response in a JSON file. Provide FileName and Key
-export async function storeResponse(property, fileName: any, response) {
+// Store response in a JSON file. Provide file_name and Key
+export async function storeResponse(property, file_name: any, response) {
     try {
-        const filePath = `src/fixtures/${fileName}.json`;
+        const filePath = `src/fixtures/${file_name}.json`;
         const responseData = { [property]: response };
         fs.writeFileSync(filePath, JSON.stringify(responseData), 'utf-8');
     } catch (error) {
-        console.error(chalk.red(`Error writing to file ${fileName}.json:`, error));
+        console.error(chalk.red(`Error writing to file ${file_name}.json:`, error));
     }
 }
 
-// Read response in a JSON file. Provide FileName and Payload
+// Read response in a JSON file. Provide file_name and Payload
 export async function readJson(fileName, payload) {
     const jsonFilePath = `src/fixtures/${fileName}.json`
     //console.log(chalk.green( "reading json: " + jsonFilePath)
@@ -28,12 +28,12 @@ export async function readJson(fileName, payload) {
 }
 
 // send in the key you want to extract from the JSON
-export function extractKeysFromJson(jsonData: any, keyPaths: string[]) {
+export function extractKeysFromJson(json_data: any, key_paths: string[]) {
     const result = {};
     try {
-        keyPaths.forEach((path) => {
+        key_paths.forEach((path) => {
             const keys = path.replace(/\[(\d+)\]/g, '.$1').split('.'); // turns 'ingredients[0].id' into ['ingredients', '0', 'id']
-            let current: any = jsonData;
+            let current: any = json_data;
             for (const key of keys) {
                 if (current && key in current) {
                     current = current[key];
@@ -51,10 +51,10 @@ export function extractKeysFromJson(jsonData: any, keyPaths: string[]) {
     }
     return result;
 }
-// Store and Read response in and from a JSON file. Provide key(property) FileName and value(text)
-export async function readwriteJson(property, fileName: any, text: any) {
+// Store and Read response in and from a JSON file. Provide key(property) file_name and value(text)
+export async function readwriteJson(property, file_name: any, text: any) {
     try {
-        const jsonFilePath = `src/fixtures/${fileName}.json`
+        const jsonFilePath = `src/fixtures/${file_name}.json`
         // Read existing data or initialize an empty object
         let data: Record<string, string> = {};
         if (fs.existsSync(jsonFilePath)) {

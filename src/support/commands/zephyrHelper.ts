@@ -8,11 +8,11 @@ import chalk from 'chalk';
 import { getEnv } from '../utils/env';
 
 // Waits for a file to exist and be non-empty (size > 10 bytes)
-async function waitForFileStable(filePath: string, retries = 20, delayMs = 1000): Promise<boolean> {
+async function waitForFileStable(file_path: string, retries = 20, delay_ms = 1000): Promise<boolean> {
     let lastSize = -1;
     for (let i = 0; i < retries; i++) {
-        if (fs.existsSync(filePath)) {
-            const stats = fs.statSync(filePath);
+        if (fs.existsSync(file_path)) {
+            const stats = fs.statSync(file_path);
             if (stats.size > 0) {
                 if (stats.size === lastSize) {
                     return true; // File size hasn't changed, assume it's stable
@@ -20,13 +20,13 @@ async function waitForFileStable(filePath: string, retries = 20, delayMs = 1000)
                 lastSize = stats.size;
             }
         }
-        await new Promise(res => setTimeout(res, delayMs));
+        await new Promise(res => setTimeout(res, delay_ms));
     }
     return false;
 }
 
 // Main function to upload the test report to Zephyr
-export async function uploadReport(reportPath: string) {
+export async function uploadReport(report_path: string) {
     getEnv(); // Load environment variables or configurations
 
     // Read required environment variables
@@ -51,15 +51,15 @@ export async function uploadReport(reportPath: string) {
     }
 
     // Wait for the report file to be ready
-    const ready = await waitForFileStable(reportPath);
+    const ready = await waitForFileStable(report_path);
     if (!ready) {
-        console.warn(`Report file missing, empty, or not stable: ${reportPath}`);
+        console.warn(`Report file missing, empty, or not stable: ${report_path}`);
     }
 
     // Zip the report
-    const zipPath = path.resolve('test-results', path.basename(reportPath, '.json') + '.zip');
+    const zipPath = path.resolve('test-results', path.basename(report_path, '.json') + '.zip');
     const zip = new AdmZip();
-    zip.addLocalFile(reportPath);
+    zip.addLocalFile(report_path);
     zip.writeZip(zipPath);
 
     // Wait for the zip file to be ready
@@ -69,7 +69,7 @@ export async function uploadReport(reportPath: string) {
     }
 
     // Prepare test cycle metadata
-    let reportName = path.basename(reportPath, '.json').replace(/report/i, '').trim();
+    let reportName = path.basename(report_path, '.json').replace(/report/i, '').trim();
     const testCycleName = `Paint Mixer Pro - Regression Run - ${(reportName).toUpperCase()} - ${environment} - ${new Date().toLocaleString()}`;
     const testCycle = {
         name: testCycleName,

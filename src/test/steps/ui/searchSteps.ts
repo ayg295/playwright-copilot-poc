@@ -20,8 +20,8 @@ Then('the formula flyout should be displayed', async function () {
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
 });
 
-Then('I should see {string} on Formula flyout', async function (colorName) {
-    await assertHelper.toHaveText((await searchPage.getElements()).colorNameTitle, colorName);
+Then('I should see {string} on Formula flyout', async function (color_name) {
+    await assertHelper.toHaveText((await searchPage.getElements()).colorNameTitle, color_name);
 });
 
 When('I close the flyout', async function () {

@@ -60,8 +60,8 @@ Then('I should be seeing following results Columns', async function (data) {
 //   await actionHelper.clickByLocator((await sharedPage.getElements()).sidebarFavoritesButton)
 // })
 
-When('I click the {string} icon on the sidebar', async function (iconName) {
-  await actionHelper.clickByLocator((await sharedPage.getElements())[`sidebar${iconName}Button`]);
+When('I click the {string} icon on the sidebar', async function (icon_name) {
+  await actionHelper.clickByLocator((await sharedPage.getElements())[`sidebar${icon_name}Button`]);
   //ex:sidebarFavoritesButton
 })
 

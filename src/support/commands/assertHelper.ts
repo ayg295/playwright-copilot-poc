@@ -20,20 +20,20 @@ export default class AssertPage {
     /**
      * Verifies that the text content of an element matches the expected text.
      * @param selector - The selector or RegExp for the element.
-     * @param expectedText - The expected text content.
+     * @param expected_text - The expected text content.
      * @param index - The index of the element if multiple match (default: 0).
      */
     async verifyText(
         selector: string | RegExp,
-        expectedText: string,
+        expected_text: string,
         index: number = 0,
         timeout: number = 10000
     ) {
         const element = await actionHelper.getElement(selector, index);
         const actualText = await element.textContent({ timeout });
-        if (actualText?.trim() !== expectedText) {
+        if (actualText?.trim() !== expected_text) {
             throw new Error(
-                `Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`
+                `Text verification failed: expected "${expected_text}", but got "${actualText?.trim()}"`
             );
         }
     }
@@ -41,20 +41,20 @@ export default class AssertPage {
     /**
      * Verifies that the text content of an element with a given test ID matches the expected text.
      * @param selector - The test ID or RegExp for the element.
-     * @param expectedText - The expected text content.
+     * @param expected_text - The expected text content.
      * @param index - The index of the element if multiple match (default: 0).
      */
     async verifyTextByTestId(
         selector: string | RegExp,
-        expectedText: string,
+        expected_text: string,
         index: number = 0,
         timeout: number = 10000
     ) {
         const element = this.page.getByTestId(selector).nth(index);
         const actualText = await element.textContent({ timeout });
-        if (actualText?.trim() !== expectedText) {
+        if (actualText?.trim() !== expected_text) {
             throw new Error(
-                `Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`
+                `Text verification failed: expected "${expected_text}", but got "${actualText?.trim()}"`
             );
         }
     }
@@ -104,7 +104,7 @@ export default class AssertPage {
     /**
      * Checks if an element contains the specified text using its role and accessible name.
      * @param role - The ARIA role of the element.
-     * @param textboxName - The accessible name (label/text) of the element.
+     * @param textbox_name - The accessible name (label/text) of the element.
      * @param text - The text expected to be contained in the element.
      * @param index - The index if multiple elements match (default: 0).
      * @param timeout - Timeout in ms to wait for the element (default: 10000).
@@ -112,38 +112,38 @@ export default class AssertPage {
      */
     async containsTextByRole(
         role,
-        textboxName: string | RegExp,
+        textbox_name: string | RegExp,
         text: string,
         index: number = 0,
         timeout: number = 10000
     ) {
-        const element = this.page.getByRole(role, { name: textboxName }).nth(index);
+        const element = this.page.getByRole(role, { name: textbox_name }).nth(index);
         await expect(element).toContainText(text, { timeout });
     }
 
     /**
      * Asserts that an element with a given locator contains the specified text.
      * @param selector - The selector for the element.
-     * @param textboxName - The accessible name (label/text) of the element.
+     * @param textbox_name - The accessible name (label/text) of the element.
      * @param index - The index if multiple elements match (default: 0).
      */
     async toContainByLocator(
         selector: string,
-        textboxName: string,
+        textbox_name: string,
         index = 0,
         timeout = 10000
     ) {
         const element = this.page.locator(selector).nth(index);
-        await expect(element).toContainText(textboxName, { timeout });
+        await expect(element).toContainText(textbox_name, { timeout });
     }
 
     /**
      * Verifies that the column headers in a data table match the expected values.
-     * @param datatable - The Cucumber data table containing expected headers.
+     * @param data_table - The Cucumber data table containing expected headers.
      */
-    async verifyColumnNames(datatable) {
+    async verifyColumnNames(data_table) {
         await actionHelper.waitforLoadPage();
-        const data = datatable.hashes();
+        const data = data_table.hashes();
         for (let i = 0; i < data.length; i++) {
             const column = await actionHelper.getTextByRole(
                 "columnheader",
@@ -301,17 +301,17 @@ export default class AssertPage {
 
     /**
      * Checks if an element is visible using its test ID.
-     * @param testId - The test ID or RegExp.
+     * @param test_id - The test ID or RegExp.
      * @param index - The index if multiple elements match (default: 0).
      * @param timeout - Timeout in ms to wait for the element (default: 10000).
      * @returns True if the element is visible, false otherwise.
      */
     async isVisibleByTestId(
-        testId: string | RegExp,
+        test_id: string | RegExp,
         index: number = 0,
         timeout: number = 10000
     ): Promise<boolean> {
-        const element = this.page.getByTestId(testId).nth(index);
+        const element = this.page.getByTestId(test_id).nth(index);
         return await element.isVisible({ timeout });
     }
 
@@ -481,36 +481,36 @@ export default class AssertPage {
     /**
      * Asserts that an element has the expected text using a locator.
      * @param locator - The selector for the element.
-     * @param expText - The expected text content.
+     * @param exp_text - The expected text content.
      * @param index - The index if multiple elements match (default: 0).
      */
     async toHaveText(
         locator: string,
-        expText: string,
+        exp_text: string,
         index = 0,
         timeout = 10000
     ) {
         const element = this.page.locator(locator).nth(index);
         await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toHaveText(expText);
+        await expect(element).toHaveText(exp_text);
         console.log("[AUT]", await element.textContent({ timeout }));
     }
 
     /**
      * Asserts that an element with a given test ID has the expected text.
      * @param locator - The test ID for the element.
-     * @param expText - The expected text content.
+     * @param exp_text - The expected text content.
      * @param index - The index if multiple elements match (default: 0).
      */
     async toHaveTextByTestId(
         locator: string,
-        expText: string,
+        exp_text: string,
         index = 0,
         timeout = 10000
     ) {
         const element = this.page.getByTestId(locator).nth(index);
         await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toHaveText(expText);
+        await expect(element).toHaveText(exp_text);
         console.log("[AUT]", await element.textContent({ timeout }));
     }
 
@@ -518,20 +518,20 @@ export default class AssertPage {
      * Asserts that an element with a given role and name has the expected text.
      * @param role - The ARIA role of the element.
      * @param locator - The accessible name (label/text) of the element.
-     * @param expText - The expected text content.
+     * @param exp_text - The expected text content.
      * @param index - The index if multiple elements match (default: 0).
      * @returns The inner text of the element.
      */
     async toHaveTextByRole(
         role,
         locator: string | RegExp,
-        expText: string,
+        exp_text: string,
         index = 0,
         timeout = 10000
     ) {
         const element = this.page.getByRole(role, { name: locator }).nth(index);
         await element.waitFor({ state: "attached", timeout });  //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toHaveText(expText, { timeout });
+        await expect(element).toHaveText(exp_text, { timeout });
         return await element.innerText();
     }
 
@@ -539,14 +539,14 @@ export default class AssertPage {
      * Logs the heading of an alert dialog or any page heading.
      * @param role - The ARIA role of the heading (default: 'heading').
      * @param locator - The accessible name (label/text) of the heading.
-     * @param expText - The expected text content of the heading.
+     * @param exp_text - The expected text content of the heading.
      */
     async alertDialogHeading(
         role = "heading",
         locator: string | RegExp,
-        expText: string
+        exp_text: string
     ) {
-        const text = await this.toHaveTextByRole(role, locator, expText);
+        const text = await this.toHaveTextByRole(role, locator, exp_text);
         console.log("[AUT]", `Page Heading: ${text}`);
     }
 }

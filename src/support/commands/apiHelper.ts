@@ -12,8 +12,8 @@ export default class ApiHelperPage {
 
     constructor() { }
 
-    async getRequestPayload(fileName: string, payload: string) {
-        return JSON.parse(JSON.stringify(await readJson(fileName, payload)))
+    async getRequestPayload(file_name: string, payload: string) {
+        return JSON.parse(JSON.stringify(await readJson(file_name, payload)))
     }
 
     // set the url and endpoint
@@ -38,9 +38,9 @@ export default class ApiHelperPage {
         return this.response;
     }
 
-    async getRequestWithHeader(method: any, parameter?: string, dataTable?: DataTable) {
+    async getRequestWithHeader(method: any, parameter?: string, data_table?: DataTable) {
         let data = JSON.stringify('');
-        const datatable = dataTable.rowsHash() || {};
+        const datatable = data_table.rowsHash() || {};
         //console.log(chalk.green(datatable)
         const config: AxiosRequestConfig = {
             method: method,
@@ -68,8 +68,8 @@ export default class ApiHelperPage {
     }
 
     // Mostly for POST, PUT, PATCH calls with header
-    async postRequestWithHeaderAndParameter(method: string, payload: any, parameter?: string, dataTable?: DataTable) {
-        const datatable = dataTable.rowsHash() || {};
+    async postRequestWithHeaderAndParameter(method: string, payload: any, parameter?: string, data_table?: DataTable) {
+        const datatable = data_table.rowsHash() || {};
         const config: AxiosRequestConfig = {
             method: method,
             url: this.endpoint + parameter,
@@ -100,14 +100,14 @@ export default class ApiHelperPage {
     }
 
     // Save the Response into JSON file when Key and File Name is provide (folder/FileName = pmp/pmpUserList)
-    async saveResponse(property: any, fileName: any) {
+    async saveResponse(property: any, file_name: any) {
         const response = this.getResponse();
-        await storeResponse(property, fileName, response.data); // Save the response to a file
+        await storeResponse(property, file_name, response.data); // Save the response to a file
         return response
     }
 
     // To validate response like below 
-    async validateResponse(datatable: DataTable) {
+    async validateResponse(data_table: DataTable) {
         const response = await this.getResponse();
         // Example: datatable
         // | field       | value                      |
@@ -126,7 +126,7 @@ export default class ApiHelperPage {
         }
         const responseBody = response.data;
         // Expected data table
-        const expectedData = datatable.hashes();
+        const expectedData = data_table.hashes();
 
         for (const { field, value } of expectedData) {
             // Convert both expected and actual values to strings
@@ -140,9 +140,9 @@ export default class ApiHelperPage {
     }
 
     // Utility function to validate datasets
-    async validateDatasets(datasets: any[], requiredProperties: string[]): Promise<void> {
-        datasets.forEach((dataset, index) => {
-            requiredProperties.forEach((property) => {
+    async validateDatasets(data_sets: any[], required_properties: string[]): Promise<void> {
+        data_sets.forEach((dataset, index) => {
+            required_properties.forEach((property) => {
                 if (!dataset.hasOwnProperty(property)) {
                     throw new Error(`Dataset at index ${index} is missing required property: ${property}`);
                 }
@@ -150,8 +150,8 @@ export default class ApiHelperPage {
         });
     }
 
-    async genericResponseValidation(checkResponse: string, data: {}) {
-        if (checkResponse === 'false') {
+    async genericResponseValidation(check_response: string, data: {}) {
+        if (check_response === 'false') {
             // Assert that the response is neither null nor empty
             expect(data).to.not.be.null;
             // If response is an object or array, check for emptiness
@@ -188,9 +188,9 @@ export default class ApiHelperPage {
     }
 
     //get username and password from env file
-    async getTokenDetailsEnv(dataTable: DataTable) {
+    async getTokenDetailsEnv(data_table: DataTable) {
         //client_id, client_secret,grant_type,scope
-        const data = dataTable.hashes() || {}
+        const data = data_table.hashes() || {}
         const clientId = process.env[data[0]['Key']];
         const clientSecret = process.env[data[1]['Key']];
         const grantType = process.env[data[2]['Key']];
@@ -198,8 +198,8 @@ export default class ApiHelperPage {
         return { clientId, clientSecret, grantType, scope }
     }
 
-    async generateToken(dataTable: DataTable, fileName: any) {
-        const { clientId, clientSecret, grantType, scope } = await this.getTokenDetailsEnv(dataTable)
+    async generateToken(data_table: DataTable, file_name: any) {
+        const { clientId, clientSecret, grantType, scope } = await this.getTokenDetailsEnv(data_table)
         try {
             const data = new URLSearchParams();
             data.append('client_id', clientId); // Replace with your actual client_id
@@ -212,7 +212,7 @@ export default class ApiHelperPage {
                 }
             })
             this.accessToken = (await response).data.access_token;
-            await storeResponse('token', fileName, this.accessToken); // Save the token to a file
+            await storeResponse('token', file_name, this.accessToken); // Save the token to a file
             return this.accessToken
 
         } catch (error) {
