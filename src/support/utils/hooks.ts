@@ -8,6 +8,8 @@ import { uploadReport } from "../commands/zephyrHelper";
 import path from "path";
 import { getEnv } from "./env";
 import { globalSetup } from "./globalSetup";
+import { request } from '@playwright/test';
+import { orderManagementApiPage } from "../commands/getPages";
 
 //import fs from "fs-extra";
 const fs = require("fs-extra");
@@ -87,6 +89,23 @@ After({ tags: 'not @api' }, async function ({ pickle, result }: ITestCaseHookPar
         console.error(chalk.red(`Error taking screenshot for scenario: ${scenarioName}. Error: ${error.message}`));
     }
 
+});
+
+After({ tags: "@deleteWorkOrder" }, async function () {
+  const roNumber = this.roNumber;
+ 
+  if (roNumber) {
+    try {
+      const apiRequestContext = await request.newContext({ ignoreHTTPSErrors: true });
+      await orderManagementApiPage.deleteWorkOrder(apiRequestContext, roNumber);
+      console.log(chalk.green(`Deleted work order for RO: ${roNumber}`));
+      await apiRequestContext.dispose();
+    } catch (error) {
+      console.error(chalk.red(`Failed to delete work order for RO: ${roNumber}`), error);
+    }
+  } else {
+    console.warn(chalk.yellow("RO number not found in context – skipping delete."));
+  }
 });
 
 // Close browser after all tests

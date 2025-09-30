@@ -67,6 +67,12 @@ export default class ActionHelper {
         await this.page.waitForTimeout(duration);
     }
 
+    // Generates a random number between 10000 and 99999
+    async generateNumber() {
+        const generatedNumber = Math.floor(10000 + Math.random() * 90000).toString();
+        return generatedNumber;
+    }
+
     /**
      * Waits for the page to be fully loaded and ready for interaction.
      * - Waits for DOMContentLoaded.
@@ -436,7 +442,7 @@ export default class ActionHelper {
         // Only set checked if not already checked to avoid unnecessary state changes
         if (!await element.isChecked()) {
             await element.setChecked(true, { timeout });
-        } 
+        }
         await expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
     }
@@ -491,7 +497,7 @@ export default class ActionHelper {
         // Only set checked if not already checked to avoid unnecessary state changes
         if (!await element.isChecked()) {
             await element.setChecked(true, { timeout });
-        } 
+        }
         await expect(element).toBeChecked();
         console.log('[AUT]', `Checked ${await element.textContent()}`);
     }

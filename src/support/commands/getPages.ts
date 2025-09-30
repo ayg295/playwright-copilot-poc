@@ -16,6 +16,8 @@ import CreateBatchPage from "../pageObject/uiPage/batchPage";
 import LoginPage from "../pageObject/uiPage/loginPage";
 import DashboardPage from "../pageObject/uiPage/dashboardPage";
 import SearchPageOld from "../../archive/searchPageOld";
+import NewJobDrawerPage from "../pageObject/uiPage/newJobDrawerPage";
+import OrderManagementApiPage from "../pageObject/apiPage/orderManagementApiPage";
 //import AccessibilityHelper from "../../wrapper/accessibilityHelper";
 
 
@@ -33,12 +35,14 @@ let favoritesPage: FavoritesPage;
 let settingsPage: SettingsPage;
 let searchPageOld: SearchPageOld;
 let dashboardPage: DashboardPage;
+let newJobDrawerPage: NewJobDrawerPage;
 
 
 // API
 let genApiPage: GeneralApiPage;
 let tokenPage: TokenPage;
 let apiHelper: ApiHelperPage;
+let orderManagementApiPage: OrderManagementApiPage;
 
 //DB
 let formuladb: Formuladb;
@@ -71,12 +75,14 @@ export const setCurrPage = (page) => {
     settingsPage = new SettingsPage(page)
     searchPageOld = new SearchPageOld(page)
     dashboardPage=new DashboardPage(page)
+    newJobDrawerPage=new NewJobDrawerPage(page)
     //axePage = new AccessibilityHelper(page)
 
     // API Pages //
     genApiPage = new GeneralApiPage();
     tokenPage = new TokenPage();
-    apiHelper = new ApiHelperPage()
+    apiHelper = new ApiHelperPage();
+    orderManagementApiPage = new OrderManagementApiPage();
 
     // DB//
     formuladb = new Formuladb()
@@ -93,6 +99,7 @@ export {
     formuladb,
     paneldb,
     genApiPage,
+    orderManagementApiPage,
     tokenPage,
     searchPage,
     createBatchPage,
@@ -100,5 +107,6 @@ export {
     favoritesPage,
     settingsPage,
     searchPageOld,
-    dashboardPage
+    dashboardPage,
+    newJobDrawerPage
 };

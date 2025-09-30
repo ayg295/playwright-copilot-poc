@@ -58,6 +58,7 @@ export default class LoginPage {
   async goToMsoHomePage() {
     await actionHelper.navigateTo(process.env.BASEURL);
     await actionHelper.waitForSelector((await dashboardPage.getElements()).dashboardSidebarItem, 30000);
+    await actionHelper.waitforLoadPage();
   }
 
   async checkUserFieldExist() {

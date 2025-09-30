@@ -17,8 +17,11 @@ export default class DashboardPage {
     cardViewToggleButton: '[value="cards"]',
     tableViewToggleButton: '[value="table"]',
     newJobButton: 'text="NEW JOB"',
-    closedJobsButton: 'text="Closed Jobs"',
+    closedJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("Closed Jobs")',
     viewDetailsButton: 'text="View Details"',
+    myJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("My Jobs")',
+    unassignedJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("Unassigned Jobs")',
+    startButton: 'text="START"',
     //text
     painterHubText: 'text="Painter Hub"',
     painterHubParagraph: 'p.MuiTypography-root.MuiTypography-body1.mui-1hw2ll9',
@@ -28,8 +31,19 @@ export default class DashboardPage {
     workOrderHeader: '[class*="WorkOrderTabs_tabLabel"]',
     workOrderListTableView: '[class*="MuiTable-root"] tbody tr',
     workOrderListCardView: '[class*="work-order-table_cardLayout"]',
-    addNewJobText: 'text="Add a New Job"',
     noOpenJobsToDisplay_message: 'td.MuiTableCell-body',
+    workOrderTableHeader: 'table thead tr th',
+    addNewJobText: 'text="Add a New Job"',
+    colorCodeText: '[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(2)',
+    roNumberText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(3)',
+    makeText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(4)',
+    modelText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(5)',
+    yearText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(6)',
+    paintHrsText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(7)',
+    deliveryDateText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(8)',
+    cardViewField: 'p[class*="work-order-table_cardHeader"]',
+    defaultWorkOrderCountField: '[aria-haspopup="listbox"]',
+    formulaSearchResultText: 'h1[class*="page-title_header"]',
     //sidebar
     dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]'
   }
@@ -93,17 +107,13 @@ export default class DashboardPage {
 
   async validateNumberOfWorkOrderForTableAndCardView(expected_work_order_count: number, work_order_view: string) {
     await actionHelper.waitforLoadPage();
-    if (work_order_view === 'table') {
-      const workOrderCount = await this.page.locator(this.Elements.workOrderListTableView).count();
-      if (workOrderCount !== expected_work_order_count) {
-        throw new Error(`Expected work order "${expected_work_order_count}" , but found "${workOrderCount}"`);
-      }
+    const workOrderCountText = await actionHelper.getTextByLocator(this.Elements.defaultWorkOrderCountField);
+    const workOrderCount = parseInt(workOrderCountText, 10);
+    if (isNaN(workOrderCount)) {
+        throw new Error(`Could not parse a valid work order count from "${workOrderCountText}".`);
     }
-    if (work_order_view === 'card') {
-      const workOrderCount = await this.page.locator(this.Elements.workOrderListCardView).count();
-      if (workOrderCount !== expected_work_order_count) {
-        throw new Error(`Expected work order "${expected_work_order_count}" , but found "${workOrderCount}"`);
-      }
+    if (workOrderCount !== expected_work_order_count) {
+        throw new Error(`Expected work order count "${expected_work_order_count}" but found "${workOrderCount}" in ${work_order_view} view`);
     }
   }
 
@@ -117,12 +127,119 @@ export default class DashboardPage {
 
   async clickOnTableViewToggleButton(){
     await actionHelper.clickByLocator(this.Elements.tableViewToggleButton);
+    await actionHelper.waitForSelector('.MuiTableBody-root');
   }
 
   async assertNoOpenJobsMessage(expected_message:string){
-    const actualMessage = await this.page.locator(this.Elements.noOpenJobsToDisplay_message).textContent();
+    const actualMessage = await actionHelper.getTextByLocator(this.Elements.noOpenJobsToDisplay_message);
     if (actualMessage.trim() !== expected_message) {
       throw new Error(`Expected message "${expected_message}", but found "${actualMessage.trim()}"`);
+    }
+  }
+
+  async clickOnAddNewJobButton(){
+    await actionHelper.waitforLoadPage();
+    await actionHelper.clickByLocator(this.Elements.newJobButton);
+    await actionHelper.waitForSelector(this.Elements.addNewJobText);
+  }
+
+  async clickOnClosedJobsButton(){
+    await actionHelper.waitForSelector(this.Elements.closedJobsButton);
+    await actionHelper.clickByLocator(this.Elements.closedJobsButton);
+  }
+
+  async validateViewDetailsButtonDisplayed(){
+    await actionHelper.waitForSelector(this.Elements.workOrderListTableView);
+    const rows = await this.page.locator(this.Elements.workOrderListTableView);
+    const rowCount = await rows.count();
+    for (let i = 0; i < rowCount; i++) {
+      const viewDetailsButton = rows.nth(i).locator(this.Elements.viewDetailsButton);
+      await expect(viewDetailsButton, `Row ${i + 1}: View Details button not found or not visible`).toBeVisible();
+    }
+  }
+
+  async workOrderPresent(colorCode: string, roNumber: string, make: string, model: string, year: string): Promise<boolean> {
+    await actionHelper.customWait(1);
+    const colorCodeText = await actionHelper.getTextByLocator(this.Elements.colorCodeText);
+    const roNumberText = await actionHelper.getTextByLocator(this.Elements.roNumberText);
+    const makeText = await actionHelper.getTextByLocator(this.Elements.makeText);
+    const modelText = await actionHelper.getTextByLocator(this.Elements.modelText);
+    const yearText = await actionHelper.getTextByLocator(this.Elements.yearText);
+
+    return (
+      (colorCodeText ?? '').trim().toLowerCase() === colorCode.trim().toLowerCase() &&
+      (roNumberText ?? '').trim().toLowerCase() === roNumber.trim().toLowerCase() &&
+      (makeText ?? '').trim().toLowerCase() === make.trim().toLowerCase() &&
+      (modelText ?? '').trim().toLowerCase() === model.trim().toLowerCase() &&
+      (yearText ?? '').trim().toLowerCase() === year.trim().toLowerCase()
+    );
+  }
+
+  async clickOnMyJobsButton(){
+    await actionHelper.waitForSelector(this.Elements.myJobsButton);
+    await actionHelper.clickByLocator(this.Elements.myJobsButton);
+  }
+
+  async clickOnUnassignedJobsButton(){
+    await actionHelper.waitForSelector(this.Elements.unassignedJobsButton);
+    await actionHelper.clickByLocator(this.Elements.unassignedJobsButton);
+  }
+
+  async getJobCount() {
+    const countText = await actionHelper.getTextByLocator(this.Elements.myJobsButton);
+    const numberOnly = countText.replace(/\D/g, '');
+    if (!numberOnly) {
+        throw new Error(`Count not found in text: ${countText}`);
+    }
+    return parseInt(numberOnly, 10);
+  }
+
+  async validateFirstCardFieldValues(roNumber: string) {
+    const roExpectedOption = ['RO #'];
+    const otherFieldExpectedOptions = ['Car Details', 'Color Code', 'Delivery', 'Paint Hrs.'];
+    const firstCard = await actionHelper.getByLocator(this.Elements.workOrderListCardView, 0);
+    const otherFieldActualOptions = await firstCard.locator(this.Elements.cardViewField).allTextContents();
+    const roActualText = await firstCard.locator('h6').first().textContent();
+    expect(otherFieldActualOptions).toEqual(otherFieldExpectedOptions);
+    expect(roActualText).toContain(roExpectedOption[0] + roNumber);
+  }
+
+  async validatePaintHrsAndDeliveryDateForNewJob(){
+    const paintHrsText = await actionHelper.getTextByLocator(this.Elements.paintHrsText);
+    const paintHrs = Number(paintHrsText?.trim());
+
+    if (isNaN(paintHrs) || paintHrs < 1 || paintHrs > 20) {
+        throw new Error(`Paint Hrs value "${paintHrsText}" is not valid (should be 1-20).`);
+    }
+    const deliveryDateText = await actionHelper.getTextByLocator(this.Elements.deliveryDateText);
+    if (!deliveryDateText || !deliveryDateText.trim()) {
+        throw new Error(`Delivery Date text is missing or empty: "${deliveryDateText}"`);
+    }
+    const [month, day, year] = deliveryDateText.trim().split('/').map(Number);
+    const deliveryDate = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const expectedDeliveryDate = new Date(today);
+    expectedDeliveryDate.setDate(today.getDate() + 7);
+    const formatDate = (date: Date) => 
+        `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+
+    if (formatDate(deliveryDate) !== formatDate(expectedDeliveryDate)) {
+        throw new Error(
+          `Delivery Date "${deliveryDateText}" is not exactly 7 days from today (should be ${formatDate(expectedDeliveryDate)}).`
+        );
+    }
+  }
+
+  async clickOnStartButton(){
+    await actionHelper.clickByLocator(this.Elements.startButton);
+  }
+
+  async assertFormulaSearchResult(expected_text: string){
+    const formulaSearchResultText = await actionHelper.getTextByLocator(this.Elements.formulaSearchResultText);
+    const formulaResultsTextClean = formulaSearchResultText?.trim();
+    if (!formulaResultsTextClean?.startsWith(expected_text)) {
+      throw new Error(`Text should start with "${expected_text}" but found "${formulaResultsTextClean}"`);
     }
   }
 }

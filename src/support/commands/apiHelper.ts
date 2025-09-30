@@ -24,21 +24,22 @@ export default class ApiHelperPage {
 
     // add parameter at the end of the url for get calls. Used for GET and Delete or such methods
     //example https://{{env}}-pmp-data-service.np-mosaic-aks.shwaks.com/IndexQualities/{{quality}}
-    async getRequest(method: string, parameter?: string) {
+    async getRequest(method: string, parameter?: string, params?: Record<string, any>) {
         let data = JSON.stringify('');
         const config: AxiosRequestConfig = {
             method: method,
-            url: this.endpoint + parameter,
+            url: this.endpoint + (parameter || ''),
             data: data,
             headers: {},
+            params: params, // <-- Add this line to support query parameters
             validateStatus: (status: number) => status < 500,
         };
-        console.log(chalk.green("Hitting to: " + config.url))
+        console.log(chalk.green("Hitting to: " + config.url + (params ? ` with params: ${JSON.stringify(params)}` : '')))
         this.response = await axios.request(config);
         return this.response;
     }
 
-    async getRequestWithHeader(method: any, parameter?: string, data_table?: DataTable) {
+    async getRequestWithHeader(method: any, parameter?: string, params?: Record<string, any>, data_table?: DataTable) {
         let data = JSON.stringify('');
         const datatable = data_table.rowsHash() || {};
         //console.log(chalk.green(datatable)
@@ -46,6 +47,7 @@ export default class ApiHelperPage {
             method: method,
             url: this.endpoint + parameter,
             data: data,
+            params: params,
             headers: datatable,
             validateStatus: (status: number) => status < 500,
         };
@@ -55,15 +57,18 @@ export default class ApiHelperPage {
     }
 
     // Mostly for POST, PUT, PATCH calls
-    async postRequest(method: string, data: any) {
+    async postRequest(method: string, data: any, parameter = '', url?: string) {
+        // Configuration for the HTTP request
         let config = {
-            method: method,
-            url: this.endpoint,
-            data: data,
-            headers: { 'Content-Type': 'application/json' },
-            validateStatus: (status: number) => status < 400,
+            method: method, // HTTP method (e.g., POST, PUT, PATCH)
+            url: url ? url : this.endpoint + parameter, // Use provided URL or fallback to this.endpoint
+            data: data, // Payload for the request
+            headers: { 'Content-Type': 'application/json' }, // Default headers for JSON requests
+            validateStatus: (status: number) => status < 400, // Acceptable status codes (<400)
         };
+        // Perform the HTTP request and store the response
         this.response = await axios.request(config);
+        // Return the response object
         return this.response;
     }
 
@@ -219,13 +224,13 @@ export default class ApiHelperPage {
             // Handle errors
             if (error.response) {
                 // Server returned an error (e.g., 401 Unauthorized)
-               console.error(chalk.red('Error response:', error.response.data));
+                console.error(chalk.red('Error response:', error.response.data));
             } else if (error.request) {
                 // No response received (e.g., network error)
-               console.error(chalk.red('Error request:', error.request));
+                console.error(chalk.red('Error request:', error.request));
             } else {
                 // Other errors (e.g., axios setup issue)
-               console.error(chalk.red('Error:', error.message));
+                console.error(chalk.red('Error:', error.message));
             }
         }
     }
