@@ -23,14 +23,18 @@ export default class CreateBatchPage {
     formulaName: "//div[@class='MuiBox-root mui-45mq27']//h6[1]",
     formulaNumber: "//div[@class='MuiBox-root mui-45mq27']//h6[2]",
     product: "//div[@class='MuiBox-root mui-45mq27']//h6[3]",
-    mixRatio: "//label[@id='«r2»-label']",
+    mixRatioInput: "#mix-ratio-outlined-input",
     totalAmounttoMix: "[type='number']",
     amount: "//label[@id='«r5»-label']",
-    unitOfMeasure: "uom-icon-button", // testId
-
-    mixHistorySidebar: '//a[@aria-label="Mix History"]//*[name()="svg"]',
-    mixHistoryHeading: "//h1[normalize-space()='Mix History']"
-
+    unitOfMeasure: "uom-icon-button", // testI
+    //Mix history Page fields
+    mixHistorySidebar: 'span.gcp-sidebar-item[aria-label="Mix History"]',
+    mixHistoryHeading: "//h1[normalize-space()='Mix History']",
+    batchColumn: ".MuiDataGrid-row > [data-field='batchNumber']",
+    actionsColumn: ".MuiDataGrid-row > [data-field='actions']",
+    actionsMenu: ".MuiMenu-paper.mui-d1xm6m",
+    actionsButton: '.MuiDataGrid-row > [data-field="actions"] button',
+    mixMoreButton: 'img[alt="Mix More"]',
   };
 
   async getElements() {
@@ -81,7 +85,12 @@ export default class CreateBatchPage {
 
   async verifyMixBatchFields(field, exp_text) {
     await assertHelper.toBeVisible(this.Elements[field]);
-    await assertHelper.toHaveText(this.Elements[field], exp_text);
+    await assertHelper.toHaveText(this.Elements[field],exp_text);
+  }
+
+  async verifyMixBatchInputFields(field) {
+    await assertHelper.toBeVisible(this.Elements[field]);
+    return await actionHelper.getInputValueByLocator(this.Elements[field]);
   }
 
   async verifyusermenuOptions() {
@@ -117,7 +126,29 @@ export default class CreateBatchPage {
   }
 
   async clickMixHistory() {
-    await this.page.click(this.Elements.mixHistorySidebar);
+    await actionHelper.clickByLocator(this.Elements.mixHistorySidebar);
   }
 
+  async clickActionsByBatchNumber(batch_number: string) {
+    // const locator = this.Elements.mixHistoryActionsByFormula(formulaNumber);
+    await this.page.waitForTimeout(2000);
+    const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
+    await actionHelper.clickByLocator(this.Elements.actionsButton, rowIndex);
+  }
+
+  async verifyActionsMenuOptions() {
+    const expectedOptions = ['View Batch Details', 'View Label'];
+    const menuText = await actionHelper.getTextByLocator(this.Elements.actionsMenu);
+    const actualOptions = menuText
+     ? menuText.split(/(?=View )/).map(option => option.trim()).filter(Boolean)
+      : [];
+    expect(actualOptions).toEqual(expectedOptions);
+    await actionHelper.pressKeyboard("Escape");
+  }
+
+  async clickMixMoreByBatchNumber(batch_number: string) {
+    await this.page.waitForTimeout(2000);
+    const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
+    await actionHelper.clickByLocator(this.Elements.mixMoreButton, rowIndex);
+  }
 }

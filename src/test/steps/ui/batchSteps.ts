@@ -1,5 +1,6 @@
 import { Then, When } from "@cucumber/cucumber";
 import { actionHelper, assertHelper, createBatchPage, searchPage } from "../../../support/commands/getPages";
+import { expect } from "@playwright/test";
 
 Then('I click Mix Batch button', async function () {
   await createBatchPage.clickMakeBatch();
@@ -23,7 +24,7 @@ Then('I validate {string} field to be {string} on create batch', async function 
   // can be used for individual field validation This method uses Locator.
   //example: 'formulaName', 'BARCELONA RED MET.'
   await createBatchPage.verifyMixBatchFields(fields, exp_text);
-})
+});
 
 When('I click on Cody Painter user icon on right corner side', async function () {
   await createBatchPage.selectCodyPainterUserMenu();
@@ -31,29 +32,29 @@ When('I click on Cody Painter user icon on right corner side', async function ()
 
 Then('I should see user menu options are My Profile, Support, Language, Logout', async function () {
   await createBatchPage.verifyusermenuOptions();
-})
+});
 
 Then('I add Total Amount to Mix {int}', async function (int: number) {
   await createBatchPage.addTotalAmountToMix(int);
-})
+});
 
 Then('I make batch of {int} and {string}', async function (int: number, uom: string) {
   await createBatchPage.addTotalAmountToMix(int);
   await createBatchPage.selectUOM(uom);
   await createBatchPage.clickMakeBatch();
-})
+});
 
 Then('I select UOM as {string}', async function (uom: string) {
   await createBatchPage.selectUOM(uom);
-})
+});
 
 Then('I should see {string} for the formula {string}', async function (status: string, ufn: string) {
   await createBatchPage.verifyCompletedMix(status, ufn);
-})
+});
 
 Then('I save the batch id', async function () {
   await createBatchPage.saveBatchId();
-})
+});
 
 Then('I should be seeing the following formula details on Create Batch page', async function (data) {
   //use to validate formula fields on create batch page based on Role and using for datatable
@@ -64,11 +65,11 @@ Then('I should be seeing the following formula details on Create Batch page', as
     // Assuming the key is 'details', adjust if your key is different
     await assertHelper.alertDialogHeading('heading', detail.details, detail.details);
   }
-})
+});
 
 When('I choose {string} from user menu', async function (s: string) {
   await createBatchPage.clickLogout();
-})
+});
 
 When('I choose "Mix History" from the sidebar', async function () {
   await createBatchPage.clickMixHistory();
@@ -76,4 +77,33 @@ When('I choose "Mix History" from the sidebar', async function () {
 
 When('I click on Mix A Batch button', async function () {
   await createBatchPage.clickMixABatch();
-})
+});
+
+When('I click Actions on {string} complete batch', async function (batch_number: string) {
+  await createBatchPage.clickActionsByBatchNumber(batch_number);
+});
+
+Then('I should see options are View Batch Details and View Label', async () => {
+  await createBatchPage.verifyActionsMenuOptions();
+});
+
+
+When('I click on mix more on {string} complete batch', async function (batch_number: string) {
+  await createBatchPage.clickMixMoreByBatchNumber(batch_number);
+});
+
+Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function (mixRatio: string) {
+  await actionHelper.customWait(5);
+  await assertHelper.toContainURL('batch/create');
+  console.log('URL contains batch/create');
+  const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
+  expect(mixRatioValue).toBe(mixRatio);
+});
+
+Then('I am navigated to the create batch page with the formula populated with mix ratio {string} and RO {string}', async function (mixRatio: string, expectedRO: string) {
+  await actionHelper.customWait(5);
+  await assertHelper.toContainURL('batch/create');
+  await assertHelper.toContainURL(expectedRO);
+  const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
+  expect(mixRatioValue).toBe(mixRatio);
+});
