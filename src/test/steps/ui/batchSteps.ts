@@ -1,4 +1,4 @@
-import { Then, When } from "@cucumber/cucumber";
+import { DataTable, Then, When } from "@cucumber/cucumber";
 import { actionHelper, assertHelper, createBatchPage, searchPage } from "../../../support/commands/getPages";
 import { expect } from "@playwright/test";
 
@@ -71,7 +71,7 @@ When('I choose {string} from user menu', async function (s: string) {
   await createBatchPage.clickLogout();
 });
 
-When('I choose "Mix History" from the sidebar', async function () {
+When('I choose Mix History from the sidebar', async function () {
   await createBatchPage.clickMixHistory();
 });
 
@@ -83,10 +83,14 @@ When('I click Actions on {string} complete batch', async function (batch_number:
   await createBatchPage.clickActionsByBatchNumber(batch_number);
 });
 
-Then('I should see options are View Batch Details and View Label', async () => {
-  await createBatchPage.verifyActionsMenuOptions();
-});
+Then('I should be seeing following options on Batch page', async (data: DataTable) => {
+  const expectedOptions = data.hashes();
+  for (const option of expectedOptions) {
+    await assertHelper.toBeVisibleByRole('menuitem', option.Options);
+  }
+  await actionHelper.pressKeyboard("Escape");
 
+});
 
 When('I click on mix more on {string} complete batch', async function (batch_number: string) {
   await createBatchPage.clickMixMoreByBatchNumber(batch_number);
@@ -102,8 +106,17 @@ Then('I am navigated to the create batch page with the formula populated with mi
 
 Then('I am navigated to the create batch page with the formula populated with mix ratio {string} and RO {string}', async function (mixRatio: string, expectedRO: string) {
   await actionHelper.customWait(5);
+  // TO DO- API calls are not fully implemented -once process API works we can use below statement
+  // await actionHelper.waitForBffResponse("batch/create",'POST',200,1000); 
   await assertHelper.toContainURL('batch/create');
   await assertHelper.toContainURL(expectedRO);
   const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
   expect(mixRatioValue).toBe(mixRatio);
+});
+
+Then('I should be seeing following buttons on Batch page', async function (data: DataTable) {
+  const expectedButtons = data.hashes()
+  for (const buttonText of expectedButtons) {
+    await assertHelper.toBeVisibleByRole('button', buttonText.Buttons);
+  }
 });

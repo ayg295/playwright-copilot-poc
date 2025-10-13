@@ -131,23 +131,13 @@ export default class CreateBatchPage {
 
   async clickActionsByBatchNumber(batch_number: string) {
     // const locator = this.Elements.mixHistoryActionsByFormula(formulaNumber);
-    await this.page.waitForTimeout(2000);
+    await actionHelper.waitForSelector(this.Elements.batchColumn);
     const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
     await actionHelper.clickByLocator(this.Elements.actionsButton, rowIndex);
   }
 
-  async verifyActionsMenuOptions() {
-    const expectedOptions = ['View Batch Details', 'View Label'];
-    const menuText = await actionHelper.getTextByLocator(this.Elements.actionsMenu);
-    const actualOptions = menuText
-     ? menuText.split(/(?=View )/).map(option => option.trim()).filter(Boolean)
-      : [];
-    expect(actualOptions).toEqual(expectedOptions);
-    await actionHelper.pressKeyboard("Escape");
-  }
-
   async clickMixMoreByBatchNumber(batch_number: string) {
-    await this.page.waitForTimeout(2000);
+    await actionHelper.waitForSelector(this.Elements.batchColumn);
     const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
     await actionHelper.clickByLocator(this.Elements.mixMoreButton, rowIndex);
   }
