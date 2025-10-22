@@ -109,3 +109,18 @@ When('I click on start button', async function (){
 Then('I should see formula search results screen with header {string}', async function (formulaSearchResult: string){
     await dashboardPage.assertFormulaSearchResult(formulaSearchResult);
 });
+
+When('I click on edit work order card view button', async function () {
+    await dashboardPage.clickOnEditWorkOrderCardViewButton();
+});   
+
+Then('I {string} see new work order created with the given RO number', async function (shouldOrShouldNot: string) {
+  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresent(this.roNumber);
+
+  if (shouldOrShouldNot === 'should') {
+    expect(presentOrNot, `Work Order with RO number ${this.roNumber} not found`).toBeTruthy();
+  } else if (shouldOrShouldNot === 'should not') {
+    expect(presentOrNot, `Work Order with RO number ${this.roNumber} was found`).toBeFalsy();
+  }
+});

@@ -17,6 +17,7 @@ import LoginPage from "../pageObject/uiPage/loginPage";
 import DashboardPage from "../pageObject/uiPage/dashboardPage";
 import SearchPageOld from "../../archive/searchPageOld";
 import NewJobDrawerPage from "../pageObject/uiPage/newJobDrawerPage";
+import EditJobDrawerPage from "../pageObject/uiPage/editJobDrawerPage";
 import OrderManagementApiPage from "../pageObject/apiPage/orderManagementApiPage";
 //import AccessibilityHelper from "../../wrapper/accessibilityHelper";
 
@@ -36,6 +37,7 @@ let settingsPage: SettingsPage;
 let searchPageOld: SearchPageOld;
 let dashboardPage: DashboardPage;
 let newJobDrawerPage: NewJobDrawerPage;
+let editJobDrawerPage: EditJobDrawerPage;
 
 
 // API
@@ -74,8 +76,9 @@ export const setCurrPage = (page) => {
     favoritesPage = new FavoritesPage(page)
     settingsPage = new SettingsPage(page)
     searchPageOld = new SearchPageOld(page)
-    dashboardPage=new DashboardPage(page)
-    newJobDrawerPage=new NewJobDrawerPage(page)
+    dashboardPage = new DashboardPage(page)
+    newJobDrawerPage = new NewJobDrawerPage(page)
+    editJobDrawerPage = new EditJobDrawerPage(page)
     //axePage = new AccessibilityHelper(page)
 
     // API Pages //
@@ -108,5 +111,6 @@ export {
     settingsPage,
     searchPageOld,
     dashboardPage,
-    newJobDrawerPage
+    newJobDrawerPage,
+    editJobDrawerPage,
 };

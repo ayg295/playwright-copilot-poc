@@ -2,7 +2,7 @@ import { Page } from "@playwright/test";
 import { actionHelper } from "../../commands/getPages";
 import { assertHelper } from "../../commands/getPages";
 
-export default class DashboardPage {
+export default class NewJobDrawerPages {
   page: Page;
 
   constructor(page: Page) {

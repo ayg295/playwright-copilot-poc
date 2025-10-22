@@ -22,6 +22,7 @@ export default class DashboardPage {
     myJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("My Jobs")',
     unassignedJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("Unassigned Jobs")',
     startButton: 'text="START"',
+    editWorkOrderCardViewButton: 'div[class*="work-order-table_cardActions"] div',
     //text
     painterHubText: 'text="Painter Hub"',
     painterHubParagraph: 'p.MuiTypography-root.MuiTypography-body1.mui-1hw2ll9',
@@ -44,6 +45,8 @@ export default class DashboardPage {
     cardViewField: 'p[class*="work-order-table_cardHeader"]',
     defaultWorkOrderCountField: '[aria-haspopup="listbox"]',
     formulaSearchResultText: 'h1[class*="page-title_header"]',
+    repairOrderText: 'text="Repair Order:"',
+    roNumberColumnSelector: '[class*="MuiTableBody-root"] tr td:nth-child(3)',
     //sidebar
     dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]'
   }
@@ -144,6 +147,7 @@ export default class DashboardPage {
   }
 
   async clickOnClosedJobsButton(){
+    await actionHelper.waitforLoadPage();
     await actionHelper.waitForSelector(this.Elements.closedJobsButton);
     await actionHelper.clickByLocator(this.Elements.closedJobsButton);
   }
@@ -176,11 +180,13 @@ export default class DashboardPage {
   }
 
   async clickOnMyJobsButton(){
+    await actionHelper.waitforLoadPage();
     await actionHelper.waitForSelector(this.Elements.myJobsButton);
-    await actionHelper.clickByLocator(this.Elements.myJobsButton);
+      await actionHelper.clickByLocator(this.Elements.myJobsButton);
   }
 
   async clickOnUnassignedJobsButton(){
+    await actionHelper.waitforLoadPage();
     await actionHelper.waitForSelector(this.Elements.unassignedJobsButton);
     await actionHelper.clickByLocator(this.Elements.unassignedJobsButton);
   }
@@ -241,5 +247,25 @@ export default class DashboardPage {
     if (!formulaResultsTextClean?.startsWith(expected_text)) {
       throw new Error(`Text should start with "${expected_text}" but found "${formulaResultsTextClean}"`);
     }
+  }
+
+  async clickOnEditWorkOrderCardViewButton(){
+    await actionHelper.clickByLocator(this.Elements.editWorkOrderCardViewButton, 0);
+    await actionHelper.waitForSelector(this.Elements.repairOrderText);
+  }
+
+  async isWorkOrderWithRONumberPresent(roNumber: string): Promise<boolean> {
+    await actionHelper.customWait(1);
+
+    const columnLocator = await this.page.locator(this.Elements.roNumberColumnSelector);
+    const rowCount = await columnLocator.count();
+
+    for (let i = 0; i < rowCount; i++) {
+      const roNumberText = await actionHelper.getTextByLocator(this.Elements.roNumberColumnSelector, i, 3000);
+      if ((roNumberText ?? '').trim().toLowerCase() === roNumber.trim().toLowerCase()) {
+        return true;
+      }
+    }
+    return false;
   }
 }

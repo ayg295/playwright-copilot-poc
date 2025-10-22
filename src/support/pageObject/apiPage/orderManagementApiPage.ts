@@ -5,8 +5,11 @@ export default class OrderManagementApiPage {
   private organizationId: string;
  
   constructor() {
-    this.organizationId = process.env.NapaOrganizationId;
+  if (!process.env.NapaOrganizationId) {
+    throw new Error("Environment variable 'NapaOrganizationId' is required but not set.");
   }
+  this.organizationId = process.env.NapaOrganizationId;
+}
  
   /**
    * Fetches the workOrderId for a given RO number.
@@ -73,6 +76,67 @@ export default class OrderManagementApiPage {
     if (deleteResponse.status() !== 200) {
       throw new Error(`Delete failed with status ${deleteResponse.status()}`);
     }
+  }
+
+   /**
+   * Build a default work order payload.
+   */
+  buildDefaultWorkOrder(custom?: Partial<any>) {
+  const CODY_PAINTER_INFO = {
+    name: "Cody Painter",
+    uid: "a5ee8e1636b44ab19b5619e9c1b75727",
+    email: "cody.painter@mailinator.com"
+  };
+
+  const defaultOrder = {
+    orderNumber: Math.floor(Math.random() * 900000 + 100000).toString(),
+    organizationId: this.organizationId,
+    vehicle: {
+      make: "Hyundai",
+      model: "Venue",
+      year: "1995",
+      colorCode: "White",
+      last8VinNumber: "12345678"
+    },
+    assignedUsers: [{ ...CODY_PAINTER_INFO }],
+    userInfo: { ...CODY_PAINTER_INFO },
+    customerName: "abc",
+    status: "OPEN",
+    businessDivision: "AUTOMOTIVE",
+    type: "REPAIR_ORDER",
+    applicationName: ["MSO_PAINTERS_HUB"]
+  };
+  return { ...defaultOrder, ...(custom ?? {}) };
+}
+
+  /**
+  * Creates a new work order.
+  * Returns the response work order object, generated RO number and payload for order number.
+  */
+  async createWorkOrder(
+  request: APIRequestContext, 
+  workOrderPayload?: any): 
+    Promise<{ workOrder: any, roNumber: string }> {
+    const payload = workOrderPayload ?? this.buildDefaultWorkOrder();
+
+    payload.organizationId ??= this.organizationId;
+    payload.orderNumber ??= Math.floor(Math.random() * 900000 + 100000).toString();
+
+    const response = await request.post(
+      `${process.env.WorkOrderAPIUrl}/api/v1/work-order`,
+      {
+        headers: { 'Content-Type': 'application/json' },
+        data: payload,
+      }
+    );
+    if (response.status() !== 201 && response.status() !== 200) {
+    const errorBody = await response.text();
+    console.error("Payload sent:", JSON.stringify(payload, null, 2));
+    throw new Error(`Work order creation failed: HTTP ${response.status()} | ${errorBody}`);
+    }
+    const workOrder = await response.json();
+    console.log(chalk.green(`Created work order with RO: ${payload.orderNumber}`));
+    return { workOrder, roNumber: payload.orderNumber };
   }
 }
  

@@ -108,6 +108,18 @@ After({ tags: "@deleteWorkOrder" }, async function () {
   }
 });
 
+Before({ tags: "@createWorkOrder" }, async function () {
+  const apiRequestContext = await request.newContext({ ignoreHTTPSErrors: true });
+
+  const { workOrder, roNumber } = await orderManagementApiPage.createWorkOrder(apiRequestContext);
+  this.roNumber = roNumber;
+  this.workOrderId = workOrder.workOrderId || workOrder.id;
+  this.workOrderData = workOrder; 
+  
+  await apiRequestContext.dispose();
+  console.log(chalk.green(`Work order created via API for RO: ${roNumber}`));
+});
+
 // Close browser after all tests
 AfterAll(async function () {
     try {
