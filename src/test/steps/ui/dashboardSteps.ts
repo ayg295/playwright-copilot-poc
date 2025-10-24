@@ -28,8 +28,8 @@ Then('I should see Collision core logo in Painters Hub Application', async funct
     expect(isLogoVisible).toBeTruthy();
 });
 
-Then('The user initials should match the logged-in user name', async function () {
-    await dashboardPage.loggedInUserInitials();
+Then('The user initials should match the logged-in user name {string}', async function (loggedInUserName: string) {
+    await dashboardPage.validateLoggedInUserDetails(loggedInUserName);
 });
 
 Then('I should see 3 job header tabs', async function (){

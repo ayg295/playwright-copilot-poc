@@ -4,7 +4,7 @@ Feature: Dashboard Functionality - Chrome Browser
   Scenario: Collision Core Logo, logged in user initials and 3 work order header tabs
     Given I visit the mso home page
     Then  I should see Collision core logo in Painters Hub Application
-    And   The user initials should match the logged-in user name 
+    And   The user initials should match the logged-in user name "Cody Painter"
     And   I should see 3 job header tabs
 
   Scenario: Default work order will display per page for table and card view

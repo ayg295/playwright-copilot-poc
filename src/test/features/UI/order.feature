@@ -181,6 +181,16 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And   I click on edit work order card view button
     Then  I should see start button 
 
+  @createWorkOrder @deleteWorkOrder
+  Scenario: Work order created is saved beyond a session
+    Given I visit the mso home page
+    When  I click on logout button
+    Then  I should see the login screen
+    When  I am on the Painters Hub login page
+    And   I enter the username "CodyUser" and password "CodyPass"
+    And   I click on table view toggle button
+    Then  I "should" see new work order created with the given RO number
+
 
 
 

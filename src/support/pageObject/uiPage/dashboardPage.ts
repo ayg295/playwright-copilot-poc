@@ -75,12 +75,16 @@ export default class DashboardPage {
     return await assertHelper.isVisible(this.Elements.collisionCoreLogo);
   }
 
-  async loggedInUserInitials() {
-    const userName = await actionHelper.getTextByLocator(this.Elements.loggedInUsernameText);
-    const expectedInitials = userName.split(' ').map(name => name[0]).join('').toUpperCase();
-    const displayedInitials = await actionHelper.getTextByLocator(this.Elements.loggedInUserInitialsText);
-    if (displayedInitials.trim() !== expectedInitials) {
-      throw new Error(`Expected initials "${expectedInitials}", but found "${displayedInitials.trim()}"`);
+  async validateLoggedInUserDetails(expectedFullName: string) {
+    const displayedFullName = (await actionHelper.getTextByLocator(this.Elements.loggedInUsernameText)).trim();
+    if (displayedFullName !== expectedFullName.trim()) {
+      throw new Error(`Expected full name "${expectedFullName}", but found "${displayedFullName}"`);
+    }
+
+    const expectedInitials = displayedFullName.split(' ').map(name => name[0]).join('').toUpperCase();
+    const displayedInitials = (await actionHelper.getTextByLocator(this.Elements.loggedInUserInitialsText)).trim();
+    if (displayedInitials !== expectedInitials) {
+      throw new Error(`Expected initials "${expectedInitials}", but found "${displayedInitials}"`);
     }
   }
 
