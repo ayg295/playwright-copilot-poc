@@ -43,3 +43,28 @@ Then('I should see add new job submit button is {string}', async function (enabl
    const isEnabledOrDisabled = await newJobDrawerPage.isAddNewJobSubmitButtonEnabledOrDisabled(enabledOrDisabled);
    expect(isEnabledOrDisabled).toBeTruthy();
 });
+
+Then('I {string} see RO already exists warning {string}', async function (shouldOrShouldNot: string, roExist_warning: string) {
+  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+  const presentOrNot = await newJobDrawerPage.isRoAlreadyExistsErrorMessagePresent(roExist_warning);
+
+  if (shouldOrShouldNot === 'should') {
+    expect(presentOrNot).toBeTruthy();
+  } else if (shouldOrShouldNot === 'should not') {
+    expect(presentOrNot).toBeFalsy();
+  }
+});
+
+When('I enter the same RO number again', async function () {
+  await newJobDrawerPage.enterRONumber(this.roNumber);
+});
+
+When('I enter a substring of the RO number', async function () {
+  const substring = this.roNumber.substring(0, 4);
+  await newJobDrawerPage.enterRONumber(substring);
+});
+
+When('I enter a superstring of the RO number', async function () {
+  const superstring = this.roNumber + '7';
+  await newJobDrawerPage.enterRONumber(superstring);
+});

@@ -191,7 +191,24 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And   I click on table view toggle button
     Then  I "should" see new work order created with the given RO number
 
-
+  @deleteWorkOrder
+  Scenario: RO already exists warning will display when RO already present in the application
+    Given I visit the mso home page
+    When  I click on add new job button 
+    And   I enter new job details:
+          | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
+          | White     | <RONumber> | Hyundai |  Venue | 1995 | Cody Painter |
+    And   I click on add new job submit button
+    And   I click on add new job button
+    And   I enter the same RO number again
+    Then  I "should" see RO already exists warning "RO already exists."
+    And   I should see add new job submit button is "Disabled"
+    When  I enter a substring of the RO number
+    Then  I "should not" see RO already exists warning "RO already exists."
+    And   I should see add new job submit button is "Enabled"
+    When  I enter a superstring of the RO number
+    Then  I "should not" see RO already exists warning "RO already exists."
+    And   I should see add new job submit button is "Enabled"
 
 
 

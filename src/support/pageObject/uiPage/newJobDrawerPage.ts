@@ -74,4 +74,15 @@ export default class NewJobDrawerPages {
     await actionHelper.waitForSelector(this.Elements.addNewJobCloseButton);
     await actionHelper.clickByLocator(this.Elements.addNewJobCloseButton);
   }
+
+  async isRoAlreadyExistsErrorMessagePresent(ro_already_exists: string){
+    return await assertHelper.isVisibleByText(ro_already_exists);
+  }
+
+  async enterRONumber(roNumber: string) {
+    // Clear the field and enter RO number to test multiple RO combinations.
+    await actionHelper.enterText(this.Elements.roNumberTextbox, '');
+    await actionHelper.enterText(this.Elements.roNumberTextbox, roNumber);
+    await actionHelper.customWait(1); 
+  }
 }

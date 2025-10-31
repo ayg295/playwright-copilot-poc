@@ -1,15 +1,18 @@
 import { APIRequestContext } from '@playwright/test';
 import chalk from 'chalk';
- 
+
 export default class OrderManagementApiPage {
   private organizationId: string;
- 
+
   constructor() {
-  if (!process.env.NapaOrganizationId) {
-    throw new Error("Environment variable 'NapaOrganizationId' is required but not set.");
+    this.organizationId = process.env.NapaOrganizationId;
   }
-  this.organizationId = process.env.NapaOrganizationId;
-}
+
+  validateOrganizationId() {
+    if (!this.organizationId) {
+      throw new Error("Environment variable 'NapaOrganizationId' is required but not set.");
+    }
+  }
  
   /**
    * Fetches the workOrderId for a given RO number.
@@ -21,8 +24,9 @@ export default class OrderManagementApiPage {
     retries: number = 3,
     delayMs: number = 1000
   ): Promise<string | undefined> {
+    this.validateOrganizationId(); 
     roNumber = roNumber.toString().trim();
- 
+
     for (let attempt = 1; attempt <= retries; attempt++) {
       const response = await request.get(
         `${process.env.WorkOrderAPIUrl}/api/v1/work-order/organization/${this.organizationId}`,
@@ -31,19 +35,17 @@ export default class OrderManagementApiPage {
           headers: { 'Content-Type': 'application/json' },
         }
       );
- 
+
       const body = await response.json();
       const workOrders = body._embedded?.work_orders || [];
       const matchedOrder = workOrders.find(
-        (order: any) =>
-          order.orderNumber != null &&
-          order.orderNumber.toString().trim() === roNumber
+        (order: any) => order.orderNumber != null && order.orderNumber.toString().trim() === roNumber
       );
- 
+
       if (matchedOrder) {
         return matchedOrder.workOrderId;
       }
- 
+
       if (attempt < retries) {
         await new Promise((r) => setTimeout(r, delayMs));
       }
@@ -51,17 +53,18 @@ export default class OrderManagementApiPage {
     console.warn(chalk.yellow(`Work order with RO ${roNumber} not found after ${retries} attempts.`));
     return undefined;
   }
- 
+
   /**
    * Deletes a work order by RO number.
    */
   async deleteWorkOrder(request: APIRequestContext, roNumber: string | number): Promise<void> {
+    this.validateOrganizationId(); 
     const workOrderId = await this.getWorkOrderId(request, roNumber);
- 
+
     if (!workOrderId) {
       throw new Error(`No work order ID found for RO: ${roNumber}`);
     }
- 
+
     const deleteResponse = await request.delete(
       `${process.env.WorkOrderAPIUrl}/api/v1/work-order/${workOrderId}`,
       {
@@ -72,51 +75,53 @@ export default class OrderManagementApiPage {
         },
       }
     );
- 
+
     if (deleteResponse.status() !== 200) {
       throw new Error(`Delete failed with status ${deleteResponse.status()}`);
     }
   }
 
-   /**
+  /**
    * Build a default work order payload.
    */
   buildDefaultWorkOrder(custom?: Partial<any>) {
-  const CODY_PAINTER_INFO = {
-    name: "Cody Painter",
-    uid: "a5ee8e1636b44ab19b5619e9c1b75727",
-    email: "cody.painter@mailinator.com"
-  };
+    this.validateOrganizationId(); 
+    const CODY_PAINTER_INFO = {
+      name: "Cody Painter",
+      uid: "a5ee8e1636b44ab19b5619e9c1b75727",
+      email: "cody.painter@mailinator.com"
+    };
 
-  const defaultOrder = {
-    orderNumber: Math.floor(Math.random() * 900000 + 100000).toString(),
-    organizationId: this.organizationId,
-    vehicle: {
-      make: "Hyundai",
-      model: "Venue",
-      year: "1995",
-      colorCode: "White",
-      last8VinNumber: "12345678"
-    },
-    assignedUsers: [{ ...CODY_PAINTER_INFO }],
-    userInfo: { ...CODY_PAINTER_INFO },
-    customerName: "abc",
-    status: "OPEN",
-    businessDivision: "AUTOMOTIVE",
-    type: "REPAIR_ORDER",
-    applicationName: ["MSO_PAINTERS_HUB"]
-  };
-  return { ...defaultOrder, ...(custom ?? {}) };
-}
+    const defaultOrder = {
+      orderNumber: Math.floor(Math.random() * 900000 + 100000).toString(),
+      organizationId: this.organizationId,
+      vehicle: {
+        make: "Hyundai",
+        model: "Venue",
+        year: "1995",
+        colorCode: "White",
+        last8VinNumber: "12345678"
+      },
+      assignedUsers: [{ ...CODY_PAINTER_INFO }],
+      userInfo: { ...CODY_PAINTER_INFO },
+      customerName: "abc",
+      status: "OPEN",
+      businessDivision: "AUTOMOTIVE",
+      type: "REPAIR_ORDER",
+      applicationName: ["MSO_PAINTERS_HUB"]
+    };
+    return { ...defaultOrder, ...(custom ?? {}) };
+  }
 
   /**
   * Creates a new work order.
   * Returns the response work order object, generated RO number and payload for order number.
   */
   async createWorkOrder(
-  request: APIRequestContext, 
-  workOrderPayload?: any): 
-    Promise<{ workOrder: any, roNumber: string }> {
+    request: APIRequestContext,
+    workOrderPayload?: any
+  ): Promise<{ workOrder: any, roNumber: string }> {
+    this.validateOrganizationId(); 
     const payload = workOrderPayload ?? this.buildDefaultWorkOrder();
 
     payload.organizationId ??= this.organizationId;
@@ -129,14 +134,14 @@ export default class OrderManagementApiPage {
         data: payload,
       }
     );
+
     if (response.status() !== 201 && response.status() !== 200) {
-    const errorBody = await response.text();
-    console.error("Payload sent:", JSON.stringify(payload, null, 2));
-    throw new Error(`Work order creation failed: HTTP ${response.status()} | ${errorBody}`);
+      const errorBody = await response.text();
+      console.error("Payload sent:", JSON.stringify(payload, null, 2));
+      throw new Error(`Work order creation failed: HTTP ${response.status()} | ${errorBody}`);
     }
     const workOrder = await response.json();
     console.log(chalk.green(`Created work order with RO: ${payload.orderNumber}`));
     return { workOrder, roNumber: payload.orderNumber };
   }
 }
- 
