@@ -1,4 +1,4 @@
-@mixhistory @complete
+@mixhistory @complete @single
 Feature: MSO Mix History
 #======== Batch ==================================================================
 # Mix History Page to see Open and Closed batches
@@ -32,3 +32,17 @@ Feature: MSO Mix History
       | GO TO DASHBOARD    |
       | MIX MORE           |
       | PRINT BATCH TICKET |
+
+    Scenario: I click on mix batch on open batches tab
+    When I choose Mix History from the sidebar
+    And I click on mix batch on "929239" open batches
+    Then I should see "Completed Mix" for the formula "101958100"
+    Then I should be seeing following buttons on Batch page
+      | Buttons            |
+      | GO TO DASHBOARD    |
+      | MIX MORE           |
+
+    Scenario: I click on edit batch details on open batches tab
+    When I choose Mix History from the sidebar
+    And I click on edit batch details on "929239" open batches
+    Then I am navigated to the create batch page with the formula populated with mix ratio "16 : 16 : 1" 

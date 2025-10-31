@@ -35,6 +35,10 @@ export default class CreateBatchPage {
     actionsMenu: ".MuiMenu-paper.mui-d1xm6m",
     actionsButton: '.MuiDataGrid-row > [data-field="actions"] button',
     mixMoreButton: 'img[alt="Mix More"]',
+    openBatchesTab: '//a[normalize-space()="Open Batches"]',
+    mixBatchButtonOnOpenBatch: '//button[@data-testid="mix-batch-button"]',
+    editBatchDetailsDots: '.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.mui-xz9haa',
+    editBatchDetailsButton: '//span[normalize-space()="Edit Batch Details"]',
   };
 
   async getElements() {
@@ -140,5 +144,20 @@ export default class CreateBatchPage {
     await actionHelper.waitForSelector(this.Elements.batchColumn);
     const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
     await actionHelper.clickByLocator(this.Elements.mixMoreButton, rowIndex);
+  }
+
+  async clickMixBatchByBatchNumber(batch_number: string) {
+    await actionHelper.clickByLocator(this.Elements.openBatchesTab);
+    await actionHelper.waitForSelector(this.Elements.batchColumn);
+    const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
+    await actionHelper.clickByLocator(this.Elements.mixBatchButtonOnOpenBatch, rowIndex);
+  }
+
+  async clickEditBatchDetailsByBatchNumber(batch_number: string) {
+    await actionHelper.clickByLocator(this.Elements.openBatchesTab);
+    await actionHelper.waitForSelector(this.Elements.batchColumn);
+    const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
+    await actionHelper.clickByLocator(this.Elements.editBatchDetailsDots, rowIndex);
+    await actionHelper.clickByLocator(this.Elements.editBatchDetailsButton, rowIndex);
   }
 }

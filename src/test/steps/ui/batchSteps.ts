@@ -120,3 +120,11 @@ Then('I should be seeing following buttons on Batch page', async function (data:
     await assertHelper.toBeVisibleByRole('button', buttonText.Buttons);
   }
 });
+
+When('I click on mix batch on {string} open batches', async function (batch_number: string) {
+  await createBatchPage.clickMixBatchByBatchNumber(batch_number);
+});
+
+When('I click on edit batch details on {string} open batches', async function (batch_number: string) {
+  await createBatchPage.clickEditBatchDetailsByBatchNumber(batch_number);
+});
