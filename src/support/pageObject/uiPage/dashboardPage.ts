@@ -1,6 +1,7 @@
 import { Page, expect } from "@playwright/test";
 import { actionHelper, loginPage } from "../../commands/getPages";
 import { assertHelper } from "../../commands/getPages";
+import chalk from "chalk";
 
 export default class DashboardPage {
   page: Page;
@@ -48,7 +49,10 @@ export default class DashboardPage {
     repairOrderText: 'text="Repair Order:"',
     roNumberColumnSelector: '[class*="MuiTableBody-root"] tr td:nth-child(3)',
     //sidebar
-    dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]'
+    dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]',
+    //mobile responsiveness
+    dashboardMenuItemTitle: (value: string) => `span.gcp-sidebar-item--title:has-text("${value}")`,
+    moreButton: 'span.gcp-sidebar-item--title:has-text("More")',
   }
 
   async clickLogoutButton() {
@@ -272,4 +276,26 @@ export default class DashboardPage {
     }
     return false;
   }
+
+  async dashboardButtonExist(button: string, status: boolean) {
+      const buttonItem = this.Elements.dashboardMenuItemTitle(button);
+      console.log(`Status value is: ${status}`);
+      try {
+         if (status) {
+            // Assert that the button is visible
+            await assertHelper.toBeVisible(buttonItem);
+         }
+         if (!status) {
+            // Assert that the button is not visible
+            await assertHelper.notToBeVisible(buttonItem);
+         }
+      } catch (error: any) {
+         // Log and rethrow error for debugging
+         throw new Error(chalk.red(`Error handling button status for ${button}: ${error.message}`));
+      }
+   }
+
+   async clickMoreButton() {
+      await actionHelper.clickByLocator(this.Elements.moreButton);
+   }
 }

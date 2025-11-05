@@ -89,7 +89,7 @@ export default class CreateBatchPage {
 
   async verifyMixBatchFields(field, exp_text) {
     await assertHelper.toBeVisible(this.Elements[field]);
-    await assertHelper.toHaveText(this.Elements[field],exp_text);
+    await assertHelper.toHaveText(this.Elements[field], exp_text);
   }
 
   async verifyMixBatchInputFields(field) {
@@ -156,8 +156,11 @@ export default class CreateBatchPage {
   async clickEditBatchDetailsByBatchNumber(batch_number: string) {
     await actionHelper.clickByLocator(this.Elements.openBatchesTab);
     await actionHelper.waitForSelector(this.Elements.batchColumn);
-    const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
-    await actionHelper.clickByLocator(this.Elements.editBatchDetailsDots, rowIndex);
-    await actionHelper.clickByLocator(this.Elements.editBatchDetailsButton, rowIndex);
+    // Find the row containing the batch number
+    const rowLocator = this.page.locator(`//tr[td[contains(text(), "${batch_number}")]]`);
+    // Click the dots menu in the row
+    await rowLocator.locator(this.Elements.editBatchDetailsDots).click();
+    // Click the 'Edit Batch Details' button within the row's menu
+    await rowLocator.locator(this.Elements.editBatchDetailsButton).click();
   }
 }
