@@ -8,19 +8,18 @@ export default class SearchPage {
 
     private Elements = {
         //Locator
-        formulaNumber: '.MuiDataGrid-row > [data-field="formulaNumber"]',
+        productQuality: '.MuiDataGrid-row > [data-field="productQuality"]',
         colorName: '.MuiDataGrid-row > [data-field="colorName"]',
-        colorCode: '.MuiDataGrid-row > [data-field="colorCode"]',
         oem: '.MuiDataGrid-row > [data-field="oem"]',
-        publishedDate: '.MuiDataGrid-row > [data-field="publishedDate"]',
-
+        variantDescription: '.MuiDataGrid-row > [data-field="variantDescription"]',
+        coarseness: '.MuiDataGrid-row > [data-field="coarseness"]',
 
         // Buttons
         formulaDetailsButton: /DETAILS/i, // button
         addRepairOrderButton: 'add-repair-order', //data-testid
         removeRepairOrderButton: 'remove-repair-order', //data-testid
         attachRepairOrderButton: /Attach Repair Order/i, //button
-        unattachRepairOrderButton: 'button-remove-repair-order', //data-testid
+        unattachRepairOrderButton: /Yes, Remove RO #/i, //button
         closeFlyoutButton: '[type="button"][name="close"]', //locator
         closeCompareButton: '[type="button"][aria-label="close"]', //locator
         compareButton: /Compare/i, //button
@@ -44,7 +43,8 @@ export default class SearchPage {
         // Headers
         formulaFlyoutHeader: '[class="FormulaDetailsFlyoutBody_formula-details-label__aDplh"]', //locator
         repairOrderHeader: 'repairOrderHeader', //data-testid
-        repairOrderTitle: '[data-testid="repair-order-title"] .MuiBox-root.mui-13tqxrv',//locator
+        repairOrderTitle: '[class="MuiBox-root mui-13tqxrv"]',//locator
+        repairOrderTitleMobile: '[class="MuiBox-root mui-brsa7g"]', //locator
         colorNameTitle: '[class="MuiTypography-root MuiTypography-h6 mui-kqcbhx"]', //"Color Name: BARCELONA RED MET."
         // Misc
         formulaTile: '[class*=MuiCard-root]', //locator
@@ -60,8 +60,8 @@ export default class SearchPage {
         await actionHelper.customWait(2)
     }
 
-    async selectCheckboxByUFN(ufn) {
-        const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.formulaNumber, ufn);
+    async selectCheckboxByColorName(color_name) {
+        const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.colorName, color_name);
         await actionHelper.checkByLocator(this.Elements.compareCheckboxes, rowIndex);
     }
     async selectCompare() {
@@ -97,7 +97,7 @@ export default class SearchPage {
 
     async removeRepairOrder() {
         await actionHelper.clickByTestId(this.Elements.removeRepairOrderButton);
-        await actionHelper.clickByTestId(this.Elements.unattachRepairOrderButton);
+        await actionHelper.clickByRole('button', this.Elements.unattachRepairOrderButton);
     }
 
     async getElements() {
@@ -105,7 +105,7 @@ export default class SearchPage {
     }
 
     async selectDetailsByUFN(ufn) {
-        await this.page.locator(`[data-id="${ufn}"]`).getByRole("button", { name: this.Elements.formulaDetailsButton }).click();
+        await this.page.locator(`[href="/formulas/detail/${ufn}"]`).click();
         await this.page.waitForSelector('[class="gcp-ingredient-table"]', { timeout: 30000 });
         // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
         // await this.page.waitForResponse(response =>
@@ -115,25 +115,30 @@ export default class SearchPage {
         //   { timeout: 15000 }
         // );
     }
+
+    async selectDetailsByUfnTile(ufn) {
+        await this.page.locator(`[href="detail/${ufn}"]`).click();
+        await this.page.waitForSelector('[class="gcp-ingredient-table"]', { timeout: 30000 });
+    }
+
     async formulaResultTable(data_table: DataTable) {
         await actionHelper.waitforLoadPage()
         await assertHelper.toBeVisible((await searchPage.getElements()).formulaResultsGrid);
         const data = data_table.hashes();
         for (let i = 0; i < data.length; i++) {
-            //Get text for formula, color name, colorchip, oem, ufn and product
-            const colorCode = await this.page.locator(this.Elements.colorCode).nth(i).innerText()
+            //Get text for product quality, color name, oem, variant description, and coarseness
+            const productQuality = await this.page.locator(this.Elements.productQuality).nth(i).innerText()
             const colorName = await this.page.locator(this.Elements.colorName).nth(i).innerText()
-            const ufn = await this.page.locator(this.Elements.formulaNumber).nth(i).innerText()
             const oem = await this.page.locator(this.Elements.oem).nth(i).innerText()
-            const publishedDate = await this.page.locator(this.Elements.publishedDate).nth(i).innerText()
+            const variantDescription = await this.page.locator(this.Elements.variantDescription).nth(i).innerText()
+            const coarseness = await this.page.locator(this.Elements.coarseness).nth(i).innerText()
             await this.page.waitForTimeout(500);
-            console.log('[AUT]', "Actual: UFN: " + ufn + " OEM: " + oem + " Published Date: " + publishedDate)
             // Validate expected to actual result data
-            if (data[i]["Color Code"]) { expect(colorCode).toBe(data[i]["Color Code"]); }
+            if (data[i]["Product Quality"]) { expect(productQuality).toBe(data[i]["Product Quality"]); }
             if (data[i]["Color Name"]) { expect(colorName).toBe(data[i]["Color Name"]); }
-            if (data[i]["Formula Number"]) expect(ufn).toBe(data[i]["Formula Number"])
             if (data[i]["OEM"]) { expect(oem.trim()).toBe(data[i]["OEM"]); }
-            if (data[i]["Published Date"]) { expect(publishedDate).toBe(data[i]["Published Date"]); }
+            if (data[i]["Variant"]) { expect(variantDescription.trim()).toBe(data[i]["Variant"]); }
+            if (data[i]["Coarseness"]) { expect(coarseness).toBe(data[i]["Coarseness"]); }
             await actionHelper.waitforLoadPage()
         }
     }

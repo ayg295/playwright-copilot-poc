@@ -1,4 +1,4 @@
-@complete @formula
+@complete @formula @local
 Feature: MSO Formula Search
 #======== Search ==================================================================
 # I search and see formula results
@@ -12,9 +12,10 @@ Feature: MSO Formula Search
     Given I visit the mso home page
     And I click the 'Search' icon on the sidebar
     When I search for 'Test'
+    And I select Formula Result "Detail View"
     Then the formula results should be displayed
-      | Formula Number | Color Name         | Color Code | OEM |
-      |      101958100 | BARCELONA RED MET. |        3R3 |     |
+      | Product Quality                      | Color Name         | OEM    | Variant   | Coarseness |
+      | Ultra 9K® Waterborne Refinish System | BARCELONA RED MET. | Toyota | VARIANT 1 | 1          |
 
   Scenario: I check the tile view
     When I select Formula Result "Tile View"
@@ -22,8 +23,8 @@ Feature: MSO Formula Search
     And I select Formula Result "Detail View"
 
   Scenario: I add a repair order on search results
-    When I add the repair order '1234' from the header
-    Then I should see "Repair Order: 1234" in the repair order header
+    When I add the repair order '12345678' from the header
+    Then I should see "Repair Order: 12345678" in the repair order header
     When I remove the repair order
     Then I should see "Add a Repair Order" in the repair order header
 
@@ -34,7 +35,6 @@ Feature: MSO Formula Search
     And I close the flyout
 
   Scenario: I compare formulas
-    And I select two formulas to compare "101958100" "101936742"
-    When I select compare formula
+    When I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
     Then the compare formula modal should be displayed
     And I close the compare formula modal

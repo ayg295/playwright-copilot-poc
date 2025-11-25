@@ -13,8 +13,7 @@ Feature: MSO Create Batch Mix
     Then the formula results should be displayed
       | Formula Number | Color Name         | Color Code | OEM |
       |      101958100 | BARCELONA RED MET. |        3R3 |     |
-    And I select two formulas to compare "101958100" "101936742"
-    When I select compare formula
+    When I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
     Then the compare formula modal should be displayed
     And I select Mix Batch button on first formula
     And I add Total Amount to Mix 100
