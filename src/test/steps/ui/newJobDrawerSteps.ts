@@ -1,5 +1,5 @@
 import { When, Then } from "@cucumber/cucumber";
-import { newJobDrawerPage } from "../../../support/commands/getPages";
+import { jobDrawerBasePage, newJobDrawerPage } from "../../../support/commands/getPages";
 import { expect } from "playwright/test";
 
 When('I click on add new job submit button', async function () {
@@ -67,4 +67,68 @@ When('I enter a substring of the RO number', async function () {
 When('I enter a superstring of the RO number', async function () {
   const superstring = this.roNumber + '7';
   await newJobDrawerPage.enterRONumber(superstring);
+});
+
+Then('I should see VIN, Paint hrs and delivery date field added to the drawer', async function () {
+  const isDateBoxVisible = await newJobDrawerPage.isDeliveryDateTextboxVisible();
+  const isPaintHrsBoxVisible = await newJobDrawerPage.isPaintHoursTextboxVisible();
+  const isVinBoxVisible = await newJobDrawerPage.isVINTextboxVisible();
+
+  expect(isDateBoxVisible).toBeTruthy();
+  expect(isPaintHrsBoxVisible).toBeTruthy();
+  expect(isVinBoxVisible).toBeTruthy();
+});
+
+Then('RO Number field should have the required attribute', async function () {
+  await newJobDrawerPage.verifyROAsMandatoryField();
+});
+
+When('I enter any random RO number {string}', async function (randomRONumber: string) {
+  await newJobDrawerPage.enterRONumber(randomRONumber);
+});
+
+When('I enter paint hours {string}', async function (paintHrs: string) {
+  await jobDrawerBasePage.enterPaintHrs(paintHrs);
+});
+
+Then('I {string} see the {string} warning message {string}', async function (shouldOrShouldNot: string, warningType: string, warningMessage: string) {
+  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+  let presentOrNot: boolean;
+
+  switch (warningType.toLowerCase()) {
+    case 'paint hours':
+      presentOrNot = await newJobDrawerPage.isPaintHoursWarningMessagePresent(warningMessage);
+      break;
+    case 'delivery date':
+      presentOrNot = await newJobDrawerPage.isDeliveryDateWarningMessagePresent(warningMessage);
+      break;
+    case 'vin':
+      presentOrNot = await newJobDrawerPage.isVinWarningMessagePresent(warningMessage);
+      break;
+    case 'year':
+      presentOrNot = await newJobDrawerPage.isYearWarningMessagePresent(warningMessage);
+      break;  
+    default:
+      throw new Error(`Unknown warning type: ${warningType}`);
+  }
+
+  if (shouldOrShouldNot === 'should') {
+    expect(presentOrNot).toBeTruthy();
+  } else if (shouldOrShouldNot === 'should not') {
+    expect(presentOrNot).toBeFalsy();
+  } else {
+    throw new Error(`Unknown expectation: ${shouldOrShouldNot}`);
+  }
+});
+
+When('I enter delivery date {string}', async function (deliveryDate: string) {
+  await jobDrawerBasePage.enterDeliveryDate(deliveryDate);
+});
+
+When('I enter VIN {string}', async function (vin: string) {
+  await jobDrawerBasePage.enterVIN(vin);
+});
+
+When('I enter year {string}', async function (year: string) {
+  await jobDrawerBasePage.enterYear(year);
 });

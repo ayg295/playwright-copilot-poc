@@ -5,7 +5,6 @@ Feature: Login Functionality - Chrome Browser
     Given I am on the Painters Hub login page
     When  I enter the username "CodyUser" and password "CodyPass"
     Then  user should be signed in successfully
-    And   I should see 'Painter Hub' application name on page header
     When  I click on logout button
     Then  I should see the login screen
 

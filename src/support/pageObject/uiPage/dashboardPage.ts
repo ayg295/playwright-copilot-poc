@@ -18,12 +18,13 @@ export default class DashboardPage {
     cardViewToggleButton: '[value="cards"]',
     tableViewToggleButton: '[value="table"]',
     newJobButton: 'text="NEW JOB"',
-    closedJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("Closed Jobs")',
+    closedJobsButton: '//button[@aria-label="Closed Jobs"]',
     viewDetailsButton: 'text="View Details"',
-    myJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("My Jobs")',
-    unassignedJobsButton: '[class*="WorkOrderTabs_tabLabel"]:has-text("Unassigned Jobs")',
-    startButton: 'text="START"',
-    editWorkOrderCardViewButton: 'div[class*="work-order-table_cardActions"] div',
+    myJobsButton: '//button[@aria-label="My Jobs"]',
+    myJobsCount: '//button[@aria-label="My Jobs"]//span[contains(@class, "WorkOrderTabs_count")]',
+    otherJobsButton: '//button[@aria-label="Unassigned Jobs"]',
+    viewJobButton: 'text="VIEW JOB"',
+    workOrderCardViewLayout: 'div[class*="work-order-table_cardLayout"]',
     //text
     painterHubText: 'text="Painter Hub"',
     painterHubParagraph: 'p.MuiTypography-root.MuiTypography-body1.mui-1hw2ll9',
@@ -45,9 +46,10 @@ export default class DashboardPage {
     deliveryDateText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(8)',
     cardViewField: 'p[class*="work-order-table_cardHeader"]',
     defaultWorkOrderCountField: '[aria-haspopup="listbox"]',
-    formulaSearchResultText: 'h1[class*="page-title_header"]',
-    repairOrderText: 'text="Repair Order:"',
+    orderDetailsText: 'h6:has-text("Order Details")',
+    repairOrderText: 'h4:has(span:has-text("Repair Order:"))',
     roNumberColumnSelector: '[class*="MuiTableBody-root"] tr td:nth-child(3)',
+    editDetailsButton: 'p:has-text("EDIT DETAILS")',
     //sidebar
     dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]',
     //mobile responsiveness
@@ -93,7 +95,7 @@ export default class DashboardPage {
   }
 
   async validateJobHeaderTabsCountAndText() {
-    const expectedHeaders = ['My Jobs', 'Unassigned Jobs', 'Closed Jobs'];
+    const expectedHeaders = ['My Jobs', 'Other Jobs', 'Closed Jobs'];
     const headerElements = this.Elements.workOrderHeader;
     const actualCount = await this.page.locator(headerElements).count();
 
@@ -134,11 +136,14 @@ export default class DashboardPage {
 
   async clickOnCardViewToggleButton() {
     await actionHelper.clickByLocator(this.Elements.cardViewToggleButton);
+    await actionHelper.waitForSelector('.MuiGrid-root');
+    await actionHelper.customWait(1);
   }
 
   async clickOnTableViewToggleButton(){
     await actionHelper.clickByLocator(this.Elements.tableViewToggleButton);
     await actionHelper.waitForSelector('.MuiTableBody-root');
+    await actionHelper.customWait(1);
   }
 
   async assertNoOpenJobsMessage(expected_message:string){
@@ -190,35 +195,45 @@ export default class DashboardPage {
   async clickOnMyJobsButton(){
     await actionHelper.waitforLoadPage();
     await actionHelper.waitForSelector(this.Elements.myJobsButton);
-      await actionHelper.clickByLocator(this.Elements.myJobsButton);
+    await actionHelper.clickByLocator(this.Elements.myJobsButton);
   }
 
-  async clickOnUnassignedJobsButton(){
+  async clickOnOtherJobsButton(){
     await actionHelper.waitforLoadPage();
-    await actionHelper.waitForSelector(this.Elements.unassignedJobsButton);
-    await actionHelper.clickByLocator(this.Elements.unassignedJobsButton);
+    await actionHelper.waitForSelector(this.Elements.otherJobsButton);
+    await actionHelper.clickByLocator(this.Elements.otherJobsButton);
   }
 
-  async getJobCount() {
-    const countText = await actionHelper.getTextByLocator(this.Elements.myJobsButton);
-    const numberOnly = countText.replace(/\D/g, '');
-    if (!numberOnly) {
-        throw new Error(`Count not found in text: ${countText}`);
+  async getJobCount(): Promise<number> {
+    const countText = await actionHelper.getTextByLocator(this.Elements.myJobsCount);
+    const numberString = countText.replace(/[()]/g, '').trim();
+
+    if (!numberString || isNaN(Number(numberString))) {
+        throw new Error(`Count not found or not a number in text: ${countText}`);
     }
-    return parseInt(numberOnly, 10);
+    return Number(numberString);
   }
 
   async validateFirstCardFieldValues(roNumber: string) {
-    const roExpectedOption = ['RO #'];
-    const otherFieldExpectedOptions = ['Car Details', 'Color Code', 'Delivery', 'Paint Hrs.'];
+    const expectedOtherFields = ['Car Details', 'Color Code', 'Delivery', 'Paint Hrs.'];
+    await actionHelper.customWait(2);
     const firstCard = await actionHelper.getByLocator(this.Elements.workOrderListCardView, 0);
-    const otherFieldActualOptions = await firstCard.locator(this.Elements.cardViewField).allTextContents();
-    const roActualText = await firstCard.locator('h6').first().textContent();
-    expect(otherFieldActualOptions).toEqual(otherFieldExpectedOptions);
-    expect(roActualText).toContain(roExpectedOption[0] + roNumber);
+    const actualOtherFields = await firstCard.locator(this.Elements.cardViewField).allTextContents();
+    const [roLabel, roValue] = await firstCard
+      .locator('h6')
+      .first()
+      .evaluate(node =>
+      Array.from(node.childNodes)
+      .filter(n => n.nodeType === Node.TEXT_NODE)
+      .map(n => n.textContent?.trim())
+      .filter(Boolean));
+
+    expect(roLabel).toBe('RO #');
+    expect(roValue).toBe(roNumber);
+    expect(actualOtherFields).toEqual(expectedOtherFields);
   }
 
-  async validatePaintHrsAndDeliveryDateForNewJob(){
+  async validatePaintHrsAndDeliveryDateInDashboardPage(){
     const paintHrsText = await actionHelper.getTextByLocator(this.Elements.paintHrsText);
     const paintHrs = Number(paintHrsText?.trim());
 
@@ -245,20 +260,22 @@ export default class DashboardPage {
     }
   }
 
-  async clickOnStartButton(){
-    await actionHelper.clickByLocator(this.Elements.startButton);
+  async clickOnViewJobButton(){
+    await actionHelper.clickByLocator(this.Elements.viewJobButton);
   }
 
-  async assertFormulaSearchResult(expected_text: string){
-    const formulaSearchResultText = await actionHelper.getTextByLocator(this.Elements.formulaSearchResultText);
-    const formulaResultsTextClean = formulaSearchResultText?.trim();
-    if (!formulaResultsTextClean?.startsWith(expected_text)) {
-      throw new Error(`Text should start with "${expected_text}" but found "${formulaResultsTextClean}"`);
+  async assertOrderDetailsText(expected_text: string){
+    const orderDetailsText = await actionHelper.getTextByLocator(this.Elements.orderDetailsText);
+    const orderDetailsTextClean = orderDetailsText?.trim();
+    if (!orderDetailsTextClean?.startsWith(expected_text)) {
+      throw new Error(`Text should start with "${expected_text}" but found "${orderDetailsTextClean}"`);
     }
   }
 
   async clickOnEditWorkOrderCardViewButton(){
-    await actionHelper.clickByLocator(this.Elements.editWorkOrderCardViewButton, 0);
+    await actionHelper.clickByLocator(this.Elements.workOrderCardViewLayout, 0);
+    await actionHelper.waitForSelector(this.Elements.orderDetailsText);
+    await actionHelper.clickByLocator(this.Elements.editDetailsButton);
     await actionHelper.waitForSelector(this.Elements.repairOrderText);
   }
 

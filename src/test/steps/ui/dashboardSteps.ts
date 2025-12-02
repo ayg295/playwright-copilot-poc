@@ -19,10 +19,6 @@ When('I click on table view toggle button', async function () {
     await dashboardPage.clickOnTableViewToggleButton();
 });
 
-Then('I should see {string} application name on page header', async function (application_name: string) {
-    await dashboardPage.assertPainterHubApplicationName(application_name);
-});
-
 Then('I should see Collision core logo in Painters Hub Application', async function () {
     const isLogoVisible = await dashboardPage.isCollisionCoreLogoVisible();
     expect(isLogoVisible).toBeTruthy();
@@ -48,8 +44,8 @@ When('I click on my jobs button', async function () {
     await dashboardPage.clickOnMyJobsButton();
 });
 
-When('I click on unassigned jobs button', async function () {
-    await dashboardPage.clickOnUnassignedJobsButton();
+When('I click on other jobs button', async function () {
+    await dashboardPage.clickOnOtherJobsButton();
 });
 
 When('I click on closed jobs button', async function () {
@@ -99,15 +95,15 @@ Then('I should see RO number along with other fields in every card layout', asyn
 });
 
 Then('I should see delivery date and paint hrs for the new job created', async function () {
-    await dashboardPage.validatePaintHrsAndDeliveryDateForNewJob();
+    await dashboardPage.validatePaintHrsAndDeliveryDateInDashboardPage();
 });
 
-When('I click on start button', async function (){
-    await dashboardPage.clickOnStartButton();
+When('I click on view job button', async function (){
+    await dashboardPage.clickOnViewJobButton();
 });
 
-Then('I should see formula search results screen with header {string}', async function (formulaSearchResult: string){
-    await dashboardPage.assertFormulaSearchResult(formulaSearchResult);
+Then('I should see job order details screen {string}', async function (orderDetailsText: string){
+    await dashboardPage.assertOrderDetailsText(orderDetailsText);
 });
 
 When('I click on edit work order card view button', async function () {

@@ -28,15 +28,3 @@ Then('I should see job details auto-populated:', async function (dataTable) {
   const expected = dataTable.hashes()[0];
   await editJobDrawerPage.validateEditJobAutoPopulatedValues(expected);
 });
-
-Then('Delivery Date should default to current date plus 7 days', async function () {
-  await editJobDrawerPage.assertDeliveryDateIsCurrentPlusSevenDays();
-});
-
-When('I store the Delivery Date as baseline', async function () {
-  this.deliveryDateBaseline = await editJobDrawerPage.getDeliveryDateInputValue();
-});
-
-Then('Delivery Date should not change from baseline', async function () {
-  await editJobDrawerPage.assertDeliveryDateEquals(this.deliveryDateBaseline);
-});

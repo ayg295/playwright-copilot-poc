@@ -1,31 +1,26 @@
-import { Page } from "@playwright/test";
-import { actionHelper } from "../../commands/getPages";
+import { Page, expect } from "@playwright/test";
+import { actionHelper, jobDrawerBasePage } from "../../commands/getPages";
 import { assertHelper } from "../../commands/getPages";
+import JobDrawerBasePage from "./jobDrawerBasePage";
 
 export default class NewJobDrawerPages {
   page: Page;
+  basePage: JobDrawerBasePage;
 
   constructor(page: Page) {
     this.page = page;
+    this.basePage = new JobDrawerBasePage(page);
   }
 
   private Elements = {
     //button
     addNewJobCloseButton: '//h4[text()="Add a New Job"]/following-sibling::button',
-    addNewJobSubmitButton: '[role="form"] [type="submit"]',
+    addNewJobSubmitButton: '[aria-label*="Work Order Form"] [type="submit"]',
     //text
     addNewJobText: 'text="Add a New Job"',
     roNumberTextbox: '//label[text()="RO Number"]/following-sibling::div/input',
-    colorCodeTextbox: '//label[text()="Color Code"]/following-sibling::div/input',
-    makeTextbox: '//label[text()="Make"]/following-sibling::div/input',
-    modelTextbox: '//label[text()="Model"]/following-sibling::div/input',
-    yearTextbox: '//label[text()="Year"]/following-sibling::div/input',
     roNumberWarningMessage: '//label[text()="RO Number"]/following-sibling::p',
     yearWarningMessage: '//label[text()="Year"]/following-sibling::p',
-    assignPainterDropdown: '//label[contains(text(),"Assgn. Painter")]/following-sibling::div//div[@role="combobox"]',
-    painterDropdownMenu: 'div.MuiPopover-paper ul[role="listbox"]',
-    painterDropdownOptions: 'div.MuiPopover-paper ul[role="listbox"] > li[role="option"]',
-    painterDropdownOption: (value: string) => `li[role="option"][data-value="${value}"]`,
   }
 
   async verifyAddNewJobHeaderText(expected_text: string){
@@ -35,13 +30,11 @@ export default class NewJobDrawerPages {
   async fillJobDetails(jobDetail: { [key: string]: string }) {
     await actionHelper.enterText(this.Elements.roNumberTextbox, jobDetail['RONumber']);
     await actionHelper.customWait(3);
-    await actionHelper.clickByLocator(this.Elements.assignPainterDropdown);
-    await actionHelper.waitForSelector(this.Elements.painterDropdownMenu, 30000);
-    await actionHelper.clickByLocator(this.Elements.painterDropdownOption(jobDetail['Assignee']));
-    await actionHelper.enterText(this.Elements.colorCodeTextbox, jobDetail['ColorCode']);
-    await actionHelper.enterText(this.Elements.makeTextbox, jobDetail['Make']);
-    await actionHelper.enterText(this.Elements.modelTextbox, jobDetail['Model']);
-    await actionHelper.enterText(this.Elements.yearTextbox, jobDetail['Year']);
+    await jobDrawerBasePage.enterPainter(jobDetail['Assignee']);
+    await jobDrawerBasePage.enterColorCode(jobDetail['ColorCode']);
+    await jobDrawerBasePage.enterMake(jobDetail['Make']);
+    await jobDrawerBasePage.enterModel(jobDetail['Model']);
+    await jobDrawerBasePage.enterYear(jobDetail['Year']);
   }
 
   async assertRONumberWarningMessage(expected_text: string){
@@ -84,5 +77,55 @@ export default class NewJobDrawerPages {
     await actionHelper.enterText(this.Elements.roNumberTextbox, '');
     await actionHelper.enterText(this.Elements.roNumberTextbox, roNumber);
     await actionHelper.customWait(1); 
+  }
+
+  async isDateInRange(dateStr) {
+    // Input expected in 'MM/DD/YYYY' format
+    const userDate = new Date(dateStr);
+    const today = new Date();
+    const oneYearAgo = new Date(today);
+    const oneYearAhead = new Date(today);
+    oneYearAgo.setFullYear(today.getFullYear() - 1);
+    oneYearAhead.setFullYear(today.getFullYear() + 1);
+
+    userDate.setHours(0,0,0,0);
+    oneYearAgo.setHours(0,0,0,0);
+    oneYearAhead.setHours(0,0,0,0);
+
+    return userDate >= oneYearAgo && userDate <= oneYearAhead;
+  }
+
+  async isDeliveryDateTextboxVisible() {
+    return await assertHelper.isVisible(this.basePage.Elements.deliveryDateTextbox);
+  }
+
+  async isPaintHoursTextboxVisible() {
+    return await assertHelper.isVisible(this.basePage.Elements.paintHoursTextbox);
+  }
+
+  async isVINTextboxVisible() {
+    return await assertHelper.isVisible(this.basePage.Elements.vinNumberTextbox);
+  }
+
+  async verifyROAsMandatoryField(){
+    const roInput = await actionHelper.getByLocator(this.Elements.roNumberTextbox);
+    const isRequired = await roInput.getAttribute('required');
+    expect(isRequired).not.toBeNull();
+  }
+
+  async isPaintHoursWarningMessagePresent(paintHours_warning: string){
+    return await assertHelper.isVisibleByText(paintHours_warning);
+  }
+
+  async isDeliveryDateWarningMessagePresent(deliverydate_warning: string){
+    return await assertHelper.isVisibleByText(deliverydate_warning);
+  }
+
+  async isVinWarningMessagePresent(vin_warning: string){
+    return await assertHelper.isVisibleByText(vin_warning);
+  }
+
+  async isYearWarningMessagePresent(year_warning: string){
+    return await assertHelper.isVisibleByText(year_warning);
   }
 }

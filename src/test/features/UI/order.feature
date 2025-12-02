@@ -7,10 +7,10 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And   I enter new job details:
           | ColorCode | RONumber | Make    |  Model | Year | Assignee     |
           | White     | 675gyyc  | Hyundai |  Venue | ty67 | Cody Painter |
-    Then  I should see warnings for RONumber "RO Number must be numeric" 
-    And   I should see warnings for year "Year must be a 4-digit number or empty"
+    Then  I should see warnings for RONumber "Valid input: Numeric only" 
+    And   I should see warnings for year "Valid input: 4-digit number"
 
-  Scenario: 'ADD NEW JOB' button will be disabled/grayed out until all the work order details filled as expected
+   Scenario: 'ADD NEW JOB' button will be disabled/grayed out until all the work order details filled as expected
     Given I visit the mso home page
     When  I click on add new job button
     Then  I should see add new job submit button is "Disabled"
@@ -52,14 +52,14 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Then  I "should not" see new work order created with the given RO number
 
   @deleteWorkOrder
-  Scenario: Unassigned work order will display in unassigned work order tabs
+  Scenario: Other work order will display in Other work order tabs
     Given I visit the mso home page
     When  I click on add new job button
     And   I enter new job details:
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | (Unassigned) |
     And   I click on add new job submit button
-    And   I click on unassigned jobs button
+    And   I click on other jobs button
     And   I click on table view toggle button
     Then  I "should" see new work order created with the given RO number
 
@@ -89,12 +89,12 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Then  I should see delivery date and paint hrs for the new job created
 
   @createWorkOrder @deleteWorkOrder
-  Scenario: Formula Search Results screen should display upon start button clicked
+  Scenario: Job order details screen should display upon view job button clicked
     Given I visit the mso home page
     When  I click on my jobs button
     And   I click on table view toggle button
-    And   I click on start button
-    Then  I should see formula search results screen with header "Formula Search Results"
+    And   I click on view job button
+    Then  I should see job order details screen "Order Details"
 
   @createWorkOrder @deleteWorkOrder
   Scenario: Update jobs with all the fields displayed
@@ -106,8 +106,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
           | ColorCode  | Make    | Model | Year | Assignee     | 
           | White      | Hyundai | Venue | 1995 | Cody Painter |
     When  I update job details:
-          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN      |
-          | Red       | Tata    |  Punch | 1980 | Cody Painter | 11/11/2026   |  27      | 12345678 |
+          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+          | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | 1234567890 |
     And   I click on update button
     And   I click on my jobs button
     And   I click on table view toggle button
@@ -121,19 +121,16 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
       When  I click on my jobs button
       And   I click on card view toggle button
       And   I click on edit work order card view button
-      Then  Delivery Date should default to current date plus 7 days
-      And   I store the Delivery Date as baseline
-      When  I update job details:
-            | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN      |
-            | Red       | Tata    |  Punch | 1980 | Cody Painter | 11/11/2026   |  27      | 12345678 |
+      And   I update job details:
+            | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+            | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | 12345678HY |
       And   I click on update button
       And   I click on my jobs button
-      And   I click on card view toggle button
-      And   I click on edit work order card view button
-      Then  Delivery Date should not change from baseline
+      And   I click on table view toggle button
+      Then  I should see delivery date and paint hrs for the new job created
 
   @createWorkOrder @deleteWorkOrder
-  Scenario: Update button will be disabled when all fields are empty
+  Scenario: Update work order will work when only Assgn. Painter field selected
     Given I visit the mso home page
     When  I click on my jobs button
     And   I click on table view toggle button
@@ -143,10 +140,6 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And   I update job details:
           | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN  |
           |           |         |        |      | Cody Painter |              |          |      |
-    Then  I should see update button is "disabled"
-    When  I update job details:
-          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN      |
-          | Red       | Tata    |  Punch | 1980 | Cody Painter | 11/11/2026   |  27      | 12345678 |
     Then  I should see update button is "enabled"
 
   @createWorkOrder @deleteWorkOrder
@@ -155,20 +148,20 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When  I click on card view toggle button
     And   I click on edit work order card view button 
     And   I update job details:
-          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN      |
-          | Red       | Tata    |  Punch | 1980 | (Unassigned) | 11/11/2026   |  27      | 12345678 |
+          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+          | Red       | Tata    |  Punch | 1980 | (Unassigned) |              |  27      | 12345678TR |
     And   I click on update button
     And   I click on my jobs button
     And   I click on table view toggle button
     Then  I "should not" see new work order created with the given RO number
-    When  I click on unassigned jobs button
+    When  I click on other jobs button
     And   I click on table view toggle button
     Then  I "should" see new work order created with the given RO number
     When  I click on card view toggle button
     And   I click on edit work order card view button 
     And   I update job details:
-          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN      |
-          | Red       | Tata    |  Punch | 1980 | Cody Painter | 11/11/2026   |  27      | 12345678 |
+          | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+          | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | AB12345678 |
     And   I click on update button
     And   I click on my jobs button
     And   I click on table view toggle button
@@ -210,7 +203,136 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Then  I "should not" see RO already exists warning "RO already exists."
     And   I should see add new job submit button is "Enabled"
 
+  @deleteWorkOrder
+  Scenario: New work order drawer displays additional fields: VIN, Paint Hours, and Delivery Date and able to submit
+    Given I visit the mso home page
+    When  I click on add new job button 
+    Then  I should see VIN, Paint hrs and delivery date field added to the drawer
+    When  I enter new job details:
+          | ColorCode | RONumber   | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+          | White     | <RONumber> | Hyundai |  Venue | 1995 | Cody Painter |              |  27      | AB12345678 |
+    And   I click on add new job submit button
+    And   I click on table view toggle button
+    Then  I "should" see new work order created with the given RO number
+
+Scenario: Only RO field is mandatory when creating a new work order
+    Given I visit the mso home page
+    When  I click on add new job button
+    Then  I should see add new job submit button is "Disabled"
+    And   RO Number field should have the required attribute 
+    When  I enter any random RO number "3215628272"
+    Then  I should see add new job submit button is "Enabled"
+
+  Scenario Outline: User cannot add new Work Order when Paint Hours contains non-numeric or invalid decimal input
+    Given  I visit the mso home page
+    When   I click on add new job button
+    And    I enter any random RO number "3215628434"
+    And    I enter paint hours "<PaintHours>"
+    Then   I "<shouldShouldNot>" see the "paint hours" warning message "Valid input: number with up to 2 decimals"
+    And    I should see add new job submit button is "<ButtonState>"
+  Examples:
+           | PaintHours | ButtonState | shouldShouldNot |
+           | 3.245      | Disabled    |     should      |
+           | 3.0        | Enabled     |   should not    |
+           | 3          | Enabled     |   should not    |
+           | 3.34       | Enabled     |   should not    |
+           | 3.6&       | Disabled    |     should      |
+           | 4.7Y       | Disabled    |     should      |
+
+  Scenario Outline: User cannot add new Work Order when delivery date is outside ±12 month of todays date
+    Given  I visit the mso home page
+    When   I click on add new job button
+    And    I enter any random RO number "7665544554"
+    And    I enter delivery date "<DeliveryDate>"
+    Then   I "<shouldShouldNot>" see the "delivery date" warning message "Valid input: Date must be within ±12 months"
+    And    I should see add new job submit button is "<ButtonState>"
+  Examples:
+           | DeliveryDate| ButtonState | shouldShouldNot |
+           |             | Enabled     |   should not    |
+           | 11/11/2030  | Disabled    |     should      |
+           | 11/11/2017  | Disabled    |     should      |
+
+  Scenario Outline: User cannot add new Work Order when VIN does not contain 10 alphanumeric characters
+    Given  I visit the mso home page
+    When   I click on add new job button
+    And    I enter any random RO number "76654334"
+    And    I enter VIN "<VIN>"
+    Then   I "<shouldShouldNot>" see the "vin" warning message "Valid input: 10 alphanumeric characters"
+    And    I should see add new job submit button is "<ButtonState>"
+  Examples:
+           | VIN         | ButtonState | shouldShouldNot |
+           | 1234567890  | Enabled     |   should not    |
+           | 12345YUI90  | Enabled     |   should not    |
+           | 1234567&*(  | Disabled    |     should      |
+           | 123456789   | Disabled    |     should      |
+           | 1234567890T | Disabled    |     should      |
 
 
+  @createWorkOrder @deleteWorkOrder
+  Scenario Outline: User cannot update Work Order when VIN does not contain 10 alphanumeric characters
+    Given I visit the mso home page
+    When  I click on my jobs button
+    And   I click on card view toggle button
+    And   I click on edit work order card view button 
+    And   I enter VIN "<VIN>"
+    Then  I "<shouldShouldNot>" see the "vin" warning message "Valid input: 10 alphanumeric characters"
+    And   I should see add new job submit button is "<ButtonState>"
+  Examples:
+           | VIN         | ButtonState | shouldShouldNot |
+           | 1234567890  | Enabled     |   should not    |
+           | 12345YUI90  | Enabled     |   should not    |
+           | 1234567&*(  | Disabled    |     should      |
+           | 123456789   | Disabled    |     should      |
+           | 1234567890T | Disabled    |     should      |
 
-  
+
+  @createWorkOrder @deleteWorkOrder
+  Scenario Outline: User cannot update Work Order when Paint Hours contains non-numeric or invalid decimal input
+    Given I visit the mso home page
+    When  I click on my jobs button
+    And   I click on card view toggle button
+    And   I click on edit work order card view button 
+    And   I enter paint hours "<PaintHours>"
+    Then  I "<shouldShouldNot>" see the "paint hours" warning message "Valid input: number with up to 2 decimals"
+    And   I should see add new job submit button is "<ButtonState>"
+  Examples:
+          | PaintHours | ButtonState | shouldShouldNot |
+          | 3.245      | Disabled    |     should      |
+          | 3.0        | Enabled     |   should not    |
+          | 3          | Enabled     |   should not    |
+          | 3.34       | Enabled     |   should not    |
+          | 3.6&       | Disabled    |     should      |
+          | 4.7Y       | Disabled    |     should      |
+
+
+  @createWorkOrder @deleteWorkOrder
+  Scenario Outline: User cannot update Work Order when delivery date is outside ±12 month of todays date
+    Given I visit the mso home page
+    When  I click on my jobs button
+    And   I click on card view toggle button
+    And   I click on edit work order card view button 
+    And   I enter delivery date "<DeliveryDate>"
+    Then  I "<shouldShouldNot>" see the "delivery date" warning message "Valid input: Date must be within ±12 months"
+    And   I should see add new job submit button is "<ButtonState>"
+  Examples:
+          | DeliveryDate| ButtonState | shouldShouldNot |
+          |             | Enabled     |   should not    |
+          | 11/11/2030  | Disabled    |     should      |
+          | 11/11/2017  | Disabled    |     should      |
+
+  @createWorkOrder @deleteWorkOrder
+  Scenario Outline: User cannot update Work Order when year contains more or less than 4 digits
+    Given I visit the mso home page
+    When  I click on my jobs button
+    And   I click on card view toggle button
+    And   I click on edit work order card view button 
+    And   I enter year "<Year>"
+    Then  I "<shouldShouldNot>" see the "year" warning message "Valid input: 4-digit number"
+    And   I should see add new job submit button is "<ButtonState>"
+  Examples:
+          | Year   | ButtonState | shouldShouldNot |
+          | 2025   | Enabled     |   should not    |
+          | 202    | Disabled    |     should      |
+          | 20987  | Disabled    |     should      | 
+          | 209&   | Disabled    |     should      | 
+          | 209H   | Disabled    |     should      |   

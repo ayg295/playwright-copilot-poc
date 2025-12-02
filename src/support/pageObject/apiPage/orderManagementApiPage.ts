@@ -39,7 +39,7 @@ export default class OrderManagementApiPage {
       const body = await response.json();
       const workOrders = body._embedded?.work_orders || [];
       const matchedOrder = workOrders.find(
-        (order: any) => order.orderNumber != null && order.orderNumber.toString().trim() === roNumber
+        (order: any) => order.repairOrderNumber != null && order.repairOrderNumber.toString().trim() === roNumber
       );
 
       if (matchedOrder) {
@@ -93,14 +93,14 @@ export default class OrderManagementApiPage {
     };
 
     const defaultOrder = {
-      orderNumber: Math.floor(Math.random() * 900000 + 100000).toString(),
+      repairOrderNumber: Math.floor(Math.random() * 900000 + 100000).toString(),
       organizationId: this.organizationId,
       vehicle: {
         make: "Hyundai",
         model: "Venue",
-        year: "1995",
+        modelYear: "1995",
         colorCode: "White",
-        last8VinNumber: "12345678"
+        vin: "12345678"
       },
       assignedUsers: [{ ...CODY_PAINTER_INFO }],
       userInfo: { ...CODY_PAINTER_INFO },
@@ -125,7 +125,7 @@ export default class OrderManagementApiPage {
     const payload = workOrderPayload ?? this.buildDefaultWorkOrder();
 
     payload.organizationId ??= this.organizationId;
-    payload.orderNumber ??= Math.floor(Math.random() * 900000 + 100000).toString();
+    payload.repairOrderNumber ??= Math.floor(Math.random() * 900000 + 100000).toString();
 
     const response = await request.post(
       `${process.env.WorkOrderAPIUrl}/api/v1/work-order`,
@@ -141,7 +141,7 @@ export default class OrderManagementApiPage {
       throw new Error(`Work order creation failed: HTTP ${response.status()} | ${errorBody}`);
     }
     const workOrder = await response.json();
-    console.log(chalk.green(`Created work order with RO: ${payload.orderNumber}`));
-    return { workOrder, roNumber: payload.orderNumber };
+    console.log(chalk.green(`Created work order with RO: ${payload.repairOrderNumber}`));
+    return { workOrder, roNumber: payload.repairOrderNumber };
   }
 }

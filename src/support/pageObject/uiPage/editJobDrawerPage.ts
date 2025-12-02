@@ -1,12 +1,16 @@
 import { Page, expect} from "@playwright/test";
 import { actionHelper } from "../../commands/getPages";
-import { assertHelper } from "../../commands/getPages";
+import { assertHelper, jobDrawerBasePage } from "../../commands/getPages";
+import JobDrawerBasePage from "./jobDrawerBasePage";
+
 
 export default class EditJobDrawerPage {
   page: Page;
+  basePage: JobDrawerBasePage;
 
   constructor(page: Page) {
     this.page = page;
+    this.basePage = new JobDrawerBasePage(page);
   }
 
   private Elements = {
@@ -14,17 +18,7 @@ export default class EditJobDrawerPage {
     updateButton: '[class*="MuiDrawer-root"] [type="submit"]',
     startButton: 'button:has-text("START")',
     //text
-    colorCodeTextbox: '//label[text()="Color Code"]/following-sibling::div/input',
     deliveryDateTextbox: '//label[text()="Delivery Date"]/following-sibling::div/input',
-    paintHoursTextbox: '//label[text()="Paint Hours"]/following-sibling::div/input',
-    vinNumberTextbox: '//label[text()="VIN Number (last 8)"]/following-sibling::div/input',
-    makeTextbox: '//label[text()="Make"]/following-sibling::div/input',
-    modelTextbox: '//label[text()="Model"]/following-sibling::div/input',
-    yearTextbox: '//label[text()="Year"]/following-sibling::div/input',
-    assignPainterDropdown: '//label[contains(text(),"Assgn. Painter")]/following-sibling::div//div[@role="combobox"]',
-    painterDropdownMenu: 'div.MuiPopover-paper ul[role="listbox"]',
-    painterDropdownOptions: 'div.MuiPopover-paper ul[role="listbox"] > li[role="option"]',
-    painterDropdownOption: (value: string) => `li[role="option"][data-value="${value}"]`,
   }
 
   toInputDateFormat(dateStr: string): string {
@@ -34,19 +28,28 @@ export default class EditJobDrawerPage {
 
   async updateJobDetails(jobDetail: { [key: string]: string }) {
     await actionHelper.customWait(3);
-    await actionHelper.clickByLocator(this.Elements.assignPainterDropdown);
-    await actionHelper.waitForSelector(this.Elements.painterDropdownMenu, 30000);
-    await actionHelper.clickByLocator(this.Elements.painterDropdownOption(jobDetail['Assignee']));
-    await actionHelper.enterText(this.Elements.colorCodeTextbox, jobDetail['ColorCode']);
-    if (jobDetail['DeliveryDate']) {
-    const formattedDate = this.toInputDateFormat(jobDetail['DeliveryDate']);
-    await actionHelper.enterText(this.Elements.deliveryDateTextbox, formattedDate);
+    await jobDrawerBasePage.enterPainter(jobDetail['Assignee']);
+    await jobDrawerBasePage.enterColorCode(jobDetail['ColorCode']);
+    let deliveryDate = jobDetail['DeliveryDate'];
+    if (!deliveryDate) {
+      // Get today's date as MM/DD/YYYY
+      const today = new Date();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const yyyy = today.getFullYear();
+      deliveryDate = `${mm}/${dd}/${yyyy}`;
     }
-    await actionHelper.enterText(this.Elements.paintHoursTextbox, jobDetail['PaintHrs']);
-    await actionHelper.enterText(this.Elements.vinNumberTextbox, jobDetail['VIN']);
-    await actionHelper.enterText(this.Elements.makeTextbox, jobDetail['Make']);
-    await actionHelper.enterText(this.Elements.modelTextbox, jobDetail['Model']);
-    await actionHelper.enterText(this.Elements.yearTextbox, jobDetail['Year']); 
+
+    if (deliveryDate) {
+      const formattedDate = this.toInputDateFormat(deliveryDate);
+      await actionHelper.enterText(this.Elements.deliveryDateTextbox, formattedDate);
+    }
+
+    await jobDrawerBasePage.enterPaintHrs(jobDetail['PaintHrs']);
+    await jobDrawerBasePage.enterVIN(jobDetail['VIN']);
+    await jobDrawerBasePage.enterMake(jobDetail['Make']);
+    await jobDrawerBasePage.enterModel(jobDetail['Model']);
+    await jobDrawerBasePage.enterYear(jobDetail['Year']);
   }
 
   async isUpdateButtonEnabledOrDisabled(enabled_or_disabled:string){
@@ -70,39 +73,19 @@ export default class EditJobDrawerPage {
   }
 
   async validateEditJobAutoPopulatedValues(expected_value: { [key: string]: string }){
-    const colorCode = await actionHelper.getInputValueByLocator(this.Elements.colorCodeTextbox);
+    const colorCode = await actionHelper.getInputValueByLocator(this.basePage.Elements.colorCodeTextbox);
     expect(colorCode).toBe(expected_value['ColorCode']);
 
-    const make = await actionHelper.getInputValueByLocator(this.Elements.makeTextbox);
+    const make = await actionHelper.getInputValueByLocator(this.basePage.Elements.makeTextbox);
     expect(make).toBe(expected_value['Make']);
 
-    const model = await actionHelper.getInputValueByLocator(this.Elements.modelTextbox);
+    const model = await actionHelper.getInputValueByLocator(this.basePage.Elements.modelTextbox);
     expect(model).toBe(expected_value['Model']);
 
-    const year = await actionHelper.getInputValueByLocator(this.Elements.yearTextbox);
+    const year = await actionHelper.getInputValueByLocator(this.basePage.Elements.yearTextbox);
     expect(year).toBe(expected_value['Year']);
 
-    const assignee = await actionHelper.getTextByLocator(this.Elements.assignPainterDropdown);
+    const assignee = await actionHelper.getTextByLocator(this.basePage.Elements.assignPainterDropdown);
     expect(assignee?.trim()).toBe(expected_value['Assignee']);
-  }
-
-  async getDeliveryDateInputValue(): Promise<string> {
-    return await actionHelper.getInputValueByLocator(this.Elements.deliveryDateTextbox);
-  }
-
-  async assertDeliveryDateIsCurrentPlusSevenDays() {
-    const actual = await this.getDeliveryDateInputValue();
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const expectedDate = new Date(now);
-    expectedDate.setDate(now.getDate() + 7);
-    const pad = (n: number) => n.toString().padStart(2, "0");
-    const expected = `${expectedDate.getFullYear()}-${pad(expectedDate.getMonth() + 1)}-${pad(expectedDate.getDate())}`;
-    expect(actual).toBe(expected);
-  }
- 
-  async assertDeliveryDateEquals(baseline: string) {
-    const actual = await this.getDeliveryDateInputValue();
-    expect(actual).toBe(baseline);
   }
 }
