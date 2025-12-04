@@ -22,13 +22,13 @@ Feature: Dashboard Functionality - Chrome Browser
     When  I click on add new job button 
     Then  I should see "Add a New Job" header
 
-  Scenario: Closed work orders have View Details button under actions column
+  Scenario: Closed work orders have View Jobs button under actions column
     Given I visit the mso home page 
     When  I click on closed jobs button 
     Then  I should see default 6 work order for "card" view
     When  I click on table view toggle button
     Then  I should see default 5 work order for "table" view
-    And   I should see view details button under Actions column
+    And   I should see view jobs button under Actions column
 
   Scenario: No new job is created if Add a New Job new drawer UI is closed
     Given I visit the mso home page

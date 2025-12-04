@@ -1,0 +1,27 @@
+@order
+Feature: Closed work order functionality - Chrome Browser
+
+  Scenario: For closed jobs, the details page is read-only and displays a RE-OPEN JOB button
+    Given I visit the mso home page
+    When  I click on closed jobs button
+    And   I click on table view toggle button
+    And   I click on view job button
+    Then  I should see order details field as read-only
+    And   I should see re-open jobs button
+
+  Scenario: "View Jobs" button is visible in Table view and work orders are selectable by clicking the job card (without buttons) in Card view
+    Given I visit the mso home page
+    When  I click on closed jobs button
+    And   I click on table view toggle button
+    Then  I "should" see view job button
+    When  I click on card view toggle button   
+    Then  I "should not" see view job button
+    When  I open the card view layout and wait for order details
+    Then  I should see order details field as read-only
+
+  Scenario: Details page opens up and action bar should not be visible for closed jobs
+    Given I visit the mso home page
+    When  I click on closed jobs button
+    And   I click on table view toggle button
+    And   I click on view job button
+    Then  I should not see action bar displayed

@@ -19,7 +19,6 @@ export default class DashboardPage {
     tableViewToggleButton: '[value="table"]',
     newJobButton: 'text="NEW JOB"',
     closedJobsButton: '//button[@aria-label="Closed Jobs"]',
-    viewDetailsButton: 'text="View Details"',
     myJobsButton: '//button[@aria-label="My Jobs"]',
     myJobsCount: '//button[@aria-label="My Jobs"]//span[contains(@class, "WorkOrderTabs_count")]',
     otherJobsButton: '//button[@aria-label="Unassigned Jobs"]',
@@ -165,13 +164,13 @@ export default class DashboardPage {
     await actionHelper.clickByLocator(this.Elements.closedJobsButton);
   }
 
-  async validateViewDetailsButtonDisplayed(){
+  async validateViewJobsButtonDisplayed(){
     await actionHelper.waitForSelector(this.Elements.workOrderListTableView);
     const rows = await this.page.locator(this.Elements.workOrderListTableView);
     const rowCount = await rows.count();
     for (let i = 0; i < rowCount; i++) {
-      const viewDetailsButton = rows.nth(i).locator(this.Elements.viewDetailsButton);
-      await expect(viewDetailsButton, `Row ${i + 1}: View Details button not found or not visible`).toBeVisible();
+      const viewJobButton = rows.nth(i).locator(this.Elements.viewJobButton);
+      await expect(viewJobButton, `Row ${i + 1}: View job button not found or not visible`).toBeVisible();
     }
   }
 
@@ -315,4 +314,21 @@ export default class DashboardPage {
    async clickMoreButton() {
       await actionHelper.clickByLocator(this.Elements.moreButton);
    }
+
+  async isViewJobButtonDisplayed(){
+    return assertHelper.isVisible(this.Elements.viewJobButton);
+  }
+
+  async openCardViewAndWaitForOrderDetails(){
+    await actionHelper.clickByLocator(this.Elements.workOrderCardViewLayout, 0);
+    await actionHelper.waitForSelector(this.Elements.orderDetailsText);
+  }
+
+  async isActionBarDisplayed() {
+    const favVisible = await this.page.locator('p:has-text("ADD FAVORITE")').isVisible().catch(() => false);
+    const formulaVisible = await this.page.locator('p:has-text("ADD FORMULA")').isVisible().catch(() => false);
+    const editVisible = await this.page.locator('p:has-text("EDIT DETAILS")').isVisible().catch(() => false);
+
+    return favVisible || formulaVisible || editVisible;
+  }
 }

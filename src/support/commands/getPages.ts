@@ -20,6 +20,7 @@ import NewJobDrawerPage from "../pageObject/uiPage/newJobDrawerPage";
 import EditJobDrawerPage from "../pageObject/uiPage/editJobDrawerPage";
 import OrderManagementApiPage from "../pageObject/apiPage/orderManagementApiPage";
 import JobDrawerBasePage from "../pageObject/uiPage/jobDrawerBasePage";
+import ClosedWorkOrderPage from "../pageObject/uiPage/closedWorkOrderPage";
 //import AccessibilityHelper from "../../wrapper/accessibilityHelper";
 
 
@@ -40,6 +41,7 @@ let dashboardPage: DashboardPage;
 let newJobDrawerPage: NewJobDrawerPage;
 let editJobDrawerPage: EditJobDrawerPage;
 let jobDrawerBasePage: JobDrawerBasePage;
+let closedWorkOrderPage: ClosedWorkOrderPage;
 
 
 // API
@@ -82,6 +84,7 @@ export const setCurrPage = (page) => {
     newJobDrawerPage = new NewJobDrawerPage(page)
     editJobDrawerPage = new EditJobDrawerPage(page)
     jobDrawerBasePage = new JobDrawerBasePage(page)
+    closedWorkOrderPage = new ClosedWorkOrderPage(page)
     //axePage = new AccessibilityHelper(page)
 
     // API Pages //
@@ -117,4 +120,5 @@ export {
     newJobDrawerPage,
     editJobDrawerPage,
     jobDrawerBasePage,
+    closedWorkOrderPage,
 };

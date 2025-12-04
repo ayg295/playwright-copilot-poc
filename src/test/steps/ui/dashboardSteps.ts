@@ -56,8 +56,8 @@ When('I click on add new job button', async function () {
     await dashboardPage.clickOnAddNewJobButton();
 });
 
-Then('I should see view details button under Actions column', async function () {
-   await dashboardPage.validateViewDetailsButtonDisplayed();
+Then('I should see view jobs button under Actions column', async function () {
+   await dashboardPage.validateViewJobsButtonDisplayed();
 });
 
 Then('I {string} see new work order created within work order list:', async function (shouldOrShouldNot, dataTable) {
@@ -119,4 +119,24 @@ Then('I {string} see new work order created with the given RO number', async fun
   } else if (shouldOrShouldNot === 'should not') {
     expect(presentOrNot, `Work Order with RO number ${this.roNumber} was found`).toBeFalsy();
   }
+});
+
+Then('I {string} see view job button', async function (shouldOrShouldNot: string) {
+  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+  const presentOrNot = await dashboardPage.isViewJobButtonDisplayed();
+
+  if (shouldOrShouldNot === 'should') {
+    expect(presentOrNot, `View Job button not found`).toBeTruthy();
+  } else if (shouldOrShouldNot === 'should not') {
+    expect(presentOrNot, `View Job button found`).toBeFalsy();
+  }
+});
+
+When('I open the card view layout and wait for order details', async function () {
+  await dashboardPage.openCardViewAndWaitForOrderDetails();
+});
+
+Then('I should not see action bar displayed', async function () {
+  const isActionBarDisplayed = await dashboardPage.isActionBarDisplayed();
+  expect(isActionBarDisplayed, 'Action bar displayed').toBeFalsy();
 });
