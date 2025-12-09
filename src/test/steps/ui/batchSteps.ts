@@ -128,3 +128,44 @@ When('I click on mix batch on {string} open batches', async function (batch_numb
 When('I click on edit batch details on {string} open batches', async function (batch_number: string) {
   await createBatchPage.clickEditBatchDetailsByBatchNumber(batch_number);
 });
+
+When('I click on Split Batch button', async function () {
+  await createBatchPage.clickSplitBatch();
+});
+
+Then('I should see {string} modal with following buttons', async function (modalTitle: string, data: DataTable) {
+  const expectedButtons = data.hashes();
+  for (const buttonText of expectedButtons) {
+    await assertHelper.toBeVisibleByRole('button', buttonText.Buttons);
+  }
+  const modalTitleLocator = `//h2[normalize-space()="${modalTitle}"]`;
+  await assertHelper.toBeVisible(modalTitleLocator);
+});
+
+When('I choose {string} repair order combobox and enter amount {string}', async function (comboboxPosition: string, amount: string) {
+  await createBatchPage.selectRepairOrderAndEnterAmount(comboboxPosition, amount);
+});
+
+When('I click Split Batch button', async function () {
+  await createBatchPage.clickSplitBatchInModal();
+});
+
+Then('I should see total amount as {string}', async function (expectedAmount: string) {
+ await createBatchPage.verifySplitBatchAmount(expectedAmount);
+});
+
+Then('I should see {string} text', async function (expectedText: string) {
+  await createBatchPage.verifySplitBatchText(expectedText);
+});
+
+When('I click add another RO# button', async function () {
+  await createBatchPage.clickAddAnotherROButton();
+});
+
+Then('I should see another RO combobox with Amount and remove row symbol', async function () {
+  await createBatchPage.verifyAnotherROCombobox();
+});
+
+Then('I should see split batch button is disabled', async function () {
+  await createBatchPage.verifySplitBatchButtonIsDisabled();
+});

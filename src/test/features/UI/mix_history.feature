@@ -1,8 +1,9 @@
-@mixhistory @complete @single
+@mixhistory @complete
 Feature: MSO Mix History
 #======== Batch ==================================================================
 # Mix History Page to see Open and Closed batches
 # Mix More scenarios with RO and without RO
+# Split Batch End to End scenario
 #==================================================================================
   Scenario: I visit the Mix History page
     Given I visit the mso home page
@@ -28,21 +29,56 @@ Feature: MSO Mix History
     And I click Mix Batch button
     Then I should see "Completed Mix" for the formula "101958100"
     Then I should be seeing following buttons on Batch page
-      | Buttons            |
-      | GO TO DASHBOARD    |
-      | MIX MORE           |
-      | PRINT BATCH TICKET |
+      | Buttons         |
+      | GO TO DASHBOARD |
+      | MIX MORE        |
+      | PRINT LABEL     |
 
-    Scenario: I click on mix batch on open batches tab
+  Scenario: Verifying completed batch with buttons when user clicks on mix batch in open batches tab
     When I choose Mix History from the sidebar
     And I click on mix batch on "929239" open batches
     Then I should see "Completed Mix" for the formula "101958100"
     Then I should be seeing following buttons on Batch page
-      | Buttons            |
-      | GO TO DASHBOARD    |
-      | MIX MORE           |
+      | Buttons         |
+      | GO TO DASHBOARD |
+      | MIX MORE        |
 
-    Scenario: I click on edit batch details on open batches tab
+  Scenario: Selecting an open batch loads create batch page with mix ratio
     When I choose Mix History from the sidebar
     And I click on edit batch details on "929239" open batches
-    Then I am navigated to the create batch page with the formula populated with mix ratio "16 : 16 : 1" 
+    Then I am navigated to the create batch page with the formula populated with mix ratio "16 : 16 : 1"
+#==================================================================================
+    # split batch scenarios
+#==================================================================================
+
+  Scenario: Split batch with default 2 repair orders and verify total amount and text
+    When I choose Mix History from the sidebar
+    And I click on edit batch details on "929239" open batches
+    And I click on Split Batch button
+    Then I should see "Split Batch Amount" modal with following buttons
+      | Buttons           |
+      | ADD ANOTHER RO#   |
+      | CANCEL            |
+      | REMOVE ALL SPLITS |
+      | SPLIT BATCH       |
+    And I choose "first" repair order combobox and enter amount "10"
+    And I choose "second" repair order combobox and enter amount "20"
+    When I click Split Batch button
+    Then I should see total amount as "30.00"
+    And I should see "2 Orders Splitting Amount" text
+
+  Scenario: Split batch button is disabled when there are unfilled ROs and Amounts
+    When I choose Mix History from the sidebar
+    And I click on edit batch details on "929239" open batches
+    And I click on Split Batch button
+    Then I should see "Split Batch Amount" modal with following buttons
+      | Buttons           |
+      | ADD ANOTHER RO#   |
+      | CANCEL            |
+      | REMOVE ALL SPLITS |
+      | SPLIT BATCH       |
+    And I choose "first" repair order combobox and enter amount "10"
+    And I choose "second" repair order combobox and enter amount "20"
+    When I click add another RO# button
+    Then I should see another RO combobox with Amount and remove row symbol
+    And I should see split batch button is disabled

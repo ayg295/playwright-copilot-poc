@@ -24,9 +24,10 @@ export default class CreateBatchPage {
     formulaNumber: "//div[@class='MuiBox-root mui-45mq27']//h6[2]",
     product: "//div[@class='MuiBox-root mui-45mq27']//h6[3]",
     mixRatioInput: "#mix-ratio-outlined-input",
-    totalAmounttoMix: "[type='number']",
+    totalAmountToMix: "//input[@class='MuiInputBase-input MuiOutlinedInput-input mui-1pk1fka']",
     amount: "//label[@id='«r5»-label']",
     unitOfMeasure: "uom-icon-button", // testI
+    completedMixText: "//p[normalize-space()='Completed Mix']",
     //Mix history Page fields
     mixHistorySidebar: 'span.gcp-sidebar-item[aria-label="Mix History"]',
     mixHistoryHeading: "//h1[normalize-space()='Mix History']",
@@ -37,8 +38,25 @@ export default class CreateBatchPage {
     mixMoreButton: 'img[alt="Mix More"]',
     openBatchesTab: '//a[normalize-space()="Open Batches"]',
     mixBatchButtonOnOpenBatch: '//button[@data-testid="mix-batch-button"]',
-    editBatchDetailsDots: '.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.mui-xz9haa',
+    editBatchDetailsDots:'//button[@data-testid="mix-batch-button"]/following-sibling::button',
     editBatchDetailsButton: '//span[normalize-space()="Edit Batch Details"]',
+// split batch elements
+    splitBatchButton: '//button[normalize-space()="Split Batch"]',
+    splitBatchAmountText: '//p[normalize-space()="Orders Splitting Amount"]',
+    splitBatchButtonInModal: '#split-batch-submit-button',
+    cancelButtonInModal: '#split-batch-cancel-button',
+    removeAllSplits: '#remove-all-splits-button',
+    repairOrderCombobox:'//div[@data-testid="split-batch-dialog-autocomplete0"]',
+    firstRepairOrderOption:'//ul[@role="listbox"]/li[1]',
+    firstAmountInput: "div[data-testid=\"split-batch-dialog-amount-text-field0\"] input[type=\"number\"]",
+    secondRepairOrderCombobox:'//div[@data-testid="split-batch-dialog-autocomplete1"]',
+    thirdRepairOrderCombobox:'//div[@data-testid="split-batch-dialog-autocomplete2"]',
+    secondRepairOrderOption:'//ul[@role="listbox"]/li[2]',
+    secondAmountInput: "div[data-testid=\"split-batch-dialog-amount-text-field1\"] input[type=\"number\"]",
+    thirdAmountInput: "div[data-testid=\"split-batch-dialog-amount-text-field2\"] input[type=\"number\"]",
+    totalAmountToMixValue: "//input[@class='MuiInputBase-input MuiOutlinedInput-input Mui-disabled mui-1pk1fka']",
+    addAnotherROButton: '//button[normalize-space()="Add Another RO#"]',
+    removeRowSymbol: '//button[@data-testid="remove-ro-button2"]',
   };
 
   async getElements() {
@@ -83,7 +101,7 @@ export default class CreateBatchPage {
   }
 
   async verifyCompletedMix(status: string, formula: string) {
-    await assertHelper.toContainByLocator('[class="completed-mix"]', status);
+    await assertHelper.toHaveText(this.Elements.completedMixText, status);
     await assertHelper.toContainByLocator('[class="formula-info"]', formula);
   }
 
@@ -112,7 +130,7 @@ export default class CreateBatchPage {
   }
 
   async addTotalAmountToMix(amount: number) {
-    await actionHelper.enterTextByLocator(this.Elements.totalAmounttoMix, amount.toString());
+    await actionHelper.enterTextByLocator(this.Elements.totalAmountToMix, amount.toString());
   }
 
   async selectUOM(uom: string = 'g') {//"gal gallon", "kg kg"
@@ -134,7 +152,6 @@ export default class CreateBatchPage {
   }
 
   async clickActionsByBatchNumber(batch_number: string) {
-    // const locator = this.Elements.mixHistoryActionsByFormula(formulaNumber);
     await actionHelper.waitForSelector(this.Elements.batchColumn);
     const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
     await actionHelper.clickByLocator(this.Elements.actionsButton, rowIndex);
@@ -157,10 +174,50 @@ export default class CreateBatchPage {
     await actionHelper.clickByLocator(this.Elements.openBatchesTab);
     await actionHelper.waitForSelector(this.Elements.batchColumn);
     // Find the row containing the batch number
-    const rowLocator = this.page.locator(`//tr[td[contains(text(), "${batch_number}")]]`);
+    const rowIndex = await actionHelper.getRowIndexByLocatorAndObj(this.Elements.batchColumn, batch_number);
     // Click the dots menu in the row
-    await rowLocator.locator(this.Elements.editBatchDetailsDots).click();
-    // Click the 'Edit Batch Details' button within the row's menu
-    await rowLocator.locator(this.Elements.editBatchDetailsButton).click();
+    await actionHelper.clickByLocator(this.Elements.editBatchDetailsDots, rowIndex);
+    await actionHelper.clickByLocator(this.Elements.editBatchDetailsButton, rowIndex);
+  }
+  async clickSplitBatch() {
+    await actionHelper.clickByLocator(this.Elements.splitBatchButton);
+  }
+
+  async clickSplitBatchInModal() {
+    await actionHelper.waitForSelector(this.Elements.splitBatchButtonInModal);
+    await actionHelper.clickByLocator(this.Elements.splitBatchButtonInModal);
+  }
+  async verifySplitBatchAmount(expectedAmount: string) {
+    const locator = this.page.locator(this.Elements.totalAmountToMixValue).first();
+    await locator.waitFor({ state: 'visible'});
+    const value = await locator.inputValue();
+    expect(value).toEqual(expectedAmount);
+  }
+  async verifySplitBatchText(expectedText: string) {
+    await assertHelper.toBeVisible(`text=${expectedText}`);
+  }
+  async selectRepairOrderAndEnterAmount(comboboxPosition: string, amount: string) {
+    if (comboboxPosition === "first") {
+      await actionHelper.clickByLocator(this.Elements.repairOrderCombobox);
+      await actionHelper.clickByLocator(this.Elements.firstRepairOrderOption);
+      await actionHelper.enterTextByLocator(this.Elements.firstAmountInput, amount);
+    } else if (comboboxPosition === "second") {
+      await actionHelper.clickByLocator(this.Elements.secondRepairOrderCombobox);
+      await actionHelper.clickByLocator(this.Elements.secondRepairOrderOption);
+      await actionHelper.enterTextByLocator(this.Elements.secondAmountInput, amount);
+    }
+  }
+  async clickAddAnotherROButton() {
+    await actionHelper.clickByLocator(this.Elements.addAnotherROButton);
+  }
+  async verifyAnotherROCombobox() {
+    // Implementation for verifying another RO combobox with Amount and remove row symbol
+    await assertHelper.toBeVisible(this.Elements.thirdRepairOrderCombobox);
+    await assertHelper.toBeVisible(this.Elements.thirdAmountInput);
+    await assertHelper.toBeVisible(this.Elements.removeRowSymbol);
+  }
+
+  async verifySplitBatchButtonIsDisabled() {
+    await assertHelper.toBeDisabled(this.Elements.splitBatchButtonInModal);
   }
 }
