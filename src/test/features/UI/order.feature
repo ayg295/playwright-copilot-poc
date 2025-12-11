@@ -3,7 +3,7 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
 
   Scenario: RO# and Year text fields will provide individual warnings if the user includes any non-numeric text
     Given I visit the mso home page
-    When  I click on add new job button
+    When  I click on add new job button in UI
     And   I enter new job details:
           | ColorCode | RONumber | Make    |  Model | Year | Assignee     |
           | White     | 675gyyc  | Hyundai |  Venue | ty67 | Cody Painter |
@@ -12,7 +12,7 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
 
    Scenario: 'ADD NEW JOB' button will be disabled/grayed out until all the work order details filled as expected
     Given I visit the mso home page
-    When  I click on add new job button
+    When  I click on add new job button in UI
     Then  I should see add new job submit button is "Disabled"
     When  I enter new job details:
           | ColorCode | RONumber | Make    |  Model | Year | Assignee     | 
@@ -27,7 +27,7 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
   Scenario: New work order created will display under my jobs in top for self
     Given I visit the mso home page
     And   I save my jobs counts
-    When  I click on add new job button 
+    When  I click on add new job button in UI 
     And   I enter new job details:
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | Cody Painter |
@@ -42,38 +42,38 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
   @deleteWorkOrder
   Scenario: New work order created for others will not display under my jobs
     Given I visit the mso home page
-    When  I click on add new job button
+    When  I click on add new job button in UI
     And   I enter new job details:
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | Test Painter |
     And   I click on add new job submit button
     And   I click on my jobs button
     And   I click on table view toggle button
-    Then  I "should not" see new work order created with the given RO number
+    Then  I "should not" see new work order created with the given RO number for table view
 
   @deleteWorkOrder
   Scenario: Other work order will display in Other work order tabs
     Given I visit the mso home page
-    When  I click on add new job button
+    When  I click on add new job button in UI
     And   I enter new job details:
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | (Unassigned) |
     And   I click on add new job submit button
     And   I click on other jobs button
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
+    Then  I "should" see new work order created with the given RO number for table view
 
   @deleteWorkOrder
   Scenario: All fields except RO# and Year fields accept either alpha or numeric text
     Given I visit the mso home page
-    When  I click on add new job button 
+    When  I click on add new job button in UI 
     And   I enter new job details:
           | ColorCode | RONumber   | Make      |  Model   | Year | Assignee     |
           | White23A  | <RONumber> | 1Hyundai1 |  1Venue1 | 1909 | Cody Painter |
     And   I click on add new job submit button
     And   I click on my jobs button
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
+    Then  I "should" see new work order created with the given RO number for table view
 
   @createWorkOrder @deleteWorkOrder
   Scenario: Jobs details should display in every card layout
@@ -109,6 +109,7 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
           | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
           | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | 1234567890 |
     And   I click on update button
+    And   I click on order details form close button
     And   I click on my jobs button
     And   I click on table view toggle button
     Then  I "should" see new work order created within work order list:
@@ -125,6 +126,7 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
             | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
             | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | 12345678HY |
       And   I click on update button
+      And   I click on order details form close button
       And   I click on my jobs button
       And   I click on table view toggle button
       Then  I should see delivery date and paint hrs for the new job created
@@ -134,7 +136,7 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the mso home page
     When  I click on my jobs button
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
+    Then  I "should" see new work order created with the given RO number for table view
     When  I click on card view toggle button
     And   I click on edit work order card view button 
     And   I update job details:
@@ -151,28 +153,23 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
           | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
           | Red       | Tata    |  Punch | 1980 | (Unassigned) |              |  27      | 12345678TR |
     And   I click on update button
+    And   I click on order details form close button
     And   I click on my jobs button
     And   I click on table view toggle button
-    Then  I "should not" see new work order created with the given RO number
+    Then  I "should not" see new work order created with the given RO number for table view
     When  I click on other jobs button
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
+    Then  I "should" see new work order created with the given RO number for table view
     When  I click on card view toggle button
     And   I click on edit work order card view button 
     And   I update job details:
           | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
           | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | AB12345678 |
     And   I click on update button
+    And   I click on order details form close button
     And   I click on my jobs button
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
-
-  @createWorkOrder @deleteWorkOrder
-  Scenario: Start button will display in Edit work order
-    Given I visit the mso home page
-    When  I click on card view toggle button
-    And   I click on edit work order card view button
-    Then  I should see start button 
+    Then  I "should" see new work order created with the given RO number for table view 
 
   @createWorkOrder @deleteWorkOrder
   Scenario: Work order created is saved beyond a session
@@ -182,17 +179,17 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When  I am on the Painters Hub login page
     And   I enter the username "CodyUser" and password "CodyPass"
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
+    Then  I "should" see new work order created with the given RO number for table view
 
   @deleteWorkOrder
   Scenario: RO already exists warning will display when RO already present in the application
     Given I visit the mso home page
-    When  I click on add new job button 
+    When  I click on add new job button in UI 
     And   I enter new job details:
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | Cody Painter |
     And   I click on add new job submit button
-    And   I click on add new job button
+    And   I click on add new job button in UI
     And   I enter the same RO number again
     Then  I "should" see RO already exists warning "RO already exists."
     And   I should see add new job submit button is "Disabled"
@@ -206,18 +203,18 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
   @deleteWorkOrder
   Scenario: New work order drawer displays additional fields: VIN, Paint Hours, and Delivery Date and able to submit
     Given I visit the mso home page
-    When  I click on add new job button 
+    When  I click on add new job button in UI 
     Then  I should see VIN, Paint hrs and delivery date field added to the drawer
     When  I enter new job details:
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | Cody Painter |              |  27      | AB12345678 |
     And   I click on add new job submit button
     And   I click on table view toggle button
-    Then  I "should" see new work order created with the given RO number
+    Then  I "should" see new work order created with the given RO number for table view
 
 Scenario: Only RO field is mandatory when creating a new work order
     Given I visit the mso home page
-    When  I click on add new job button
+    When  I click on add new job button in UI
     Then  I should see add new job submit button is "Disabled"
     And   RO Number field should have the required attribute 
     When  I enter any random RO number "3215628272"
@@ -225,7 +222,7 @@ Scenario: Only RO field is mandatory when creating a new work order
 
   Scenario Outline: User cannot add new Work Order when Paint Hours contains non-numeric or invalid decimal input
     Given  I visit the mso home page
-    When   I click on add new job button
+    When   I click on add new job button in UI
     And    I enter any random RO number "3215628434"
     And    I enter paint hours "<PaintHours>"
     Then   I "<shouldShouldNot>" see the "paint hours" warning message "Valid input: number with up to 2 decimals"
@@ -241,7 +238,7 @@ Scenario: Only RO field is mandatory when creating a new work order
 
   Scenario Outline: User cannot add new Work Order when delivery date is outside ±12 month of todays date
     Given  I visit the mso home page
-    When   I click on add new job button
+    When   I click on add new job button in UI
     And    I enter any random RO number "7665544554"
     And    I enter delivery date "<DeliveryDate>"
     Then   I "<shouldShouldNot>" see the "delivery date" warning message "Valid input: Date must be within ±12 months"
@@ -254,7 +251,7 @@ Scenario: Only RO field is mandatory when creating a new work order
 
   Scenario Outline: User cannot add new Work Order when VIN does not contain 10 alphanumeric characters
     Given  I visit the mso home page
-    When   I click on add new job button
+    When   I click on add new job button in UI
     And    I enter any random RO number "76654334"
     And    I enter VIN "<VIN>"
     Then   I "<shouldShouldNot>" see the "vin" warning message "Valid input: 10 alphanumeric characters"

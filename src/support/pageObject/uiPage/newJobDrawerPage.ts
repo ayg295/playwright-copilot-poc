@@ -28,8 +28,8 @@ export default class NewJobDrawerPages {
   }
 
   async fillJobDetails(jobDetail: { [key: string]: string }) {
-    await actionHelper.enterText(this.Elements.roNumberTextbox, jobDetail['RONumber']);
     await actionHelper.customWait(3);
+    await actionHelper.enterText(this.Elements.roNumberTextbox, jobDetail['RONumber']);
     await jobDrawerBasePage.enterPainter(jobDetail['Assignee']);
     await jobDrawerBasePage.enterColorCode(jobDetail['ColorCode']);
     await jobDrawerBasePage.enterMake(jobDetail['Make']);

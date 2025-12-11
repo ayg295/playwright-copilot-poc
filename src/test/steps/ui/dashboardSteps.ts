@@ -52,8 +52,12 @@ When('I click on closed jobs button', async function () {
     await dashboardPage.clickOnClosedJobsButton();
 });
 
-When('I click on add new job button', async function () {
-    await dashboardPage.clickOnAddNewJobButton();
+When('I click on add new job button in UI', async function () {
+    await dashboardPage.clickOnAddNewJobButtonInUI();
+});
+
+When('I click on add new job button in mobile', async function () {
+    await dashboardPage.clickOnAddNewJobButtonInMobile();
 });
 
 Then('I should see view jobs button under Actions column', async function () {
@@ -110,9 +114,20 @@ When('I click on edit work order card view button', async function () {
     await dashboardPage.clickOnEditWorkOrderCardViewButton();
 });   
 
-Then('I {string} see new work order created with the given RO number', async function (shouldOrShouldNot: string) {
+Then('I {string} see new work order created with the given RO number for table view', async function (shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresent(this.roNumber);
+  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInTableView(this.roNumber);
+
+  if (shouldOrShouldNot === 'should') {
+    expect(presentOrNot, `Work Order with RO number ${this.roNumber} not found`).toBeTruthy();
+  } else if (shouldOrShouldNot === 'should not') {
+    expect(presentOrNot, `Work Order with RO number ${this.roNumber} was found`).toBeFalsy();
+  }
+});
+
+Then('I {string} see new work order created with the given RO number for card view', async function (shouldOrShouldNot: string) {
+  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(this.roNumber);
 
   if (shouldOrShouldNot === 'should') {
     expect(presentOrNot, `Work Order with RO number ${this.roNumber} not found`).toBeTruthy();
@@ -140,3 +155,12 @@ Then('I should not see action bar displayed', async function () {
   const isActionBarDisplayed = await dashboardPage.isActionBarDisplayed();
   expect(isActionBarDisplayed, 'Action bar displayed').toBeFalsy();
 });
+
+
+When('I click on closed work order button', async function () {
+  await dashboardPage.clickOnClosedWorkOrderButton();
+});
+
+When('I click on order details form close button', async function () {
+    await dashboardPage.clickOnOrderDetailsFormCloseButton();
+}); 

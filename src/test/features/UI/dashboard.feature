@@ -19,7 +19,7 @@ Feature: Dashboard Functionality - Chrome Browser
 
     Scenario: A new drawer UI is opened for Add Work Order with header 
     Given I visit the mso home page 
-    When  I click on add new job button 
+    When  I click on add new job button in UI
     Then  I should see "Add a New Job" header
 
   Scenario: Closed work orders have View Jobs button under actions column
@@ -32,7 +32,7 @@ Feature: Dashboard Functionality - Chrome Browser
 
   Scenario: No new job is created if Add a New Job new drawer UI is closed
     Given I visit the mso home page
-    When  I click on add new job button
+    When  I click on add new job button in UI
     And   I enter new job details:
           | ColorCode | RONumber    | Make    |  Model | Year | Assignee     | 
           | White     | <RONumber>  | Hyundai |  Venue | 1995 | Cody Painter |

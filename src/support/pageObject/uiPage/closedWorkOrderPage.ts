@@ -20,23 +20,25 @@ export default class ClosedWorkOrderPage {
     paintHoursText: 'span:has-text("Paint Hours")',
     //button
     reOpenJobsButton: 'button[data-testid="reopen-workorder-button"]',
+    workOrderBackButton: '[class*="WorkOrderTabs_backButton"]',
   }
 
   async assertOrderDetailsFields(){
-    const isOrderDetailsVisible = await assertHelper.isVisible(this.Elements.orderDetailsText);
-    const isVehicleVisible = await assertHelper.isVisible(this.Elements.vehicleText);
-    const isColorCodeVisible = await assertHelper.isVisible(this.Elements.colorCodeText);
-    const isVinVisible = await assertHelper.isVisible(this.Elements.vinText);
-    const isPainterVisible = await assertHelper.isVisible(this.Elements.painterText);
-    const isDeliveryVisible = await assertHelper.isVisible(this.Elements.deliveryText);
-    const isPaintHoursVisible = await assertHelper.isVisible(this.Elements.paintHoursText);
-    expect(isOrderDetailsVisible).toBeTruthy();
-    expect(isVehicleVisible).toBeTruthy();
-    expect(isColorCodeVisible).toBeTruthy();
-    expect(isVinVisible).toBeTruthy();
-    expect(isPainterVisible).toBeTruthy();
-    expect(isDeliveryVisible).toBeTruthy();
-    expect(isPaintHoursVisible).toBeTruthy();
+    await actionHelper.customWait(1);
+    const orderDetailsHeader = await actionHelper.getInnerTextByText('Order Details');
+    const vehicleHeader = await actionHelper.getInnerTextByText('Vehicle');
+    const colorCodeHeader = await actionHelper.getInnerTextByText('Color Code');
+    const vinHeader = await actionHelper.getInnerTextByText('VIN (last 10)');
+    const deliveryHeader = await actionHelper.getInnerTextByText('Delivery');
+    const paintHoursHeader = await actionHelper.getInnerTextByText('Paint Hours');
+    const painterHeader = await this.page.getByText('Painter', { exact: true });
+    expect(orderDetailsHeader).toBe('Order Details');
+    expect(vehicleHeader).toBe('Vehicle');
+    expect(colorCodeHeader).toBe('Color Code');
+    expect(vinHeader).toBe('VIN (last 10)');
+    expect(deliveryHeader).toBe('Delivery');
+    expect(paintHoursHeader).toBe('Paint Hours');
+    await expect(painterHeader).toBeVisible();
   }
 
   async assertReOpenJobsButton() {
@@ -50,5 +52,10 @@ export default class ClosedWorkOrderPage {
     }
     const isReOpenJobsVisible = await assertHelper.isVisible(this.Elements.reOpenJobsButton);
     expect(isReOpenJobsVisible).toBeTruthy();
+  }
+
+  async clickOnWorkOrderBackButton(){
+    await actionHelper.waitForSelector(this.Elements.workOrderBackButton);
+    await actionHelper.clickByLocator(this.Elements.workOrderBackButton);
   }
 }

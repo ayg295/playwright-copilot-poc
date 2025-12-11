@@ -21,36 +21,39 @@ export default class OrderManagementApiPage {
   async getWorkOrderId(
     request: APIRequestContext,
     roNumber: string | number,
+    statuses: string[] = ['OPEN', 'CLOSED'],
     retries: number = 3,
     delayMs: number = 1000
-  ): Promise<string | undefined> {
-    this.validateOrganizationId(); 
-    roNumber = roNumber.toString().trim();
+    ): Promise<string | undefined> {
+      this.validateOrganizationId(); 
+      roNumber = roNumber.toString().trim();
 
-    for (let attempt = 1; attempt <= retries; attempt++) {
+    for (const status of statuses) {
+      for (let attempt = 1; attempt <= retries; attempt++) {
       const response = await request.get(
         `${process.env.WorkOrderAPIUrl}/api/v1/work-order/organization/${this.organizationId}`,
         {
-          params: { status: 'OPEN', sort: 'createdDate,desc', size: '20' },
+          params: { status, sort: 'createdDate,desc', size: '20' },
           headers: { 'Content-Type': 'application/json' },
         }
       );
-
-      const body = await response.json();
-      const workOrders = body._embedded?.work_orders || [];
-      const matchedOrder = workOrders.find(
-        (order: any) => order.repairOrderNumber != null && order.repairOrderNumber.toString().trim() === roNumber
-      );
-
+    const body = await response.json();
+    const workOrders = body._embedded?.work_orders || [];
+    const matchedOrder = workOrders.find(
+    (order: any) => order.repairOrderNumber != null &&
+    order.repairOrderNumber.toString().trim() === roNumber
+    );
       if (matchedOrder) {
         return matchedOrder.workOrderId;
       }
-
       if (attempt < retries) {
         await new Promise((r) => setTimeout(r, delayMs));
       }
     }
-    console.warn(chalk.yellow(`Work order with RO ${roNumber} not found after ${retries} attempts.`));
+  }
+    console.warn(chalk.yellow(
+      `Work order with RO ${roNumber} not found in statuses [${statuses.join(', ')}] after ${retries} attempts.`
+    ));
     return undefined;
   }
 

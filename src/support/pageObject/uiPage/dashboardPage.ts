@@ -35,7 +35,8 @@ export default class DashboardPage {
     workOrderListCardView: '[class*="work-order-table_cardLayout"]',
     noOpenJobsToDisplay_message: 'td.MuiTableCell-body',
     workOrderTableHeader: 'table thead tr th',
-    addNewJobText: 'text="Add a New Job"',
+    addANewJobUIText: 'text="Add a New Job"',
+    addNewJobMobileText: 'text="Add New Job"',
     colorCodeText: '[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(2)',
     roNumberText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(3)',
     makeText:'[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(4)',
@@ -47,8 +48,11 @@ export default class DashboardPage {
     defaultWorkOrderCountField: '[aria-haspopup="listbox"]',
     orderDetailsText: 'h6:has-text("Order Details")',
     repairOrderText: 'h4:has(span:has-text("Repair Order:"))',
-    roNumberColumnSelector: '[class*="MuiTableBody-root"] tr td:nth-child(3)',
+    orderDetailsFormCloseButton: '//h6[contains(text(),"Repair Order:")]//..//following-sibling::div',
+    roNumberTableViewColumnSelector: '[class*="MuiTableBody-root"] tr td:nth-child(3)',
+    roNumberCardViewColumnSelector: '[class*="MuiCardActionArea-root"] h6',
     editDetailsButton: 'p:has-text("EDIT DETAILS")',
+    closedWorkOrderButton: '[data-testid="close-workorder-button"]',
     //sidebar
     dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]',
     //mobile responsiveness
@@ -152,10 +156,16 @@ export default class DashboardPage {
     }
   }
 
-  async clickOnAddNewJobButton(){
+  async clickOnAddNewJobButtonInUI() {
     await actionHelper.waitforLoadPage();
     await actionHelper.clickByLocator(this.Elements.newJobButton);
-    await actionHelper.waitForSelector(this.Elements.addNewJobText);
+    await actionHelper.waitForSelector(this.Elements.addANewJobUIText);
+  }
+
+  async clickOnAddNewJobButtonInMobile() {
+    await actionHelper.waitforLoadPage();
+    await actionHelper.clickByLocator(this.Elements.newJobButton);
+    await actionHelper.waitForSelector(this.Elements.addNewJobMobileText);
   }
 
   async clickOnClosedJobsButton(){
@@ -278,17 +288,38 @@ export default class DashboardPage {
     await actionHelper.waitForSelector(this.Elements.repairOrderText);
   }
 
-  async isWorkOrderWithRONumberPresent(roNumber: string): Promise<boolean> {
+  async isWorkOrderWithRONumberPresentInTableView(roNumber: string): Promise<boolean> {
     await actionHelper.customWait(1);
 
-    const columnLocator = await this.page.locator(this.Elements.roNumberColumnSelector);
+    const columnLocator = await this.page.locator(this.Elements.roNumberTableViewColumnSelector);
     const rowCount = await columnLocator.count();
 
     for (let i = 0; i < rowCount; i++) {
-      const roNumberText = await actionHelper.getTextByLocator(this.Elements.roNumberColumnSelector, i, 3000);
+      const roNumberText = await actionHelper.getTextByLocator(this.Elements.roNumberTableViewColumnSelector, i, 3000);
       if ((roNumberText ?? '').trim().toLowerCase() === roNumber.trim().toLowerCase()) {
         return true;
       }
+    }
+    return false;
+  }
+
+  async isWorkOrderWithRONumberPresentInCardView(roNumber: string): Promise<boolean> {
+    await actionHelper.customWait(1);
+
+    await actionHelper.waitForSelector(this.Elements.roNumberCardViewColumnSelector);
+    const cardLocator = await this.page.locator(this.Elements.roNumberCardViewColumnSelector);
+    const cardCount = await cardLocator.count();
+    const targetRONumber = roNumber.trim();
+
+    for (let i = 0; i < cardCount; i++) {
+        let roNumberText = await actionHelper.getTextByLocator(this.Elements.roNumberCardViewColumnSelector, i, 3000);
+
+        const match = (roNumberText ?? '').match(/\d+/);
+        const extractedDigits = match ? match[0] : "";
+
+        if (extractedDigits === targetRONumber) {
+            return true;
+        }
     }
     return false;
   }
@@ -320,6 +351,7 @@ export default class DashboardPage {
   }
 
   async openCardViewAndWaitForOrderDetails(){
+    await actionHelper.waitForSelector(this.Elements.workOrderCardViewLayout);
     await actionHelper.clickByLocator(this.Elements.workOrderCardViewLayout, 0);
     await actionHelper.waitForSelector(this.Elements.orderDetailsText);
   }
@@ -330,5 +362,14 @@ export default class DashboardPage {
     const editVisible = await this.page.locator('p:has-text("EDIT DETAILS")').isVisible().catch(() => false);
 
     return favVisible || formulaVisible || editVisible;
+  }
+ 
+  async clickOnClosedWorkOrderButton(){
+    await actionHelper.clickByLocator(this.Elements.closedWorkOrderButton);
+    await actionHelper.customWait(2);
+  }
+
+  async clickOnOrderDetailsFormCloseButton(){
+    await actionHelper.clickByLocator(this.Elements.orderDetailsFormCloseButton);
   }
 }
