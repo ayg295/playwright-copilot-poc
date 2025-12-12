@@ -5,6 +5,7 @@ Feature: MSO Mix History
 # Mix More scenarios with RO and without RO
 # Split Batch End to End scenario
 #==================================================================================
+
   Scenario: I visit the Mix History page
     Given I visit the mso home page
     When I choose Mix History from the sidebar
@@ -60,10 +61,10 @@ Feature: MSO Mix History
       | ADD ANOTHER RO#   |
       | CANCEL            |
       | REMOVE ALL SPLITS |
-      | SPLIT BATCH       |
+      | CONFIRM           |
     And I choose "first" repair order combobox and enter amount "10"
     And I choose "second" repair order combobox and enter amount "20"
-    When I click Split Batch button
+    When I click confirm button
     Then I should see total amount as "30.00"
     And I should see "2 Orders Splitting Amount" text
 
@@ -76,9 +77,9 @@ Feature: MSO Mix History
       | ADD ANOTHER RO#   |
       | CANCEL            |
       | REMOVE ALL SPLITS |
-      | SPLIT BATCH       |
+      | CONFIRM           |
     And I choose "first" repair order combobox and enter amount "10"
     And I choose "second" repair order combobox and enter amount "20"
     When I click add another RO# button
     Then I should see another RO combobox with Amount and remove row symbol
-    And I should see split batch button is disabled
+    And I should see confirm button is disabled

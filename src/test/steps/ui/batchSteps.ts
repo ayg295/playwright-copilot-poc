@@ -146,8 +146,8 @@ When('I choose {string} repair order combobox and enter amount {string}', async 
   await createBatchPage.selectRepairOrderAndEnterAmount(comboboxPosition, amount);
 });
 
-When('I click Split Batch button', async function () {
-  await createBatchPage.clickSplitBatchInModal();
+When('I click confirm button', async function () {
+  await createBatchPage.clickConfirmInModal();
 });
 
 Then('I should see total amount as {string}', async function (expectedAmount: string) {
@@ -166,6 +166,6 @@ Then('I should see another RO combobox with Amount and remove row symbol', async
   await createBatchPage.verifyAnotherROCombobox();
 });
 
-Then('I should see split batch button is disabled', async function () {
-  await createBatchPage.verifySplitBatchButtonIsDisabled();
+Then('I should see confirm button is disabled', async function () {
+  await createBatchPage.verifyConfirmButtonIsDisabled();
 });

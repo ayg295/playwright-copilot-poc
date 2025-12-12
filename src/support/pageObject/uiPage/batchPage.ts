@@ -41,9 +41,9 @@ export default class CreateBatchPage {
     editBatchDetailsDots:'//button[@data-testid="mix-batch-button"]/following-sibling::button',
     editBatchDetailsButton: '//span[normalize-space()="Edit Batch Details"]',
 // split batch elements
-    splitBatchButton: '//button[normalize-space()="Split Batch"]',
+    splitBatchButton: '//button[@data-testid="split-batch-button"]',
     splitBatchAmountText: '//p[normalize-space()="Orders Splitting Amount"]',
-    splitBatchButtonInModal: '#split-batch-submit-button',
+    confirmButtonInModal: '#split-batch-confirm-button',
     cancelButtonInModal: '#split-batch-cancel-button',
     removeAllSplits: '#remove-all-splits-button',
     repairOrderCombobox:'//div[@data-testid="split-batch-dialog-autocomplete0"]',
@@ -183,9 +183,9 @@ export default class CreateBatchPage {
     await actionHelper.clickByLocator(this.Elements.splitBatchButton);
   }
 
-  async clickSplitBatchInModal() {
-    await actionHelper.waitForSelector(this.Elements.splitBatchButtonInModal);
-    await actionHelper.clickByLocator(this.Elements.splitBatchButtonInModal);
+  async clickConfirmInModal() {
+    await actionHelper.waitForSelector(this.Elements.confirmButtonInModal);
+    await actionHelper.clickByLocator(this.Elements.confirmButtonInModal);
   }
   async verifySplitBatchAmount(expectedAmount: string) {
     const locator = this.page.locator(this.Elements.totalAmountToMixValue).first();
@@ -217,7 +217,7 @@ export default class CreateBatchPage {
     await assertHelper.toBeVisible(this.Elements.removeRowSymbol);
   }
 
-  async verifySplitBatchButtonIsDisabled() {
-    await assertHelper.toBeDisabled(this.Elements.splitBatchButtonInModal);
+  async verifyConfirmButtonIsDisabled() {
+    await assertHelper.toBeDisabled(this.Elements.confirmButtonInModal);
   }
 }
