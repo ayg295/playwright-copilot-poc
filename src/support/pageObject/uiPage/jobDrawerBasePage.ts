@@ -46,6 +46,7 @@ export default class JobDrawerBasePage {
         formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
       }
     }
+    await actionHelper.waitForSelector(this.Elements.deliveryDateTextbox);
     await actionHelper.enterText(this.Elements.deliveryDateTextbox, formattedDate);
     await this.page.locator(this.Elements.deliveryDateTextbox).blur();
   }
@@ -63,20 +64,24 @@ export default class JobDrawerBasePage {
   }
 
   async enterYear(year: string) {
+    await actionHelper.waitForSelector(this.Elements.yearTextbox);
     await actionHelper.enterText(this.Elements.yearTextbox, year);
   }
 
   async enterPaintHrs(paintHrs: string) {
     // Clear the field and enter paint hours to test multiple combinations.
+    await actionHelper.waitForSelector(this.Elements.paintHoursTextbox);
     await actionHelper.enterText(this.Elements.paintHoursTextbox, '');
     await actionHelper.enterText(this.Elements.paintHoursTextbox, paintHrs);
   }
 
   async enterVIN(vin: string) {
+    await actionHelper.waitForSelector(this.Elements.vinNumberTextbox);
     await actionHelper.enterText(this.Elements.vinNumberTextbox, vin);
   }
 
   async enterPainter(assignee: string) {
+    await actionHelper.waitForSelector(this.Elements.assignPainterDropdown);
     await actionHelper.clickByLocator(this.Elements.assignPainterDropdown);
     await actionHelper.waitForSelector(this.Elements.painterDropdownMenu, 30000);
     await actionHelper.clickByLocator(this.Elements.painterDropdownOption(assignee));

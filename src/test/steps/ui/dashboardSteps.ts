@@ -164,3 +164,7 @@ When('I click on closed work order button', async function () {
 When('I click on order details form close button', async function () {
     await dashboardPage.clickOnOrderDetailsFormCloseButton();
 }); 
+
+When('I click on back to dashboard button', async function () {
+    await dashboardPage.clickOnBackToDashboardButton();
+});  

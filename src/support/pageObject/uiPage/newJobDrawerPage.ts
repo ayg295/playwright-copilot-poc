@@ -28,7 +28,7 @@ export default class NewJobDrawerPages {
   }
 
   async fillJobDetails(jobDetail: { [key: string]: string }) {
-    await actionHelper.customWait(3);
+    await actionHelper.waitForSelector(this.Elements.roNumberTextbox);
     await actionHelper.enterText(this.Elements.roNumberTextbox, jobDetail['RONumber']);
     await jobDrawerBasePage.enterPainter(jobDetail['Assignee']);
     await jobDrawerBasePage.enterColorCode(jobDetail['ColorCode']);
@@ -74,6 +74,7 @@ export default class NewJobDrawerPages {
 
   async enterRONumber(roNumber: string) {
     // Clear the field and enter RO number to test multiple RO combinations.
+    await actionHelper.waitForSelector(this.Elements.roNumberTextbox);
     await actionHelper.enterText(this.Elements.roNumberTextbox, '');
     await actionHelper.enterText(this.Elements.roNumberTextbox, roNumber);
     await actionHelper.customWait(1); 
@@ -96,6 +97,7 @@ export default class NewJobDrawerPages {
   }
 
   async isDeliveryDateTextboxVisible() {
+    await actionHelper.waitForSelector(this.basePage.Elements.deliveryDateTextbox);
     return await assertHelper.isVisible(this.basePage.Elements.deliveryDateTextbox);
   }
 

@@ -47,17 +47,18 @@ export default class DashboardPage {
     cardViewField: 'p[class*="work-order-table_cardHeader"]',
     defaultWorkOrderCountField: '[aria-haspopup="listbox"]',
     orderDetailsText: 'h6:has-text("Order Details")',
-    repairOrderText: 'h4:has(span:has-text("Repair Order:"))',
+    repairOrderText: 'span:has-text("Repair Order:")',
     orderDetailsFormCloseButton: '//h6[contains(text(),"Repair Order:")]//..//following-sibling::div',
     roNumberTableViewColumnSelector: '[class*="MuiTableBody-root"] tr td:nth-child(3)',
     roNumberCardViewColumnSelector: '[class*="MuiCardActionArea-root"] h6',
-    editDetailsButton: 'p:has-text("EDIT DETAILS")',
+    editDetailsButton: '//button[contains(@class, "OrderDetails_editButton") or @aria-label="Edit work order"]',
     closedWorkOrderButton: '[data-testid="close-workorder-button"]',
     //sidebar
     dashboardSidebarItem: 'span.gcp-sidebar-item[aria-label="Dashboard"]',
     //mobile responsiveness
     dashboardMenuItemTitle: (value: string) => `span.gcp-sidebar-item--title:has-text("${value}")`,
     moreButton: 'span.gcp-sidebar-item--title:has-text("More")',
+    backToDashboardButton: '[aria-label="Back to Dashboard"]',
   }
 
   async clickLogoutButton() {
@@ -371,5 +372,10 @@ export default class DashboardPage {
 
   async clickOnOrderDetailsFormCloseButton(){
     await actionHelper.clickByLocator(this.Elements.orderDetailsFormCloseButton);
+  }
+
+  async clickOnBackToDashboardButton(){
+    await actionHelper.waitForSelector(this.Elements.backToDashboardButton);
+    await actionHelper.clickByLocator(this.Elements.backToDashboardButton);
   }
 }
