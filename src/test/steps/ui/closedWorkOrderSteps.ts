@@ -14,3 +14,7 @@ When('I click on work order back button', async function () {
   await closedWorkOrderPage.clickOnWorkOrderBackButton();
 });
 
+When('I click on re-open jobs button', async function () {
+  await closedWorkOrderPage.clickOnReOpenJobsButton();
+});
+

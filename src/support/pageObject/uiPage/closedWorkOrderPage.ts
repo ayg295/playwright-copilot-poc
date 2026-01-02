@@ -58,4 +58,9 @@ export default class ClosedWorkOrderPage {
     await actionHelper.waitForSelector(this.Elements.workOrderBackButton);
     await actionHelper.clickByLocator(this.Elements.workOrderBackButton);
   }
+
+  async clickOnReOpenJobsButton(){
+    await actionHelper.waitForSelector(this.Elements.reOpenJobsButton);
+    await actionHelper.clickByLocator(this.Elements.reOpenJobsButton);
+  }
 }

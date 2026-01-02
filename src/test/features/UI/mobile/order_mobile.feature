@@ -31,7 +31,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
           | ColorCode | RONumber   | Make    |  Model | Year | Assignee     |
           | White     | <RONumber> | Hyundai |  Venue | 1995 | Cody Painter |
     And   I click on add new job submit button
-    And   I click on my jobs button
+    Then  I should see "Job Created!" message
+    When  I click on my jobs button
     Then  I "should" see new work order created with the given RO number for card view
 
   @deleteWorkOrder
@@ -85,7 +86,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
           | ColorCode | Make    |  Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
           | Red       | Tata    |  Punch | 1980 | Cody Painter |              |  27      | 1234567890 |
     And   I click on update button
-    And   I click on back to dashboard button
+    Then  I should see "Job Updated!" message
+    When  I click on back to dashboard button
     Then  I "should" see new work order created with the given RO number for card view
 
   @createWorkOrder @deleteWorkOrder
@@ -181,7 +183,6 @@ Scenario: Only RO field is mandatory when creating a new work order
            | 123456789   | Disabled    |     should      |
            | 1234567890T | Disabled    |     should      |
 
-
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: User cannot update Work Order when VIN does not contain 10 alphanumeric characters
     Given I visit the mso home page
@@ -197,7 +198,6 @@ Scenario: Only RO field is mandatory when creating a new work order
            | 1234567&*(  | Disabled    |     should      |
            | 123456789   | Disabled    |     should      |
            | 1234567890T | Disabled    |     should      |
-
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: User cannot update Work Order when Paint Hours contains non-numeric or invalid decimal input
@@ -215,7 +215,6 @@ Scenario: Only RO field is mandatory when creating a new work order
           | 3.34       | Enabled     |   should not    |
           | 3.6&       | Disabled    |     should      |
           | 4.7Y       | Disabled    |     should      |
-
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: User cannot update Work Order when delivery date is outside ±12 month of todays date

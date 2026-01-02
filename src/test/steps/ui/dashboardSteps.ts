@@ -168,3 +168,7 @@ When('I click on order details form close button', async function () {
 When('I click on back to dashboard button', async function () {
     await dashboardPage.clickOnBackToDashboardButton();
 });  
+
+Then('I should see {string} message', async function (alertMessage: string) {
+   await dashboardPage.verifyAlertMessage(alertMessage);
+});

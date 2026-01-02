@@ -30,9 +30,11 @@ Feature: Closed work order functionality - Chrome Browser
   Scenario: User able to close work order present in My Jobs tab
     Given I visit the mso home page
     When  I click on my jobs button
+    And   I click on card view toggle button
     And   I open the card view layout and wait for order details
     And   I click on closed work order button
-    And   I click on closed jobs button
+    Then  I should see "Job Closed!" message
+    When  I click on closed jobs button
     And   I click on table view toggle button
     Then  I "should" see new work order created with the given RO number for table view
 
@@ -51,3 +53,17 @@ Feature: Closed work order functionality - Chrome Browser
     And   I click on closed jobs button
     And   I click on table view toggle button
     Then  I "should" see new work order created with the given RO number for table view
+
+  @createWorkOrder @deleteWorkOrder
+  Scenario: User able to reopen work order present in closed tab
+    Given I visit the mso home page
+    When  I click on my jobs button
+    And   I click on card view toggle button
+    And   I open the card view layout and wait for order details
+    And   I click on closed work order button
+    Then  I should see "Job Closed!" message
+    When  I click on closed jobs button
+    And   I click on card view toggle button
+    And   I open the card view layout and wait for order details
+    And   I click on re-open jobs button
+    Then  I should see "Job Re-Opened!" message
