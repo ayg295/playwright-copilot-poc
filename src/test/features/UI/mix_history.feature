@@ -83,3 +83,21 @@ Feature: MSO Mix History
     When I click add another RO# button
     Then I should see another RO combobox with Amount and remove row symbol
     And I should see confirm button is disabled
+
+  Scenario: Verify application booth(when there is only one active) is selected by default when user clicks on mix batch in open batches tab
+    Given I visit the mso home page
+    When I choose Mix History from the sidebar
+    And I click on edit batch details on "929239" open batches
+    When I see application booth edit field
+    Then the single active booth is preselected in the booth field
+
+  Scenario: Verify application booth(when there is more than one active) is selected by default when user clicks on mix batch in open batches tab
+    Given I visit the mso home page
+    When I choose Mix History from the sidebar
+    And I click on edit batch details on "929239" open batches
+    When I see application booth edit field
+    Then the application booth field editable
+    When I click on application booth edit field
+    And I see multiple booths
+    And I select application booth as "A2"
+#==================================================================================

@@ -169,3 +169,35 @@ Then('I should see another RO combobox with Amount and remove row symbol', async
 Then('I should see confirm button is disabled', async function () {
   await createBatchPage.verifyConfirmButtonIsDisabled();
 });
+
+Then('I see application booth edit field', async function () {
+  await createBatchPage.verifyApplicationBoothEditField();
+});
+
+Then('the single active booth is preselected in the booth field', async function () {
+  const selectedBooth = await createBatchPage.getSelectedApplicationBooth();
+  expect(selectedBooth).toBe('1'); // Right now only one booth '1' is active in test data
+});
+
+Then('the application booth field editable', async function () {
+  await createBatchPage.verifyApplicationBoothFieldEditable();
+});
+
+Then('the application booth field is blank and editable', async function () {
+  await createBatchPage.verifyApplicationBoothFieldEditable();
+  const selectedBooth = await createBatchPage.getSelectedApplicationBooth();
+  expect(selectedBooth).toBe('');
+});
+
+When('I select application booth as {string}', async function (boothName: string) {
+  await createBatchPage.selectApplicationBooth(boothName);
+});
+
+Then('I see multiple booths', async function () {
+  const boothCount = await createBatchPage.getApplicationBoothCount();
+  expect(boothCount).toBeGreaterThan(1);
+});
+
+When('I click on application booth edit field', async function () {
+  await createBatchPage.clickApplicationBoothEditField();
+});

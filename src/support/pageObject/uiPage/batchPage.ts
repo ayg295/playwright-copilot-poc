@@ -28,6 +28,8 @@ export default class CreateBatchPage {
     amount: "//label[@id='«r5»-label']",
     unitOfMeasure: "uom-icon-button", // testI
     completedMixText: "//p[normalize-space()='Completed Mix']",
+    applicationBoothField: '//div[@data-testid="application-booth-outlined-input"]//input',
+    applicationBoothEditButton: '//button[@data-testid="application-booth-icon-button"]',
     //Mix history Page fields
     mixHistorySidebar: 'span.gcp-sidebar-item[aria-label="Mix History"]',
     mixHistoryHeading: "//h1[normalize-space()='Mix History']",
@@ -219,5 +221,26 @@ export default class CreateBatchPage {
 
   async verifyConfirmButtonIsDisabled() {
     await assertHelper.toBeDisabled(this.Elements.confirmButtonInModal);
+  }
+  async verifyApplicationBoothEditField() {
+    await assertHelper.toBeVisible(this.Elements.applicationBoothField);
+  }
+  async getSelectedApplicationBooth(): Promise<string> {
+    return await actionHelper.getInputValueByLocator(this.Elements.applicationBoothField);
+  }
+
+  async verifyApplicationBoothFieldEditable() {
+    await assertHelper.toBeEnabled(this.Elements.applicationBoothField);
+  }
+
+  async selectApplicationBooth(boothName: string) {
+    await actionHelper.clickByRole('radio', boothName, true);
+  }
+  async getApplicationBoothCount(): Promise<number> {
+    const boothOptions = this.page.locator('[data-testid="booth-radio-group"] label');
+    return await boothOptions.count();
+  }
+  async clickApplicationBoothEditField() {
+    await actionHelper.clickByLocator(this.Elements.applicationBoothEditButton);
   }
 }

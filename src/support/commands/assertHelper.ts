@@ -431,6 +431,12 @@ export default class AssertPage {
         await expect(element).toBeDisabled({ timeout });
     }
 
+    async toBeEnabled(locator: string, index = 0, timeout = 10000) {
+        const element = this.page.locator(locator).nth(index);
+        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
+        await expect(element).toBeEnabled({ timeout });
+    }
+
     /**
      * Asserts that an element with a given test ID is disabled.
      * @param locator - The test ID for the element.

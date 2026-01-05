@@ -23,7 +23,7 @@
     "test:dev:formula": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @formula",
     "test:dev:api": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
     "test:qa:api": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @api_mso",
-    "test:qa:single": "npm run pretest && cross-env ENV=qa HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
+    "test:qa:single": "npm run pretest && cross-env ENV=qa.local HEADLESS=false cucumber-js --config=cucumber.js --tags @single",
     "test:dev:single": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js --tags @single",
     "test:dev": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",
     "test:qa": "npm run pretest && cross-env ENV=dev HEADLESS=true cucumber-js --config=cucumber.js",

@@ -47,3 +47,14 @@ Feature: MSO Create Batch Mix
     Then I should see user menu options are My Profile, Support, Language, Logout
     #When I choose 'Logout' from user menu
     #Then I am on 'Painter Hub' page
+
+    Scenario: Verify Application Booth selection during Create Batch
+    Given I visit the mso home page
+    And I click the "Search" icon on the sidebar
+    When I search for 'Red'
+    And I select Formula Result "Detail View"
+    And I select formula number "101958100" from the result
+    When I click on Mix A Batch button
+    Then I see application booth edit field
+    Then the application booth field is blank and editable
+    And I select application booth as "A2"
