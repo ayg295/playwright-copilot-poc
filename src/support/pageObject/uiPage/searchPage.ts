@@ -9,8 +9,8 @@ export default class SearchPage {
     private Elements = {
         //Locator
         productQuality: '.MuiDataGrid-row > [data-field="productQuality"]',
-        colorName: '.MuiDataGrid-row > [data-field="colorName"]',
-        oem: '.MuiDataGrid-row > [data-field="oem"]',
+        colorName: '.MuiDataGrid-row > [data-field="metaData.colorName"]',
+        oem: '.MuiDataGrid-row > [data-field="metaData.manufacturer"]',
         variantDescription: '.MuiDataGrid-row > [data-field="variantDescription"]',
         coarseness: '.MuiDataGrid-row > [data-field="coarseness"]',
 
@@ -45,7 +45,7 @@ export default class SearchPage {
         repairOrderHeader: 'repairOrderHeader', //data-testid
         repairOrderTitle: '[class="MuiBox-root mui-13tqxrv"]',//locator
         repairOrderTitleMobile: '[class="MuiBox-root mui-brsa7g"]', //locator
-        colorNameTitle: '[class="MuiTypography-root MuiTypography-h6 mui-kqcbhx"]', //"Color Name: BARCELONA RED MET."
+        colorNameTitle: '[class="PageableTitleBar_dialog-header-label__zx6yK"]', //"Color Name: BARCELONA RED MET."
         // Misc
         formulaTile: '[class*=MuiCard-root]', //locator
     }

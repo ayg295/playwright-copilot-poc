@@ -15,8 +15,8 @@ Feature: MSO Formula Search Mobile
     Then the tile view should be displayed
 
   Scenario: I add a repair order on search results
-    When I add the repair order '123456' from the header
-    Then I should see "RO #: 123456" in the mobile repair order header
+    When I add the repair order '1234234' from the header
+    Then I should see "RO #: 1234234" in the mobile repair order header
     When I remove the repair order
     Then I should see "Add a RO #" in the mobile repair order header
 
