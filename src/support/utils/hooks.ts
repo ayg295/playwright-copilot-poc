@@ -92,7 +92,7 @@ After({ tags: 'not @api' }, async function ({ pickle, result }: ITestCaseHookPar
 });
 
 After({ tags: "@deleteWorkOrder" }, async function () {
-  const roNumber = this.roNumber;
+  const roNumber = this.updatedRO || this.roNumber;
  
   if (roNumber) {
     try {

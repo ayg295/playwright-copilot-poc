@@ -116,23 +116,25 @@ When('I click on edit work order card view button', async function () {
 
 Then('I {string} see new work order created with the given RO number for table view', async function (shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInTableView(this.roNumber);
+  const roNumberToCheck = this.updatedRO || this.roNumber;
+  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInTableView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot, `Work Order with RO number ${this.roNumber} not found`).toBeTruthy();
+    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} not found`).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot, `Work Order with RO number ${this.roNumber} was found`).toBeFalsy();
+    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} was found`).toBeFalsy();
   }
 });
 
 Then('I {string} see new work order created with the given RO number for card view', async function (shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(this.roNumber);
+  const roNumberToCheck = this.updatedRO || this.roNumber;
+  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot, `Work Order with RO number ${this.roNumber} not found`).toBeTruthy();
+    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} not found`).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot, `Work Order with RO number ${this.roNumber} was found`).toBeFalsy();
+    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} was found`).toBeFalsy();
   }
 });
 

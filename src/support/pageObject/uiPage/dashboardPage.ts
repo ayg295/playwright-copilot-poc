@@ -284,6 +284,7 @@ export default class DashboardPage {
   }
 
   async clickOnEditWorkOrderCardViewButton(){
+    await actionHelper.waitForSelector(this.Elements.workOrderCardViewLayout);
     await actionHelper.clickByLocator(this.Elements.workOrderCardViewLayout, 0);
     await actionHelper.waitForSelector(this.Elements.orderDetailsText);
     await actionHelper.clickByLocator(this.Elements.editDetailsButton);

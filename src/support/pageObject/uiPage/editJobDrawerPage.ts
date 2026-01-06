@@ -16,9 +16,11 @@ export default class EditJobDrawerPage {
   private Elements = {
     //button
     updateButton: '[class*="MuiDrawer-root"] [type="submit"]',
-    startButton: 'button:has-text("START")',
+    cancelButton: 'text="CANCEL"',
+    replaceROButton: '//button[contains(text(),"REPLACE")]',
     //text
     deliveryDateTextbox: '//label[text()="Delivery Date"]/following-sibling::div/input',
+    replaceROWarningTextMessage: 'p[class*="Mui-required"] span',
   }
 
   toInputDateFormat(dateStr: string): string {
@@ -63,10 +65,6 @@ export default class EditJobDrawerPage {
     } 
   }
 
-  async isStartButtonVisible(): Promise<boolean>{
-    return await assertHelper.isVisible(this.Elements.startButton);
-  }
-
   async clickOnUpdateButton(){
     await actionHelper.waitForSelector(this.Elements.updateButton);
     await actionHelper.clickByLocator(this.Elements.updateButton);
@@ -87,5 +85,34 @@ export default class EditJobDrawerPage {
 
     const assignee = await actionHelper.getTextByLocator(this.basePage.Elements.assignPainterDropdown);
     expect(assignee?.trim()).toBe(expected_value['Assignee']);
+  }
+
+  async assertUpdateAndCancelButton(){
+    await assertHelper.toHaveText(this.Elements.updateButton, 'UPDATE');
+    await assertHelper.toHaveText(this.Elements.cancelButton, 'CANCEL');
+  }
+
+  async clickOnCancelButton(){
+    await actionHelper.waitForSelector(this.Elements.cancelButton);
+    await actionHelper.clickByLocator(this.Elements.cancelButton);
+  }
+
+  async clickOnReplaceROButton(){
+    await actionHelper.waitForSelector(this.Elements.replaceROButton);
+    await actionHelper.clickByLocator(this.Elements.replaceROButton);
+  }
+
+  async isReplaceRONotificationMessageDisplayed(replace_ro_notification_message: string) {
+    const normalizedExpected = replace_ro_notification_message.replace(/\s+/g, ' ').trim();
+    const locator = await actionHelper.getByLocator(`//p[contains(normalize-space(), "${normalizedExpected}")]`);
+    if (!(await locator.isVisible())) return false;
+    let actual = await locator.innerText();
+    actual = actual.replace(/\s+/g, ' ').trim();
+    const expected = normalizedExpected;
+    return actual.includes(expected);
+  }
+
+  async isReplaceROWarningMessageDisplayed(replace_ro_warning_message: string){
+   return await assertHelper.isVisibleByText(replace_ro_warning_message);
   }
 }
