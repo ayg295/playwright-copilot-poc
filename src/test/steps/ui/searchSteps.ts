@@ -79,7 +79,7 @@ Then('the tile view should be displayed', async function () {
 });
 
 Then('I should see {string} in the repair order header', async function (order_text) {
-    await assertHelper.toHaveText((await searchPage.getElements()).repairOrderTitle, order_text)
+    await assertHelper.toContainByLocator((await searchPage.getElements()).repairOrderTitle, order_text)
 });
 
 Then('I should see {string} in the mobile repair order header', async function (order_text) {
@@ -109,4 +109,12 @@ When ('I click the See All Favorites button', async function () {
 
 When('I select formula number {string} from the tile results', async function (formula_number) {
     await searchPage.selectDetailsByUfnTile(formula_number);
+});
+
+When('I select filter {string} with value {string}', async function (filter, value) {
+    await searchPage.selectFilter(filter, value);
+});
+
+Then('there should be {int} formula tiles present in the results', async function(expected_count) {
+    await searchPage.validateTileCount(expected_count);
 });

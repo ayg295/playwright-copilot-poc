@@ -32,6 +32,9 @@ export default class SearchPage {
         // Inputs
         formulaSearch: '[type="text"]', //locator
         repairOrderDropdown: '[role="combobox"][type="text"]', //locator
+        makeFilter: '[data-testid="make-select"]', //locator
+        modelFilter: '[data-testid="model-select"]', //locator
+        yearsFilter: '[data-testid="year-select"]', //locator
 
         // Checkboxes
         compareCheckboxes: '[type="checkbox"][name="select_row"]', //locator
@@ -150,5 +153,18 @@ export default class SearchPage {
         await actionHelper.clickByText(data["Category"]);
         await actionHelper.clickByText(data["Mix Ratio"]);
         await actionHelper.clickByLocator('[aria-label="save-as-favorite"]')
+    }
+
+    async selectFilter(filter, value) {
+        await actionHelper.clickByLocator((await searchPage.getElements())[`${filter.toLowerCase()}Filter`])
+        await actionHelper.clickByLocator(`[role="option"][data-value="${value.toLowerCase()}"]`);
+    }
+
+    async validateTileCount(expected_count) {
+        const tileElements = this.page.locator(this.Elements.formulaTile)
+
+        if ((await tileElements.count()) != expected_count) {
+            throw new Error(`Number of formula tile results did not match expected value "${expected_count}"`);
+        }
     }
 }

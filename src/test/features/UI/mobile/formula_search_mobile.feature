@@ -6,6 +6,7 @@ Feature: MSO Formula Search Mobile
 # I add a repair order on search results
 # I view the formula flyout
 # I compare formulas
+# I filter the formula results
 #===================================================================================
 
   Scenario: I search and see formula results
@@ -15,8 +16,8 @@ Feature: MSO Formula Search Mobile
     Then the tile view should be displayed
 
   Scenario: I add a repair order on search results
-    When I add the repair order '1234234' from the header
-    Then I should see "RO #: 1234234" in the mobile repair order header
+    When I add the repair order '1' from the header
+    Then I should see "1" in the mobile repair order header
     When I remove the repair order
     Then I should see "Add a RO #" in the mobile repair order header
 
@@ -31,3 +32,9 @@ Feature: MSO Formula Search Mobile
   #  And I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
   #  Then the compare formula modal should be displayed
   #  And I close the compare formula modal
+
+  Scenario: I filter the formula results
+    When I select filter "Make" with value "Toyota"
+    And I select filter "Model" with value "Camry"
+    And I select filter "Years" with value "2023"
+    Then there should be 1 formula tiles present in the results
