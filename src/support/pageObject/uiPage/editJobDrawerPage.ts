@@ -1,5 +1,5 @@
 import { Page, expect} from "@playwright/test";
-import { actionHelper } from "../../commands/getPages";
+import { actionHelper} from "../../commands/getPages";
 import { assertHelper, jobDrawerBasePage } from "../../commands/getPages";
 import JobDrawerBasePage from "./jobDrawerBasePage";
 
@@ -18,6 +18,7 @@ export default class EditJobDrawerPage {
     updateButton: '[class*="MuiDrawer-root"] [type="submit"]',
     cancelButton: 'text="CANCEL"',
     replaceROButton: '//button[contains(text(),"REPLACE")]',
+    orderDetailsCloseButton: '//h6[contains(text(),"Repair Order:")]/../following-sibling::div',
     //text
     deliveryDateTextbox: '//label[text()="Delivery Date"]/following-sibling::div/input',
     replaceROWarningTextMessage: 'p[class*="Mui-required"] span',
@@ -114,5 +115,9 @@ export default class EditJobDrawerPage {
 
   async isReplaceROWarningMessageDisplayed(replace_ro_warning_message: string){
    return await assertHelper.isVisibleByText(replace_ro_warning_message);
+  }
+
+  async clickOnOrderDetailsCloseButton(){
+    await actionHelper.clickByLocator(this.Elements.orderDetailsCloseButton);
   }
 }

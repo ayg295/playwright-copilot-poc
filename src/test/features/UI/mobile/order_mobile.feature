@@ -245,3 +245,64 @@ Scenario: Only RO field is mandatory when creating a new work order
           | 20987  | Disabled    |     should      | 
           | 209&   | Disabled    |     should      | 
           | 209H   | Disabled    |     should      |   
+
+  Scenario: While Add/Edit work order, for make field autocomplete will show multiple options
+    Given I visit the mso home page
+    When  I click on add new job button in mobile 
+    And   I enter any random RO number "38889854"
+    Then  I start typing "F" alphabet in the Make field and should get dropdown options:
+          | Make      |
+          | Ford      |
+          | Fiat      |
+          | Ferrari   |
+    When  I click on close drawer button
+    And   I click on my jobs button
+    And   I click on edit work order card view button
+    Then  I start typing "For" alphabet in the Make field and should get dropdown options:
+          |  Make    |
+          |  Ford    |
+
+  Scenario: While Add/Edit work order, for make field autocomplete will narrows down
+    Given I visit the mso home page
+    When  I click on add new job button in mobile 
+    And   I enter any random RO number "38889888"
+    Then  I start typing "Hy" alphabet in the Make field and should get dropdown options:
+          | Make      |
+          | Hyundai   |
+    When  I click on close drawer button
+    And   I click on my jobs button
+    And   I click on edit work order card view button
+    Then  I start typing "Toy" alphabet in the Make field and should get dropdown options:
+          |  Make    |
+          |  Toyota  |
+
+  Scenario: While Add/Edit work order, User can select from dropdown or type in Make and model fields
+    Given I visit the mso home page
+    When  I click on add new job button in mobile 
+    And   I enter any random RO number "77363663"
+    And   I type "Ford" in the Make field
+    Then  I should see "Make" field as "Ford"
+    When  I click on close drawer button
+    And   I click on add new job button in mobile
+    And   I enter any random RO number "77363663"
+    And   I type "Hyunda" in the Make field and select from dropdown option
+    Then  I should see "Make" field as "Hyundai"
+
+  Scenario: While Add/Edit work order, Changing make field will reset the model field results
+    Given I visit the mso home page
+    When  I click on add new job button in mobile  
+    And   I enter any random RO number "773636666"
+    And   I type "Aud" in the Make field and select from dropdown option
+    And   I select first option in the model field
+    And   I type "Toyot" in the Make field and select from dropdown option
+    Then  The Model selection should be reset
+
+  Scenario: While Add/Edit work order, Model field gives results based on make field selection
+    Given I visit the mso home page
+    When  I click on add new job button in mobile 
+    And   I enter any random RO number "99000123"
+    And   I type "Aud" in the Make field and select from dropdown option
+    And   I select first option in the model field
+    And   I save the selected model value
+    And   I type "Austi" in the Make field and select from dropdown option
+    Then  The previous model value should not be present in the Model options

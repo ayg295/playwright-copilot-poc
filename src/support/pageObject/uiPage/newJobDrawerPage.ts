@@ -16,11 +16,14 @@ export default class NewJobDrawerPages {
     //button
     addNewJobCloseButton: '//h4[text()="Add a New Job"]/following-sibling::button',
     addNewJobSubmitButton: '[aria-label*="Work Order Form"] [type="submit"]',
+    closeJobDrawerButton: '[aria-label="Close add job drawer"], [aria-label="Close edit job drawer"]',
     //text
     addNewJobText: 'text="Add a New Job"',
     roNumberTextbox: '//label[text()="RO Number"]/following-sibling::div/input',
     roNumberWarningMessage: '//label[text()="RO Number"]/following-sibling::p',
     yearWarningMessage: '//label[text()="Year"]/following-sibling::p',
+    makeTextbox: '//input[@name="make"]',
+    modelTextbox: '//input[@name="model"]',
   }
 
   async verifyAddNewJobHeaderText(expected_text: string){
@@ -129,5 +132,67 @@ export default class NewJobDrawerPages {
 
   async isYearWarningMessagePresent(year_warning: string){
     return await assertHelper.isVisibleByText(year_warning);
+  }
+
+  async verifyMakeDropdownList(characters, expectedOptions) {
+    await actionHelper.clickByRole('combobox', 'make');
+    await actionHelper.enterTextByLocator(this.Elements.makeTextbox, characters);
+    const optionLocator = this.page.locator('li[role="option"]');
+    await optionLocator.first().waitFor({ state: 'visible', timeout: 5000 });
+    const actualOptions = (await optionLocator.allTextContents()).map(opt => opt.trim());
+    expect(actualOptions).toEqual(expect.arrayContaining(expectedOptions));
+  }
+
+  async enterMakeText(make) {
+    await actionHelper.clickByRole('combobox', 'make');
+    await actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
+    await actionHelper.enterTextByLocator(this.Elements.makeTextbox, make);
+  }
+
+  async selectMakeByTypingAndChooseFromDropdown(make) {
+    await actionHelper.clickByRole('combobox', 'make');
+    await actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
+    await actionHelper.enterTextByLocator(this.Elements.makeTextbox, make);
+    await this.page.keyboard.press('ArrowDown');
+    await this.page.keyboard.press('Enter');
+    await actionHelper.customWait(.5);
+  }
+
+  async selectTopModelFromDropdown() {
+    await actionHelper.clickByRole('combobox', 'model');
+    await this.page.keyboard.press('ArrowDown');
+    await this.page.keyboard.press('Enter');
+    await actionHelper.customWait(.5);
+  }
+
+  async expectModelFieldToBeReset() {
+    const modelInput = this.page.locator(this.Elements.modelTextbox);
+    const value = await modelInput.inputValue();
+    expect(value).toBe(''); 
+  }
+
+  async assertMakeOrModelValue(makeOrModel, expectedValue){
+    if(makeOrModel.toLowerCase() === "make"){
+      const makeValue = await actionHelper.getInputValueByRole('combobox', 'make');
+      expect(makeValue).toBe(expectedValue);
+    }else{
+      const modelValue = await actionHelper.getInputValueByRole('combobox', 'model');
+      expect(modelValue).toBe(expectedValue);
+    }
+  }
+
+  async getModelValueAndSave() {
+    const selectedModelValue = await actionHelper.getInputValueByLocator(this.Elements.modelTextbox);
+    return selectedModelValue; 
+  }
+
+  async assertModelOptionDoesNotContain(value: string) {
+    await actionHelper.clickByRole('combobox', 'model');
+    const modelOptions = await this.page.locator('li[role="option"]').allTextContents();
+    expect(modelOptions.map(opt => opt.trim())).not.toContain(value.trim());
+  }
+
+  async clickOnCloseDrawerButton(){
+    await actionHelper.clickByLocator(this.Elements.closeJobDrawerButton);
   }
 }

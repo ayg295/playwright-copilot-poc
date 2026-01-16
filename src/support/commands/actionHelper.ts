@@ -1337,4 +1337,16 @@ export default class ActionHelper {
             }
         }
     }
+
+    /**
+     * Clears text if present from the textbox using a selector (string or RegExp).
+     *
+     * @param selector - The CSS selector (string) or RegExp to match the element.
+     */
+    async clearTextIfPresent(selector) {
+        const element = this.page.locator(selector);
+        const current = await element.inputValue();
+        if (!current.trim()) return;
+        await element.fill('');
+    }
 }

@@ -54,3 +54,7 @@ When('I append extra digit {string} to the RO number', async function (extraDigi
   await roInputLocator.fill(updatedValue);
   this.updatedRO = updatedValue;
 });
+
+When('I click on order details close button', async function () {
+  await editJobDrawerPage.clickOnOrderDetailsCloseButton();
+});

@@ -132,3 +132,40 @@ When('I enter VIN {string}', async function (vin: string) {
 When('I enter year {string}', async function (year: string) {
   await jobDrawerBasePage.enterYear(year);
 });
+
+Then('I start typing {string} alphabet in the Make field and should get dropdown options:', async function (characters, dataTable) {
+  const expectedOptions = dataTable.raw().slice(1).map(row => row[0].trim());
+  await newJobDrawerPage.verifyMakeDropdownList(characters, expectedOptions);
+});
+
+When('I type {string} in the Make field', async function (input) {
+  await newJobDrawerPage.enterMakeText(input);
+});
+
+When('I type {string} in the Make field and select from dropdown option', async function (input) {
+  await newJobDrawerPage.selectMakeByTypingAndChooseFromDropdown(input);
+});
+
+When('I select first option in the model field', async function () {
+  await newJobDrawerPage.selectTopModelFromDropdown();
+});
+
+Then('The Model selection should be reset', async function () {
+  await newJobDrawerPage.expectModelFieldToBeReset();
+});
+
+Then('I should see {string} field as {string}', async function (makeOrModel, expectedMakeOrModelValue) {
+  await newJobDrawerPage.assertMakeOrModelValue(makeOrModel, expectedMakeOrModelValue);
+});
+
+When('I save the selected model value', async function () {
+  this.savedModelValue = await newJobDrawerPage.getModelValueAndSave();
+});
+
+Then('The previous model value should not be present in the Model options', async function () {
+  await newJobDrawerPage.assertModelOptionDoesNotContain(this.savedModelValue);
+});
+
+When('I click on close drawer button', async function () {
+  await newJobDrawerPage.clickOnCloseDrawerButton();
+});
