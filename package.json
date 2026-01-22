@@ -7,9 +7,9 @@
   "scripts": {
     "clean": "rimraf .features-gen",
     "bddgen:clean": "npm run clean && npm run bddgen",
-    "zephyr:sync": "cross-env ENV=qa.local npx ts-node src/support/utils/zephyr-sync.ts",
-    "zephyr:sync:dry": "cross-env ENV=qa.local npx ts-node src/support/utils/zephyr-sync.ts --dry-run",
-    "zephyr:update-scripts": "cross-env ENV=qa.local npx ts-node src/support/utils/zephyr-sync.ts --update-scripts",
+    "zephyr:sync": "cross-env ENV=qa npx ts-node src/support/utils/zephyr-sync.ts",
+    "zephyr:sync:dry": "cross-env ENV=qa npx ts-node src/support/utils/zephyr-sync.ts --dry-run",
+    "zephyr:update-scripts": "cross-env ENV=qa npx ts-node src/support/utils/zephyr-sync.ts --update-scripts",
     "bddgen": "npx bddgen",
 
     "test:dev:complete": "npm run bddgen && cross-env ENV=dev npx playwright test",
@@ -38,7 +38,7 @@
     "test:dev:batch": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @batch",
 
     "test:qa:formula": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @formula",
-    "test:dev:formula": "npm run bddgen && cross-env ENV=dev.local npx playwright test --grep @formula",
+    "test:dev:formula": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @formula",
 
     "test:dev:api": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @api",
     "test:qa:api": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @api",

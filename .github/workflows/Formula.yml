@@ -16,7 +16,7 @@ on:
 
 concurrency:
   group: formula
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   formula:
@@ -47,8 +47,7 @@ jobs:
 
       - name: Install Playwright Browsers
         run: |
-          npx playwright install --with-deps
-          npx playwright install --force msedge
+         run: npx playwright install chromium webkit --with-deps
           
       - name: Run PaintIQ Formula test on ${{ github.event.inputs.environment }}
         run: |
@@ -68,11 +67,11 @@ jobs:
           retention-days: 30
 
       - name: Setup Pages
-        if: github.ref == 'refs/heads/main' && always()
+        if: always()
         uses: actions/configure-pages@v5
 
       - name: Upload Results Artifact
-        if: github.ref == 'refs/heads/main' && always()
+        if: always()
         uses: actions/upload-pages-artifact@v3
         with:
           path: "./test-results/"
