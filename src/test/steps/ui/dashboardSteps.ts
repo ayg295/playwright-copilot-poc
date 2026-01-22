@@ -1,76 +1,75 @@
-import { Given, When, Then } from "@cucumber/cucumber";
-import { dashboardPage } from "../../../support/commands/getPages";
 import { expect } from "playwright/test";
+import { Given, Then, When } from "../../../support/utils/fixtures";
 
 
-Given('I click on logout button', async function () {
+Given('I click on logout button', async function ({dashboardPage}) {
     await dashboardPage.clickLogoutButton();
 });
 
-When('I click on next page', async function () {
+When('I click on next page', async function ({dashboardPage}) {
     await dashboardPage.clickOnNextPageButton();
 });
 
-When('I click on card view toggle button', async function () {
+When('I click on card view toggle button', async function ({dashboardPage}) {
     await dashboardPage.clickOnCardViewToggleButton();
 });
 
-When('I click on table view toggle button', async function () {
+When('I click on table view toggle button', async function ({dashboardPage}) {
     await dashboardPage.clickOnTableViewToggleButton();
 });
 
-Then('I should see Collision core logo in Painters Hub Application', async function () {
+Then('I should see Collision core logo in Painters Hub Application', async function ({dashboardPage}) {
     const isLogoVisible = await dashboardPage.isCollisionCoreLogoVisible();
     expect(isLogoVisible).toBeTruthy();
 });
 
-Then('The user initials should match the logged-in user name {string}', async function (loggedInUserName: string) {
+Then('The user initials should match the logged-in user name {string}', async function ({dashboardPage}, loggedInUserName: string) {
     await dashboardPage.validateLoggedInUserDetails(loggedInUserName);
 });
 
-Then('I should see 3 job header tabs', async function (){
+Then('I should see 3 job header tabs', async function ({dashboardPage}){
     await dashboardPage.validateJobHeaderTabsCountAndText();
 });
 
-Then('I should see default {int} work order for {string} view', async function (work_order_count, work_order_view) {
+Then('I should see default {int} work order for {string} view', async function ({dashboardPage}, work_order_count, work_order_view) {
   await dashboardPage.validateNumberOfWorkOrderForTableAndCardView(work_order_count, work_order_view);
 });
 
-Then('I should see {string} message when no work order created', async function (message:string) {
+Then('I should see {string} message when no work order created', async function ({dashboardPage}, message:string) {
     await dashboardPage.assertNoOpenJobsMessage(message);
 });
 
-When('I click on my jobs button', async function () {
+When('I click on my jobs button', async function ({dashboardPage}) {
     await dashboardPage.clickOnMyJobsButton();
 });
 
-When('I click on other jobs button', async function () {
+When('I click on other jobs button', async function ({dashboardPage}) {
     await dashboardPage.clickOnOtherJobsButton();
 });
 
-When('I click on closed jobs button', async function () {
+When('I click on closed jobs button', async function ({dashboardPage}) {
     await dashboardPage.clickOnClosedJobsButton();
 });
 
-When('I click on add new job button in UI', async function () {
+When('I click on add new job button in UI', async function ({dashboardPage}) {
     await dashboardPage.clickOnAddNewJobButtonInUI();
 });
 
-When('I click on add new job button in mobile', async function () {
+When('I click on add new job button in mobile', async function ({dashboardPage}) {
     await dashboardPage.clickOnAddNewJobButtonInMobile();
 });
 
-Then('I should see view jobs button under Actions column', async function () {
+Then('I should see view jobs button under Actions column', async function ({dashboardPage}) {
    await dashboardPage.validateViewJobsButtonDisplayed();
 });
 
-Then('I {string} see new work order created within work order list:', async function (shouldOrShouldNot, dataTable) {
+Then('I {string} see new work order created within work order list:', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot, dataTable) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
   const jobDetails = dataTable.hashes();
 
   for (const jobDetail of jobDetails) {
     const colorCode = jobDetail['ColorCode'];
-    const roNumber = this.roNumber;
+    const roNumber = workOrderContext.roNumber;
     const make = jobDetail['Make'];
     const model = jobDetail['Model'];
     const year = jobDetail['Year'];
@@ -85,38 +84,38 @@ Then('I {string} see new work order created within work order list:', async func
   }
 });
 
-When('I save my jobs counts', async function (){
-    this.initialJobCount = await dashboardPage.getJobCount();
+When('I save my jobs counts', async function ({dashboardPage, workOrderContext}){
+    workOrderContext.initialJobCount = await dashboardPage.getJobCount();
 });
 
-Then('my jobs count should increment by 1', async function (){
+Then('my jobs count should increment by 1', async function ({dashboardPage, workOrderContext}){
     const newJobCount = await dashboardPage.getJobCount();
-    expect(newJobCount).toBe(this.initialJobCount + 1);
+    expect(newJobCount).toBe(workOrderContext.initialJobCount + 1);
 });
 
-Then('I should see RO number along with other fields in every card layout', async function (){
-    await dashboardPage.validateFirstCardFieldValues(this.roNumber);
+Then('I should see RO number along with other fields in every card layout', async function ({dashboardPage, workOrderContext}){
+    await dashboardPage.validateFirstCardFieldValues(workOrderContext.roNumber);
 });
 
-Then('I should see delivery date and paint hrs for the new job created', async function () {
+Then('I should see delivery date and paint hrs for the new job created', async function ({dashboardPage}) {
     await dashboardPage.validatePaintHrsAndDeliveryDateInDashboardPage();
 });
 
-When('I click on view job button', async function (){
+When('I click on view job button', async function ({dashboardPage}){
     await dashboardPage.clickOnViewJobButton();
 });
 
-Then('I should see job order details screen {string}', async function (orderDetailsText: string){
+Then('I should see job order details screen {string}', async function ({dashboardPage}, orderDetailsText: string){
     await dashboardPage.assertOrderDetailsText(orderDetailsText);
 });
 
-When('I click on edit work order card view button', async function () {
+When('I click on edit work order card view button', async function ({dashboardPage}) {
     await dashboardPage.clickOnEditWorkOrderCardViewButton();
 });   
 
-Then('I {string} see new work order created with the given RO number for table view', async function (shouldOrShouldNot: string) {
+Then('I {string} see new work order created with the given RO number for table view', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const roNumberToCheck = this.updatedRO || this.roNumber;
+  const roNumberToCheck = workOrderContext.updatedRO || workOrderContext.roNumber;
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInTableView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
@@ -126,9 +125,9 @@ Then('I {string} see new work order created with the given RO number for table v
   }
 });
 
-Then('I {string} see new work order created with the given RO number for card view', async function (shouldOrShouldNot: string) {
+Then('I {string} see new work order created with the given RO number for card view', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const roNumberToCheck = this.updatedRO || this.roNumber;
+  const roNumberToCheck = workOrderContext.updatedRO || workOrderContext.roNumber;
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
@@ -138,7 +137,7 @@ Then('I {string} see new work order created with the given RO number for card vi
   }
 });
 
-Then('I {string} see view job button', async function (shouldOrShouldNot: string) {
+Then('I {string} see view job button', async function ({dashboardPage}, shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
   const presentOrNot = await dashboardPage.isViewJobButtonDisplayed();
 
@@ -149,28 +148,28 @@ Then('I {string} see view job button', async function (shouldOrShouldNot: string
   }
 });
 
-When('I open the card view layout and wait for order details', async function () {
+When('I open the card view layout and wait for order details', async function ({dashboardPage}) {
   await dashboardPage.openCardViewAndWaitForOrderDetails();
 });
 
-Then('I should not see action bar displayed', async function () {
+Then('I should not see action bar displayed', async function ({dashboardPage}) {
   const isActionBarDisplayed = await dashboardPage.isActionBarDisplayed();
   expect(isActionBarDisplayed, 'Action bar displayed').toBeFalsy();
 });
 
 
-When('I click on closed work order button', async function () {
+When('I click on closed work order button', async function ({dashboardPage}) {
   await dashboardPage.clickOnClosedWorkOrderButton();
 });
 
-When('I click on order details form close button', async function () {
+When('I click on order details form close button', async function ({dashboardPage}) {
     await dashboardPage.clickOnOrderDetailsFormCloseButton();
 }); 
 
-When('I click on back to dashboard button', async function () {
+When('I click on back to dashboard button', async function ({dashboardPage}) {
     await dashboardPage.clickOnBackToDashboardButton();
 });  
 
-Then('I should see {string} message', async function (alertMessage: string) {
+Then('I should see {string} message', async function ({dashboardPage}, alertMessage: string) {
    await dashboardPage.verifyAlertMessage(alertMessage);
 });

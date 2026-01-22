@@ -1,10 +1,11 @@
 import { APIRequestContext } from '@playwright/test';
 import chalk from 'chalk';
+import ApiHelper from '../../../support/commands/apiHelper';
 
 export default class OrderManagementApiPage {
   private organizationId: string;
 
-  constructor() {
+  constructor(private request: APIRequestContext, private apiHelper: ApiHelper) {
     this.organizationId = process.env.NapaOrganizationId;
   }
 
@@ -13,44 +14,43 @@ export default class OrderManagementApiPage {
       throw new Error("Environment variable 'NapaOrganizationId' is required but not set.");
     }
   }
- 
+
   /**
    * Fetches the workOrderId for a given RO number.
    * Retries if the work order is not immediately available via API.
    */
   async getWorkOrderId(
-    request: APIRequestContext,
     roNumber: string | number,
     statuses: string[] = ['OPEN', 'CLOSED'],
     retries: number = 3,
     delayMs: number = 1000
-    ): Promise<string | undefined> {
-      this.validateOrganizationId(); 
-      roNumber = roNumber.toString().trim();
+  ): Promise<string | undefined> {
+    this.validateOrganizationId();
+    roNumber = roNumber.toString().trim();
 
     for (const status of statuses) {
       for (let attempt = 1; attempt <= retries; attempt++) {
-      const response = await request.get(
-        `${process.env.WorkOrderAPIUrl}/api/v1/work-order/organization/${this.organizationId}`,
-        {
-          params: { status, sort: 'createdDate,desc', size: '20' },
-          headers: { 'Content-Type': 'application/json' },
+        const response = await this.request.get(
+          `${process.env.WorkOrderAPIUrl}/api/v1/work-order/organization/${this.organizationId}`,
+          {
+            params: { status, sort: 'createdDate,desc', size: '20' },
+            headers: { 'Content-Type': 'application/json' },
+          }
+        );
+        const body = await response.json();
+        const workOrders = body._embedded?.work_orders || [];
+        const matchedOrder = workOrders.find(
+          (order: any) => order.repairOrderNumber != null &&
+            order.repairOrderNumber.toString().trim() === roNumber
+        );
+        if (matchedOrder) {
+          return matchedOrder.workOrderId;
         }
-      );
-    const body = await response.json();
-    const workOrders = body._embedded?.work_orders || [];
-    const matchedOrder = workOrders.find(
-    (order: any) => order.repairOrderNumber != null &&
-    order.repairOrderNumber.toString().trim() === roNumber
-    );
-      if (matchedOrder) {
-        return matchedOrder.workOrderId;
-      }
-      if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, delayMs));
+        if (attempt < retries) {
+          await new Promise((r) => setTimeout(r, delayMs));
+        }
       }
     }
-  }
     console.warn(chalk.yellow(
       `Work order with RO ${roNumber} not found in statuses [${statuses.join(', ')}] after ${retries} attempts.`
     ));
@@ -60,15 +60,15 @@ export default class OrderManagementApiPage {
   /**
    * Deletes a work order by RO number.
    */
-  async deleteWorkOrder(request: APIRequestContext, roNumber: string | number): Promise<void> {
-    this.validateOrganizationId(); 
-    const workOrderId = await this.getWorkOrderId(request, roNumber);
+  async deleteWorkOrder(roNumber: string | number): Promise<void> {
+    this.validateOrganizationId();
+    const workOrderId = await this.getWorkOrderId(roNumber);
 
     if (!workOrderId) {
       throw new Error(`No work order ID found for RO: ${roNumber}`);
     }
 
-    const deleteResponse = await request.delete(
+    const deleteResponse = await this.request.delete(
       `${process.env.WorkOrderAPIUrl}/api/v1/work-order/${workOrderId}`,
       {
         headers: { 'Content-Type': 'application/json' },
@@ -88,7 +88,7 @@ export default class OrderManagementApiPage {
    * Build a default work order payload.
    */
   buildDefaultWorkOrder(custom?: Partial<any>) {
-    this.validateOrganizationId(); 
+    this.validateOrganizationId();
     const CODY_PAINTER_INFO = {
       name: "Cody Painter",
       uid: "a5ee8e1636b44ab19b5619e9c1b75727",
@@ -121,16 +121,15 @@ export default class OrderManagementApiPage {
   * Returns the response work order object, generated RO number and payload for order number.
   */
   async createWorkOrder(
-    request: APIRequestContext,
     workOrderPayload?: any
   ): Promise<{ workOrder: any, roNumber: string }> {
-    this.validateOrganizationId(); 
+    this.validateOrganizationId();
     const payload = workOrderPayload ?? this.buildDefaultWorkOrder();
 
     payload.organizationId ??= this.organizationId;
     payload.repairOrderNumber ??= Math.floor(Math.random() * 900000 + 100000).toString();
 
-    const response = await request.post(
+    const response = await this.request.post(
       `${process.env.WorkOrderAPIUrl}/api/v1/work-order`,
       {
         headers: { 'Content-Type': 'application/json' },

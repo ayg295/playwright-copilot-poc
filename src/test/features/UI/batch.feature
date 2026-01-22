@@ -1,13 +1,13 @@
 @complete @batch @mobile
-Feature: MSO Create Batch Mix
+Feature: Create Batch Mix
 #======== Batch ==================================================================
 # Create Batch through formula compare
 # Create Batch through formula search
 # Shared User Menu Options
 #==================================================================================
 
-  Scenario: Create Batch through formula compare
-    Given I visit the mso home page
+  Scenario: [T11214] Create Batch through formula compare
+    Given I visit the paintiq home page
     And I click the "Search" icon on the sidebar
     When I search for 'Red'
     Then the formula results should be displayed
@@ -22,7 +22,7 @@ Feature: MSO Create Batch Mix
     Then I should see "Completed Mix" for the formula "101958100"
     And I save the batch id
 
-  Scenario: Create Batch through formula search
+  Scenario: [T11215] Create Batch through formula search
     Given I click the "Search" icon on the sidebar
     When I search for 'Red'
     Then the formula results should be displayed
@@ -41,15 +41,15 @@ Feature: MSO Create Batch Mix
     Then I should see "Completed Mix" for the formula "101958100"
     And I save the batch id
 
-  Scenario: Shared User Menu Options and Logout
+  Scenario: [T11216] Shared User Menu Options and Logout
     Given I click the "Search" icon on the sidebar
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
     #When I choose 'Logout' from user menu
     #Then I am on 'Painter Hub' page
 
-    Scenario: Verify Application Booth selection during Create Batch
-    Given I visit the mso home page
+  Scenario: [T11217] Verify Application Booth selection during Create Batch
+    Given I visit the paintiq home page
     And I click the "Search" icon on the sidebar
     When I search for 'Red'
     And I select Formula Result "Detail View"

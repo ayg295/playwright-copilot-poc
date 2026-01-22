@@ -1,5 +1,5 @@
 @complete @formula @mobile
-Feature: MSO Formula Favorites
+Feature: Formula Favorites
 #======== Favorites ==================================================================
 # Add to favorites
 # Navigate to favorites
@@ -8,8 +8,8 @@ Feature: MSO Formula Favorites
 # Filter by category
 #=====================================================================================
 
-  Scenario: Add to favorites
-    Given I visit the mso home page
+  Scenario: [T11232] Add to favorites
+    Given I visit the paintiq home page
     And I click the "Search" icon on the sidebar
     And I search for '101958100'
     And I select formula number '101958100' from the result
@@ -19,15 +19,15 @@ Feature: MSO Formula Favorites
       | Auto Test     | Primer   | 16 : 16 : 2 |
     Then the favorite should be successfully added
 
-  Scenario: I navigate to favorites
+  Scenario: [T11233] I navigate to favorites
     When I click the See All Favorites button
     Then I should be on the Favorites page
 
-  Scenario: I view the My Favorites tab
+  Scenario: [T11234] I view the My Favorites tab
     When I click the My Favorites tab
     Then the favorites table should be displayed
 
-  Scenario: I filter the results by name
+  Scenario: [T11235] I filter the results by name
     When I enter "Auto Test" into the favorite name filter
     Then the formula favorite should be present in the results
       | Favorite Name | Quality                                    | Formula #  | Date Created |
@@ -35,7 +35,7 @@ Feature: MSO Formula Favorites
   
   # When name filter is active and a different category is chosen, should have no results.
   # Then switch filter back, and the results should return.
-  Scenario: I filter the results by category
+  Scenario: [T11236] I filter the results by category
     When I filter the favorites by the "Topcoat" category
     Then the favorite filter results should be empty
     And I filter the favorites by the "Primer" category

@@ -1,0 +1,389 @@
+import { Page, expect } from "@playwright/test";
+import chalk from "chalk";
+import AssertHelper from "../../../support/commands/assertHelper";
+import ActionHelper from "../../../support/commands/actionHelper";
+import LoginPage from "./loginPage";
+
+export default class DashboardPage {
+
+
+  constructor(private page: Page, private actionHelper: ActionHelper, private assertHelper: AssertHelper, private loginPage: LoginPage) {
+  }
+
+  private Elements = {
+    //button
+    userMenuButton: this.page.locator('div.gcp-user-menu--chevron[aria-label="Open User Menu"]'),
+    logoutMenuItem: this.page.locator('li.MuiMenuItem-root:has(.filled-icon:has-text("logout"))'),
+    nextPageButton: this.page.locator('[aria-label="Go to next page"]'),
+    cardViewToggleButton: this.page.locator('[value="cards"]'),
+    tableViewToggleButton: this.page.locator('[value="table"]'),
+    newJobButton: this.page.locator('text="NEW JOB"'),
+    closedJobsButton: this.page.locator('//button[@aria-label="Closed Jobs"]'),
+    myJobsButton: this.page.locator('//button[@aria-label="My Jobs"]'),
+    myJobsCount: this.page.locator('//button[@aria-label="My Jobs"]//span[contains(@class, "WorkOrderTabs_count")]'),
+    otherJobsButton: this.page.locator('//button[@aria-label="Unassigned Jobs"]'),
+    viewJobButton: this.page.locator('text="VIEW JOB"'),
+    workOrderCardViewLayout: this.page.locator('div[class*="work-order-table_cardLayout"]'),
+    //text
+    painterHubText: this.page.locator('text="Painter Hub"'),
+    painterHubParagraph: this.page.locator('p.MuiTypography-root.MuiTypography-body1.mui-1hw2ll9'),
+    collisionCoreLogo: this.page.locator('[alt="My Collision Core Logo"]'),
+    loggedInUsernameText: this.page.locator('span.gcp-user-menu--name'),
+    loggedInUserInitialsText: this.page.locator('div.gcp-user-menu--avatar'),
+    workOrderHeader: this.page.locator('[class*="WorkOrderTabs_tabLabel"]'),
+    workOrderListTableView: this.page.locator('[class*="MuiTable-root"] tbody tr'),
+    workOrderListCardView: this.page.locator('[class*="work-order-table_cardLayout"]'),
+    noOpenJobsToDisplay_message: this.page.locator('td.MuiTableCell-body'),
+    workOrderTableHeader: this.page.locator('table thead tr th'),
+    addANewJobUIText: this.page.locator('text="Add a New Job"'),
+    addNewJobMobileText: this.page.locator('text="Add New Job"'),
+    colorCodeText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(2)'),
+    roNumberText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(3)'),
+    makeText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(4)'),
+    modelText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(5)'),
+    yearText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(6)'),
+    paintHrsText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(7)'),
+    deliveryDateText: this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(8)'),
+    cardViewField: this.page.locator('p[class*="work-order-table_cardHeader"]'),
+    defaultWorkOrderCountField: this.page.locator('[aria-haspopup="listbox"]'),
+    orderDetailsText: this.page.locator('h6:has-text("Order Details")'),
+    repairOrderText: this.page.locator('//*[contains(text(), "Repair Order:")]'),
+    orderDetailsFormCloseButton: this.page.locator('//h6[contains(text(),"Repair Order:")]//..//following-sibling::div'),
+    roNumberTableViewColumnSelector: this.page.locator('[class*="MuiTableBody-root"] tr td:nth-child(3)'),
+    roNumberCardViewColumnSelector: this.page.locator('[class*="MuiCardActionArea-root"] h6'),
+    editDetailsButton: this.page.locator('//button[contains(@class, "OrderDetails_editButton") or @aria-label="Edit work order" or .//p[normalize-space(text())="EDIT DETAILS"]]'),
+    closedWorkOrderButton: this.page.locator('[data-testid="close-workorder-button"]'),
+    alertMessageText: this.page.locator('[class*="MuiAlert-message"]'),
+    //sidebar
+    dashboardSidebarItem: this.page.locator('span.gcp-sidebar-item[aria-label="Dashboard"]'),
+    //mobile responsiveness
+    dashboardMenuItemTitle: (value: string) => this.page.locator(`span.gcp-sidebar-item--title:has-text("${value}")`),
+    moreButton: this.page.locator('span.gcp-sidebar-item--title:has-text("More")'),
+    backToDashboardButton: this.page.locator('[aria-label="Back to Dashboard"]'),
+  }
+
+  async clickLogoutButton() {
+    if (!(await this.loginPage.isLoginSuccessful())) {
+      throw new Error("User is not logged in.");
+    }
+    await this.actionHelper.click(this.Elements.userMenuButton);
+    await this.actionHelper.customWait(1);
+    await this.actionHelper.waitForSelector(this.Elements.logoutMenuItem, 30000);
+    await this.actionHelper.click(this.Elements.logoutMenuItem);
+    await this.actionHelper.customWait(5);
+    //To-Do//await this.page.waitForURL(/https:\/\/pcg-automotive-paintershub-jx-staging\.np-collisioncore\.shwaks\.com\//, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  }
+
+  async assertPainterHubApplicationName(application_name) {
+    await this.assertHelper.verifyText(this.Elements.painterHubParagraph, application_name);
+  }
+
+  async getElements() {
+    return this.Elements;
+  }
+
+  async isCollisionCoreLogoVisible() {
+    return await this.assertHelper.isVisible(this.Elements.collisionCoreLogo);
+  }
+
+  async validateLoggedInUserDetails(expectedFullName: string) {
+    const displayedFullName = (await this.actionHelper.getText(this.Elements.loggedInUsernameText)).trim();
+    if (displayedFullName !== expectedFullName.trim()) {
+      throw new Error(`Expected full name "${expectedFullName}", but found "${displayedFullName}"`);
+    }
+
+    const expectedInitials = displayedFullName.split(' ').map(name => name[0]).join('').toUpperCase();
+    const displayedInitials = (await this.actionHelper.getText(this.Elements.loggedInUserInitialsText)).trim();
+    if (displayedInitials !== expectedInitials) {
+      throw new Error(`Expected initials "${expectedInitials}", but found "${displayedInitials}"`);
+    }
+  }
+
+  async validateJobHeaderTabsCountAndText() {
+    const expectedHeaders = ['My Jobs', 'Other Jobs', 'Closed Jobs'];
+    const headerElements = this.Elements.workOrderHeader;
+    const actualCount = await headerElements.count();
+
+    if (actualCount !== expectedHeaders.length) {
+      throw new Error(`Expected headers "${expectedHeaders.length}", but found "${actualCount}"`);
+    }
+
+    for (let i = 0; i < actualCount; i++) {
+      let headerText = await this.actionHelper.getText(headerElements, i)
+      let headerOnly = headerText;
+      const parentIndex = headerText.indexOf(' (');
+      if (parentIndex !== -1) {
+        headerOnly = headerText.substring(0, parentIndex);
+      }
+      headerOnly = headerOnly.trim();
+
+      if (headerOnly !== expectedHeaders[i]) {
+        throw new Error(`Expected header "${expectedHeaders[i]}", but found "${headerOnly}"`);
+      }
+    }
+  }
+
+  async validateNumberOfWorkOrderForTableAndCardView(expected_work_order_count: number, work_order_view: string) {
+    await this.actionHelper.waitforLoadPage();
+    const workOrderCountText = await this.actionHelper.getText(this.Elements.defaultWorkOrderCountField);
+    const workOrderCount = parseInt(workOrderCountText, 10);
+    if (isNaN(workOrderCount)) {
+      throw new Error(`Could not parse a valid work order count from "${workOrderCountText}".`);
+    }
+    if (workOrderCount !== expected_work_order_count) {
+      throw new Error(`Expected work order count "${expected_work_order_count}" but found "${workOrderCount}" in ${work_order_view} view`);
+    }
+  }
+
+  async clickOnNextPageButton() {
+    await this.actionHelper.click(this.Elements.nextPageButton);
+  }
+
+  async clickOnCardViewToggleButton() {
+    await this.actionHelper.click(this.Elements.cardViewToggleButton);
+    await this.actionHelper.waitForSelector(this.page.locator('.MuiGrid-root'));
+    await this.actionHelper.customWait(1);
+  }
+
+  async clickOnTableViewToggleButton() {
+    await this.actionHelper.click(this.Elements.tableViewToggleButton);
+    await this.actionHelper.waitForSelector(this.page.locator('.MuiTableBody-root'));
+    await this.actionHelper.customWait(1);
+  }
+
+  async assertNoOpenJobsMessage(expected_message: string) {
+    const actualMessage = await this.actionHelper.getText(this.Elements.noOpenJobsToDisplay_message);
+    if (actualMessage.trim() !== expected_message) {
+      throw new Error(`Expected message "${expected_message}", but found "${actualMessage.trim()}"`);
+    }
+  }
+
+  async clickOnAddNewJobButtonInUI() {
+    await this.actionHelper.waitforLoadPage();
+    await this.actionHelper.click(this.Elements.newJobButton);
+    await this.actionHelper.waitForSelector(this.Elements.addANewJobUIText);
+  }
+
+  async clickOnAddNewJobButtonInMobile() {
+    await this.actionHelper.waitforLoadPage();
+    await this.actionHelper.click(this.Elements.newJobButton);
+    await this.actionHelper.waitForSelector(this.Elements.addNewJobMobileText);
+  }
+
+  async clickOnClosedJobsButton() {
+    await this.actionHelper.waitforLoadPage();
+    await this.actionHelper.waitForSelector(this.Elements.closedJobsButton);
+    await this.actionHelper.click(this.Elements.closedJobsButton);
+  }
+
+  async validateViewJobsButtonDisplayed() {
+    await this.actionHelper.waitForSelector(this.Elements.workOrderListTableView);
+    const rows = this.Elements.workOrderListTableView;
+    const rowCount = await rows.count();
+    for (let i = 0; i < rowCount; i++) {
+      const viewJobButton = rows.nth(i).locator(this.Elements.viewJobButton);
+      await expect(viewJobButton, `Row ${i + 1}: View job button not found or not visible`).toBeVisible();
+    }
+  }
+
+  async workOrderPresent(colorCode: string, roNumber: string, make: string, model: string, year: string): Promise<boolean> {
+    await this.actionHelper.customWait(1);
+    const colorCodeText = await this.actionHelper.getText(this.Elements.colorCodeText);
+    const roNumberText = await this.actionHelper.getText(this.Elements.roNumberText);
+    const makeText = await this.actionHelper.getText(this.Elements.makeText);
+    const modelText = await this.actionHelper.getText(this.Elements.modelText);
+    const yearText = await this.actionHelper.getText(this.Elements.yearText);
+
+    return (
+      (colorCodeText ?? '').trim().toLowerCase() === colorCode.trim().toLowerCase() &&
+      (roNumberText ?? '').trim().toLowerCase() === roNumber.trim().toLowerCase() &&
+      (makeText ?? '').trim().toLowerCase() === make.trim().toLowerCase() &&
+      (modelText ?? '').trim().toLowerCase() === model.trim().toLowerCase() &&
+      (yearText ?? '').trim().toLowerCase() === year.trim().toLowerCase()
+    );
+  }
+
+  async clickOnMyJobsButton() {
+    await this.actionHelper.waitforLoadPage();
+    await this.actionHelper.waitForSelector(this.Elements.myJobsButton);
+    await this.actionHelper.click(this.Elements.myJobsButton);
+  }
+
+  async clickOnOtherJobsButton() {
+    await this.actionHelper.waitforLoadPage();
+    await this.actionHelper.waitForSelector(this.Elements.otherJobsButton);
+    await this.actionHelper.click(this.Elements.otherJobsButton);
+  }
+
+  async getJobCount(): Promise<number> {
+    const countText = await this.actionHelper.getText(this.Elements.myJobsCount);
+    const numberString = countText.replace(/[()]/g, '').trim();
+
+    if (!numberString || isNaN(Number(numberString))) {
+      throw new Error(`Count not found or not a number in text: ${countText}`);
+    }
+    return Number(numberString);
+  }
+
+  async validateFirstCardFieldValues(roNumber: string) {
+    const expectedOtherFields = ['Car Details', 'Color Code', 'Delivery', 'Paint Hrs.'];
+    await this.actionHelper.customWait(2);
+    const firstCard = await this.Elements.workOrderListCardView.nth(0);
+    const actualOtherFields = await firstCard.locator(this.Elements.cardViewField).allTextContents();
+    const [roLabel, roValue] = await firstCard
+      .locator('h6')
+      .first()
+      .evaluate(node =>
+        Array.from(node.childNodes)
+          .filter(n => n.nodeType === Node.TEXT_NODE)
+          .map(n => n.textContent?.trim())
+          .filter(Boolean));
+
+    expect(roLabel).toBe('RO #');
+    expect(roValue).toBe(roNumber);
+    expect(actualOtherFields).toEqual(expectedOtherFields);
+  }
+
+  async validatePaintHrsAndDeliveryDateInDashboardPage() {
+    const paintHrsText = await this.actionHelper.getText(this.Elements.paintHrsText);
+    const paintHrs = Number(paintHrsText?.trim());
+
+    if (isNaN(paintHrs) || paintHrs < 1 || paintHrs > 20) {
+      throw new Error(`Paint Hrs value "${paintHrsText}" is not valid (should be 1-20).`);
+    }
+    const deliveryDateText = await this.actionHelper.getText(this.Elements.deliveryDateText);
+    if (!deliveryDateText || !deliveryDateText.trim()) {
+      throw new Error(`Delivery Date text is missing or empty: "${deliveryDateText}"`);
+    }
+    const [month, day, year] = deliveryDateText.trim().split('/').map(Number);
+    const deliveryDate = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const expectedDeliveryDate = new Date(today);
+    expectedDeliveryDate.setDate(today.getDate() + 7);
+    const formatDate = (date: Date) =>
+      `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+
+    if (formatDate(deliveryDate) !== formatDate(expectedDeliveryDate)) {
+      throw new Error(
+        `Delivery Date "${deliveryDateText}" is not exactly 7 days from today (should be ${formatDate(expectedDeliveryDate)}).`
+      );
+    }
+  }
+
+  async clickOnViewJobButton() {
+    await this.actionHelper.click(this.Elements.viewJobButton);
+  }
+
+  async assertOrderDetailsText(expected_text: string) {
+    const orderDetailsText = await this.actionHelper.getText(this.Elements.orderDetailsText);
+    const orderDetailsTextClean = orderDetailsText?.trim();
+    if (!orderDetailsTextClean?.startsWith(expected_text)) {
+      throw new Error(`Text should start with "${expected_text}" but found "${orderDetailsTextClean}"`);
+    }
+  }
+
+  async clickOnEditWorkOrderCardViewButton() {
+    await this.actionHelper.waitForSelector(this.Elements.workOrderCardViewLayout);
+    await this.actionHelper.click(this.Elements.workOrderCardViewLayout, 0);
+    await this.actionHelper.waitForSelector(this.Elements.orderDetailsText);
+    await this.actionHelper.click(this.Elements.editDetailsButton);
+    await this.actionHelper.waitForSelector(this.Elements.repairOrderText);
+  }
+
+  async isWorkOrderWithRONumberPresentInTableView(roNumber: string): Promise<boolean> {
+    await this.actionHelper.customWait(1);
+
+    const columnLocator = this.Elements.roNumberTableViewColumnSelector;
+    const rowCount = await columnLocator.count();
+
+    for (let i = 0; i < rowCount; i++) {
+      const roNumberText = await this.actionHelper.getText(this.Elements.roNumberTableViewColumnSelector, i, 3000);
+      if ((roNumberText ?? '').trim().toLowerCase() === roNumber.trim().toLowerCase()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async isWorkOrderWithRONumberPresentInCardView(roNumber: string): Promise<boolean> {
+    await this.actionHelper.customWait(1);
+
+    await this.actionHelper.waitForSelector(this.Elements.roNumberCardViewColumnSelector);
+    const cardLocator = this.Elements.roNumberCardViewColumnSelector;
+    const cardCount = await cardLocator.count();
+    const targetRONumber = roNumber.trim();
+
+    for (let i = 0; i < cardCount; i++) {
+      let roNumberText = await this.actionHelper.getText(this.Elements.roNumberCardViewColumnSelector, i, 3000);
+
+      const match = (roNumberText ?? '').match(/\d+/);
+      const extractedDigits = match ? match[0] : "";
+
+      if (extractedDigits === targetRONumber) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async dashboardButtonExist(button: string, status: boolean) {
+    const buttonItem = this.Elements.dashboardMenuItemTitle(button);
+    console.log(`Status value is: ${status}`);
+    try {
+      if (status) {
+        // Assert that the button is visible
+        await this.assertHelper.toBeVisible(buttonItem);
+      }
+      if (!status) {
+        // Assert that the button is not visible
+        await this.assertHelper.notToBeVisible(buttonItem);
+      }
+    } catch (error: any) {
+      // Log and rethrow error for debugging
+      throw new Error(chalk.red(`Error handling button status for ${button}: ${error.message}`));
+    }
+  }
+
+  async clickMoreButton() {
+    await this.actionHelper.click(this.Elements.moreButton);
+  }
+
+  async isViewJobButtonDisplayed() {
+    return this.assertHelper.isVisible(this.Elements.viewJobButton);
+  }
+
+  async openCardViewAndWaitForOrderDetails() {
+    await this.actionHelper.waitForSelector(this.Elements.workOrderCardViewLayout);
+    await this.actionHelper.click(this.Elements.workOrderCardViewLayout, 0);
+    await this.actionHelper.waitForSelector(this.Elements.orderDetailsText);
+  }
+
+  async isActionBarDisplayed() {
+    const favVisible = await this.page.locator('p:has-text("ADD FAVORITE")').isVisible().catch(() => false);
+    const formulaVisible = await this.page.locator('p:has-text("ADD FORMULA")').isVisible().catch(() => false);
+    const editVisible = await this.page.locator('p:has-text("EDIT DETAILS")').isVisible().catch(() => false);
+
+    return favVisible || formulaVisible || editVisible;
+  }
+
+  async clickOnClosedWorkOrderButton() {
+    await this.actionHelper.click(this.Elements.closedWorkOrderButton);
+    await this.actionHelper.customWait(2);
+  }
+
+  async clickOnOrderDetailsFormCloseButton() {
+    await this.actionHelper.click(this.Elements.orderDetailsFormCloseButton);
+  }
+
+  async clickOnBackToDashboardButton() {
+    await this.actionHelper.waitForSelector(this.Elements.backToDashboardButton);
+    await this.actionHelper.click(this.Elements.backToDashboardButton);
+  }
+
+  async verifyAlertMessage(message: string) {
+    await this.actionHelper.waitForSelector(this.Elements.alertMessageText);
+    const alertText = await this.actionHelper.getText(this.Elements.alertMessageText);
+    expect(alertText?.trim()).toBe(message);
+  }
+}

@@ -1,12 +1,107 @@
-import { chromium } from '@playwright/test';
+import { chromium, Page } from '@playwright/test';
 import chalk from 'chalk';
 import fs from 'fs-extra';
-import { loginPage, setCurrPage } from '../commands/getPages';
 import { getEnv } from './env';
 
 
 const STORAGE_STATE_PATH = 'storageState.json';
 
+async function setupDirectories() {
+  try {
+    const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
+
+    if (isCI) {
+      // CI/CD: Just ensure directories exist (they start clean)
+      fs.ensureDirSync("test-report/");
+      fs.ensureDirSync("downloads");
+    } else {
+      // Local development: Ensure and clear directories
+      fs.ensureDirSync("test-report/");
+      fs.emptyDirSync("test-report/");
+      fs.ensureDirSync("downloads");
+      fs.emptyDirSync("downloads");
+    }
+  } catch (error) {
+    // Log an error message if folder creation or clearing fails
+    console.error("Folder not created! " + error);
+  }
+}
+
+/**
+ * Global setup: ensures valid storage state with sessionStorage before running tests
+ */
+export async function globalSetup() {
+  // In CI/CD environments, always create fresh storage state (no existing file to check)
+  const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
+
+  if (isCI) {
+    await setupDirectories();
+    console.log('🔄 CI/CD environment detected - creating fresh storage state');
+    await createFreshStorageState();
+  } else {
+    // Local development - check if existing storage state is valid
+    await setupDirectories();
+    if (isStorageStateExpired(STORAGE_STATE_PATH)) {
+      console.log('🔄 Storage state expired - creating fresh storage state');
+      await createFreshStorageState();
+    } else {
+      console.log(chalk.green('✅ Using existing valid storageState.json'));
+    }
+
+  }
+}
+
+/**
+ * Creates a fresh storage state by performing login and capturing session data
+ */
+async function createFreshStorageState() {
+  getEnv();
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({
+    storageState: undefined,
+    ignoreHTTPSErrors: true
+  });
+  const page = await context.newPage();
+  await paintIQLogin(page);
+  const storageState = await page.context().storageState({ path: STORAGE_STATE_PATH });
+  await fs.writeFile(STORAGE_STATE_PATH, JSON.stringify(storageState, null, 2));
+  await context.close();
+  await browser.close();
+  console.log(chalk.green('✅ Generated new storageState.json with sessionStorage'));
+}
+
+async function paintIQLogin(page: Page) {
+  // Go to PaintIQ login page
+  await goToPaintIQLoginPage(page);
+  // Perform login using the loginPage helper
+  await page.getByRole('textbox', { name: 'Email' }).fill(process.env.CodyUser, { timeout: 30000 });
+  await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
+  await page.locator('[value="Password"]').click();
+
+  // Determine password based on environment
+  const password = process.env.ENV.includes('qa') || process.env.ENV.includes('dev') ? process.env.CodyPass : process.env.ProdPass;
+  const envLabel = process.env.ENV.includes('qa') || process.env.ENV.includes('dev') ? 'QA/DEV' : 'Production';
+
+  if (!password) {
+    throw new Error(`Environment variable for ${envLabel} password is not set.`);
+  }
+
+  await page.getByRole('textbox', { name: /Password/i }).fill(password, { timeout: 30000 });
+  await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
+
+  await page.waitForURL(`${process.env.BASEURL}`, { waitUntil: 'commit', timeout: 60000 });
+  console.log('[AUT]', 'Login successful!');
+  await page.waitForTimeout(3000); // Extra buffer time
+}
+
+async function goToPaintIQLoginPage(page: Page) {
+  await page.goto(process.env.login);
+  const locator = page.locator('button[data-testid="loginButton"]');
+  await locator.waitFor({ state: 'visible', timeout: 30000 });
+  await locator.click();
+  await page.waitForLoadState('load');
+  await page.waitForURL(process.env.DarwinLogin, { waitUntil: 'commit', timeout: 30000 });
+}
 
 /**
  * Determines whether the storage state file at the specified path is expired.
@@ -43,43 +138,5 @@ function isStorageStateExpired(path: string): boolean {
   return false;
 }
 
-/**
- * Global setup function for Playwright tests.
- * Ensures a valid storage state exists before running tests.
- * If the storage state is expired or missing, logs in and saves a new state.
- */
-export async function globalSetup() {
-  // Check if the storage state file is expired or missing
-  if (isStorageStateExpired(STORAGE_STATE_PATH)) {
-    // Load environment variables
-    getEnv();
-
-    // Launch a headless browser
-    const browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage();
-
-    // Set the current page for login commands
-    setCurrPage(page);
-    // Go to MSO login page
-    await loginPage.goToMsoLoginPage()
-    // Perform login using the loginPage helper
-    await loginPage.msoLogin('CodyUser');
-
-    // Wait for navigation to the base URL after login
-    await page.waitForURL(`${process.env.BASEURL}`, { waitUntil: 'commit', timeout: 60000 });
-
-    // Save the browser storage state to a file for later use in tests
-    await page.context().storageState({ path: STORAGE_STATE_PATH });
-
-    // Close the browser
-    await browser.close();
-
-    // Log success message
-    console.log(chalk.green('Generated new storageState.json'));
-  } else {
-    // Log message if storage state is still valid
-    console.log(chalk.blue('storageState.json is still valid, skipping login.'));
-  }
-}
 
 export default globalSetup;

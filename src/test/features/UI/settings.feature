@@ -1,18 +1,18 @@
 @complete @mobile
-Feature: MSO User Settings
+Feature: User Settings
 #======== Settings =================================================================
 # User Settings
 #===================================================================================
 
-  Scenario: I visit the Settings page
+  Scenario: [T11334] I visit the Settings page
     When I click the "Settings" icon on the sidebar
     Then I should be on the Settings page
 
-  Scenario: I switch to the formula and batch tab
+  Scenario: [T11335] I switch to the formula and batch tab
     When I click on the formula and batch tab
     Then I should be viewing the formula and batch settings
 
-  Scenario: I fill out the UOM settings
+  Scenario: [T11336] I fill out the UOM settings
     When I set the "primaryUom" setting to "g"
     And I set the "secondaryUom" setting to "g"
     And I set the "totalUom" setting to "g"
@@ -20,21 +20,21 @@ Feature: MSO User Settings
 # Formula and Batch Tab/application booths
 #===================================================================================
 
-  Scenario: User can view application booths in formula and batch tab under settings
-    Given I visit the mso home page
+  Scenario: [T11337] User can view application booths in formula and batch tab under settings
+    Given I visit the paintiq home page
     When I click on settings icon on the sidebar
     And I click on the formula & batch tab
     Then I see application booths section
 
-  Scenario: User can see add application booth dialog when clicking add booth button
-    Given I visit the mso home page
+  Scenario: [T11338] User can see add application booth dialog when clicking add booth button
+    Given I visit the paintiq home page
     When I click on settings icon on the sidebar
     And I click on the formula & batch tab
     And I click on add booth button in application booths section
     Then I see add application booths text in dialog with cancel, add buttons and booth name input field
 
-  Scenario: User can add a new application booth
-    Given I visit the mso home page
+  Scenario: [T11339] User can add a new application booth
+    Given I visit the paintiq home page
     When I click on settings icon on the sidebar
     And I click on the formula & batch tab
     And I click on add booth button in application booths section

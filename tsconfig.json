@@ -1,50 +1,26 @@
 {
-  "compilerOptions": {
-    // ECMAScript target version
-    "target": "es2017",
-
-    // Module system to use
-    "module": "commonjs",
-
-    // Don't emit output files, just type-check
-    "noEmit": true,
-
-    // Skip type checking of declaration files for faster builds
-    "skipLibCheck": true,
-
-    // Ensure file name casing consistency across the project
-    "forceConsistentCasingInFileNames": true,
-
-    // List of library files to include in the compilation
-    "lib": ["es2017", "dom"],
-
-    // Allow importing .json files as modules
-    "resolveJsonModule": true,
-
-    // Enables default interoperability between CommonJS and ES Modules
-    "esModuleInterop": true,
-
-    // Specify type declaration folders
-    "typeRoots": [
-      "./node_modules/@types"
-    ]
-  },
-
-  // Specify global type packages to include
-  "types": [
-    "node",
-    "playwright",
-    "@playwright/test"
-  ],
-
-  // Files to include in the project
-  "include": [
-    "**/*.ts",
-    "**/*.tsx"
-  ],
-
-  // Files/folders to exclude from the project
-  "exclude": [
-    "node_modules"
-  ]
+    "compilerOptions": {
+        // Specify ECMAScript target version
+        "target": "es2020",
+        // Specify module code generation
+        "module": "commonjs",
+        // Skip type checking of declaration files
+        "skipLibCheck": true,
+        // Ensure file name casing consistency
+        "forceConsistentCasingInFileNames": true,
+        // Include standard library files
+        "lib": ["es2020", "dom"],
+        // Do not emit output files
+        "noEmit": true,
+        // Allow importing JSON modules
+        "resolveJsonModule": true,
+        // Enable compatibility with CommonJS modules
+        "esModuleInterop": true,
+        // Include type definitions for Node.js and Playwright Test
+        "types": ["node", "@playwright/test"]
+    },
+    // Include all TypeScript files in the project
+    "include": ["**/*.ts"],
+    // Exclude node_modules directory
+    "exclude": ["node_modules"]
 }

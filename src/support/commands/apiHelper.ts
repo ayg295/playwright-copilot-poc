@@ -1,238 +1,361 @@
-import { DataTable } from "@cucumber/cucumber";
-import { readJson, storeResponse } from "./JsonHelper";
-import axios, { AxiosRequestConfig } from "axios";
+/**
+ * ApiHelper - API Testing Utility for Playwright
+ * 
+ * Provides unified interface for HTTP requests with custom header support via DataTables.
+ * 
+ * Features:
+ * - GET/POST/PUT/PATCH/DELETE methods with optional headers
+ * - Automatic JSON handling and serialization
+ * - Response validation and assertions
+ * - Token generation and management
+ * - DataTable normalization for Cucumber integration
+ * 
+ * @example
+ * // Simple GET request
+ * apiHelper.setEndpoint('https://api.example.com/users');
+ * const response = await apiHelper.getRequest('GET', '/123');
+ * 
+ * // GET with custom headers
+ * const response = await apiHelper.getRequest('GET', '/123', headerTable);
+ * 
+ * // POST with payload
+ * const response = await apiHelper.postRequest('POST', { name: 'John' });
+ */
+
+import { APIRequestContext, APIResponse, expect } from "@playwright/test";
 import chalk from "chalk";
+import { DataTable } from "playwright-bdd";
+import { readJson, storeResponse } from "./JsonHelper";
 
-const { expect } = require('chai');
-
-export default class ApiHelperPage {
+export default class ApiHelper {
     endpoint: string;
-    response: any;
+    response: APIResponse | undefined;
     accessToken: any;
 
-    constructor() { }
+    constructor(private request: APIRequestContext) { }
 
-    async getRequestPayload(file_name: string, payload: string) {
-        return JSON.parse(JSON.stringify(await readJson(file_name, payload)))
+    // ==================== ENDPOINT AND PAYLOAD MANAGEMENT ====================
+
+    /**
+     * Load request payload from JSON file with deep cloning for test isolation
+     * @param fileName - JSON file name (e.g., "input/batchData")
+     * @param payload - Payload key to extract
+     * @returns Deep cloned payload object
+     */
+    async getRequestPayload(fileName: string, payload: string) {
+        return JSON.parse(JSON.stringify(await readJson(fileName, payload)))
     }
 
-    // set the url and endpoint
-    public setEndpoint(url: string) {
+    /**
+     * Set base API endpoint URL
+     * @param url - Base URL for API requests
+     */
+    public setEndpoint(url: string): string {
         this.endpoint = url;
         return this.endpoint;
     }
 
-    // add parameter at the end of the url for get calls. Used for GET and Delete or such methods
-    //example https://{{env}}-pmp-data-service.np-mosaic-aks.shwaks.com/IndexQualities/{{quality}}
-    async getRequest(method: string, parameter?: string, params?: Record<string, any>) {
-        let data = JSON.stringify('');
-        const config: AxiosRequestConfig = {
-            method: method,
-            url: this.endpoint + (parameter || ''),
-            data: data,
-            headers: {},
-            params: params, // <-- Add this line to support query parameters
-            validateStatus: (status: number) => status < 500,
-        };
-        console.log(chalk.green("Hitting to: " + config.url + (params ? ` with params: ${JSON.stringify(params)}` : '')))
-        this.response = await axios.request(config);
-        return this.response;
-    }
+    // ==================== HTTP REQUEST METHODS ====================
 
-    async getRequestWithHeader(method: any, parameter?: string, params?: Record<string, any>, data_table?: DataTable) {
-        let data = JSON.stringify('');
-        const datatable = data_table.rowsHash() || {};
-        //console.log(chalk.green(datatable)
-        const config: AxiosRequestConfig = {
-            method: method,
-            url: this.endpoint + parameter,
-            data: data,
-            params: params,
-            headers: datatable,
-            validateStatus: (status: number) => status < 500,
-        };
-        console.log(chalk.green("Hitting to: " + config.url))
-        this.response = await axios.request(config);
-        return this.response;
-    }
+    /**
+     * Unified GET/DELETE request method with optional custom headers
+     * @param method - HTTP method (GET, DELETE)
+     * @param parameter - URL parameter (optional)
+     * @param dataTable - Custom headers DataTable (optional)
+     * @param timeout - Timeout in ms (default: 60000)
+     * 
+     * @example
+     * // Simple GET
+     * await apiHelper.getRequest('GET');
+     * 
+     * // GET with ID parameter
+     * await apiHelper.getRequest('GET', '/123');
+     * 
+     * // GET with custom headers
+     * await apiHelper.getRequest('GET', '/users/123', headerTable);
+     * // Where headerTable is:
+     * // | X-UserId | 214107 |
+     * 
+     * // DELETE request
+     * await apiHelper.getRequest('DELETE', '/users/123');
+     */
+    async getRequest(method: string, parameter?: string, dataTable?: DataTable, timeout = 60000): Promise<APIResponse> {
+        const url = this.endpoint + (parameter || '');
+        const options: any = { method, timeout };
 
-    // Mostly for POST, PUT, PATCH calls
-    async postRequest(method: string, data: any, parameter = '', url?: string) {
-        // Configuration for the HTTP request
-        let config = {
-            method: method, // HTTP method (e.g., POST, PUT, PATCH)
-            url: url ? url : this.endpoint + parameter, // Use provided URL or fallback to this.endpoint
-            data: data, // Payload for the request
-            headers: { 'Content-Type': 'application/json' }, // Default headers for JSON requests
-            validateStatus: (status: number) => status < 400, // Acceptable status codes (<400)
-        };
-        // Perform the HTTP request and store the response
-        this.response = await axios.request(config);
-        // Return the response object
-        return this.response;
-    }
-
-    // Mostly for POST, PUT, PATCH calls with header
-    async postRequestWithHeaderAndParameter(method: string, payload: any, parameter?: string, data_table?: DataTable) {
-        const datatable = data_table.rowsHash() || {};
-        const config: AxiosRequestConfig = {
-            method: method,
-            url: this.endpoint + parameter,
-            data: payload,
-            headers: { 'Content-Type': 'application/json', ...datatable },
-            validateStatus: (status: number) => status < 600,
-        };
-        console.log(chalk.green("Hitting to: " + config.url))
-        this.response = await axios.request(config);
-        return this.response;
-    }
-
-    async requestDirectPayload(method: string, payload: any, parameter?: string, headers = { 'Content-Type': 'application/json' }) {
-        let config = {
-            method: method,
-            url: this.endpoint + parameter,
-            data: payload,
-            headers: headers,
-            validateStatus: (status: number) => status < 500,
-        };
-        this.response = axios.request(config)
-        return this.response
-    }
-
-    // return the this.response from above GET and POST Methods
-    public getResponse() {
-        return this.response;
-    }
-
-    // Save the Response into JSON file when Key and File Name is provide (folder/FileName = pmp/pmpUserList)
-    async saveResponse(property: any, file_name: any) {
-        const response = this.getResponse();
-        await storeResponse(property, file_name, response.data); // Save the response to a file
-        return response
-    }
-
-    // To validate response like below 
-    async validateResponse(data_table: DataTable) {
-        const response = await this.getResponse();
-        // Example: datatable
-        // | field       | value                      |
-        // | id          |                      41001 |
-        // | description | F63IP DURASPAR IP 3.5 Test |
-        // | code        | DIP Test                   |
-        // {
-        //     "id": 1032,
-        //     "description": "B7 - Ultra 7000 [New]",
-        //     "code": "B7"
-        // }
-
-        // Ensure response has data
-        if (!response.data) {
-            throw new Error('Response body is undefined!');
+        if (dataTable) {
+            options.headers = this.normalizeDataTable(dataTable);
+            console.log('[ApiHelper] Custom headers:', Object.keys(options.headers).join(', '));
         }
-        const responseBody = response.data;
-        // Expected data table
-        const expectedData = data_table.hashes();
+
+        this.response = await this.request.fetch(url, options);
+        console.log(`[ApiHelper] ${method} ${this.response.status()} - ${url}`);
+        return this.response;
+    }
+
+    /**
+     * Unified POST/PUT/PATCH request method with optional custom headers
+     * @param method - HTTP method (POST, PUT, PATCH)
+     * @param data - Request payload
+     * @param parameter - URL parameter (optional)
+     * @param dataTable - Custom headers DataTable (optional)
+     * @param url - Override complete URL (optional)
+     * @param timeout - Timeout in ms (default: 60000)
+     * 
+     * @example
+     * // Simple POST
+     * await apiHelper.postRequest('POST', { name: 'John', email: 'john@test.com' });
+     * 
+     * // POST with URL parameter
+     * await apiHelper.postRequest('POST', payload, '/123/update');
+     * 
+     * // POST with custom headers
+     * await apiHelper.postRequest('POST', payload, '', headerTable);
+     * // Where headerTable is:
+     * // | X-UserId   | 214107 |
+     * // | GCP-UserId | 999999 |
+     * 
+     * // PUT request
+     * await apiHelper.postRequest('PUT', updateData, '/users/123');
+     */
+    async postRequest(method: string, data: any, parameter?: string, dataTable?: DataTable, url?: string, timeout = 60000): Promise<APIResponse> {
+        const targetUrl = url || this.endpoint + (parameter || '');
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+        if (dataTable) {
+            Object.assign(headers, this.normalizeDataTable(dataTable));
+            console.log('[ApiHelper] Custom headers:', Object.keys(headers).filter(k => k !== 'Content-Type').join(', '));
+        }
+
+        this.response = await this.request.fetch(targetUrl, {
+            method,
+            data: typeof data === 'string' ? data : JSON.stringify(data),
+            headers,
+            timeout,
+        });
+        console.log(`[ApiHelper] ${method} ${this.response.status()} - ${targetUrl}`);
+        return this.response;
+    }
+
+    // ==================== RESPONSE HANDLING ====================
+
+    /**
+     * Get the last API response received
+     */
+    public getResponse(): APIResponse | undefined {
+        return this.response;
+    }
+
+    /**
+     * Save API response to JSON file for later use
+     * @param property - Key name for stored data
+     * @param fileName - File name (e.g., "output/users")
+     * @example
+     * await apiHelper.saveResponse('userList', 'output/users');
+     */
+    async saveResponse(property: string, fileName: string): Promise<APIResponse> {
+        const response = this.getResponse();
+        if (!response) {
+            throw new Error('No response available to save');
+        }
+
+        const data = await response.json();
+        await storeResponse(property, fileName, data);
+        console.log(`[ApiHelper] Saved to ${fileName}.${property}`);
+        return response;
+    }
+
+    // ==================== RESPONSE VALIDATION ====================
+
+    /**
+     * Validate if response is empty or contains data
+     * @param checkResponse - Flag: true/"true" expects empty, false/"false" expects data
+     * @param data - Response data to validate
+     */
+    async genericResponseValidation(checkResponse: any, data: any) {
+        const isEmpty = (value: any): boolean => {
+            if (Array.isArray(value)) return value.length === 0;
+            if (typeof value === 'object' && value !== null) return Object.keys(value).length === 0;
+            if (typeof value === 'string') return value.trim().length === 0;
+            return value === undefined || value === null;
+        };
+
+        const logResponse = (message: string, value: any) => {
+            console.log(`[ApiHelper] ${message}:`, JSON.stringify(value, null, 2));
+        };
+
+        const shouldBeEmpty = checkResponse === "true" || checkResponse === true;
+
+        if (shouldBeEmpty) {
+            expect(isEmpty(data)).toBe(true);
+            logResponse('Response is empty as expected', data);
+        } else {
+            expect(data).not.toBeNull();
+            expect(isEmpty(data)).toBe(false);
+            logResponse('Response contains data as expected', data);
+        }
+    }
+
+    /**
+     * Validate response fields against expected values using DataTable
+     * @param datatable - DataTable with field names and expected values
+     * @example
+     * | field       | value                      |
+     * | id          | 41001                      |
+     * | description | F63IP DURASPAR IP 3.5 Test |
+     */
+    async validateResponse(datatable: DataTable) {
+        const response = this.getResponse();
+        if (!response) {
+            throw new Error('No response available for validation');
+        }
+
+        const responseBody = await response.json();
+        const expectedData = datatable.hashes();
+        
+        console.log(`[ApiHelper] Validating ${expectedData.length} fields`);
 
         for (const { field, value } of expectedData) {
-            // Convert both expected and actual values to strings
-            const expectedValue = String(value);
-            const actualValue = String(responseBody[field]);
-            if (expectedValue !== actualValue) {
-                throw new Error(`Mismatch for ${field}: Expected ${expectedValue}, got ${actualValue}`);
+            const expected = String(value);
+            const actual = String(responseBody[field]);
+
+            if (expected !== actual) {
+                console.error(`[ApiHelper] ❌ ${field}: expected '${expected}', got '${actual}'`);
+                throw new Error(`Validation failed for ${field}: expected '${expected}', got '${actual}'`);
             }
-            console.log(chalk.green(`${field} matches expected value: ${actualValue}`));
+
+            console.log(`[ApiHelper] ✅ ${field}: ${actual}`);
         }
+
+        console.log(`[ApiHelper] ✅ All ${expectedData.length} fields validated`);
     }
 
-    // Utility function to validate datasets
-    async validateDatasets(data_sets: any[], required_properties: string[]): Promise<void> {
-        data_sets.forEach((dataset, index) => {
-            required_properties.forEach((property) => {
-                if (!dataset.hasOwnProperty(property)) {
-                    throw new Error(`Dataset at index ${index} is missing required property: ${property}`);
-                }
-            });
-        });
-    }
+    // ==================== AUTHENTICATION AND TOKEN MANAGEMENT ====================
 
-    async genericResponseValidation(check_response: string, data: {}) {
-        if (check_response === 'false') {
-            // Assert that the response is neither null nor empty
-            expect(data).to.not.be.null;
-            // If response is an object or array, check for emptiness
-            if (Array.isArray(data)) {
-                expect(data).to.not.be.empty;
-                console.log(chalk.green(`Response is an: Array ${JSON.stringify(data)}`))
-            } else if (typeof data === 'object') {
-                expect(Object.keys(data)).to.have.lengthOf.above(0);  // Checks that the object is not empty
-                console.log(chalk.green(`Response is an: Object ${JSON.stringify(data)}`))
-            } else if (typeof data === 'string') {
-                expect(data).to.not.be.empty;
-                console.log(chalk.green(`Response is an: String ${JSON.stringify(data)}`))
-            } else {
-                // For primitive types like numbers, ensure they are not undefined, null, or some other unwanted value
-                expect(data).to.not.be.undefined;
-                console.log(chalk.green(`Response is not empty ${JSON.stringify(data)}`))
-            }
-        } else {
-            if (Array.isArray(data)) {
-                expect(data).to.be.empty;
-                console.log(chalk.green(`Response is empty`))
-            } else if (typeof data === 'object') {
-                expect(Object.keys(data)).to.have.lengthOf(0);  // Checks for empty object
-                console.log(chalk.green(`Response is empty`))
-            } else if (typeof data === 'string') {
-                expect(data).to.be.empty;
-                console.log(chalk.green(`Response is empty`))
-            } else {
-                // For primitive types like numbers, ensure they are not undefined, null, or some other unwanted value
-                expect(data).to.be.undefined;
-                console.log(chalk.green(`Response is Undefined`))
-            }
+    /**
+     * Retrieve OAuth2 token configuration from environment variables
+     * @param dataTable - DataTable with environment variable keys
+     * @returns Object with Client_id, Client_secret, Grant_type, and Scope
+     * @example
+     * | Key |
+     * | CLIENT_ID_ENV_VAR |
+     * | CLIENT_SECRET_ENV_VAR |
+     */
+    async getTokenDetailsENV(dataTable: DataTable): Promise<{
+        Client_id: string;
+        Client_secret: string;
+        Grant_type: string;
+        Scope: string;
+    }> {
+        const data = dataTable.hashes() || [];
+
+        if (data.length < 4) {
+            throw new Error('DataTable must contain at least 4 rows for Client_id, Client_secret, Grant_type, and Scope');
         }
+
+        // Retrieve from environment variables
+        const Client_id = process.env[data[0]['Key']];
+        const Client_secret = process.env[data[1]['Key']];
+        const Grant_type = process.env[data[2]['Key']];
+        const Scope = process.env[data[3]['Key']];
+
+        // Validate all required variables are set
+        const missingVars = [];
+        if (!Client_id) missingVars.push(data[0]['Key']);
+        if (!Client_secret) missingVars.push(data[1]['Key']);
+        if (!Grant_type) missingVars.push(data[2]['Key']);
+        if (!Scope) missingVars.push(data[3]['Key']);
+
+        if (missingVars.length > 0) {
+            throw new Error(`Missing environment variables: ${missingVars.join(', ')}`);
+        }
+
+        console.log(`[ApiHelper] Token details retrieved from environment variables`);
+        return { Client_id, Client_secret, Grant_type, Scope };
     }
 
-    //get username and password from env file
-    async getTokenDetailsEnv(data_table: DataTable) {
-        //client_id, client_secret,grant_type,scope
-        const data = data_table.hashes() || {}
-        const clientId = process.env[data[0]['Key']];
-        const clientSecret = process.env[data[1]['Key']];
-        const grantType = process.env[data[2]['Key']];
-        const scope = process.env[data[3]['Key']];
-        return { clientId, clientSecret, grantType, scope }
-    }
+    /**
+     * Generate OAuth2 access token using client credentials flow
+     * @param dataTable - DataTable with environment variable keys
+     * @param fileName - File name to save token
+     * @returns Generated access token
+     * @example
+     * const token = await apiHelper.generateToken(tokenTable, 'auth/accessToken');
+     */
+    async generateToken(dataTable: DataTable, fileName: string): Promise<string | undefined> {
+        const { Client_id, Client_secret, Grant_type, Scope } = await this.getTokenDetailsENV(dataTable);
 
-    async generateToken(data_table: DataTable, file_name: any) {
-        const { clientId, clientSecret, grantType, scope } = await this.getTokenDetailsEnv(data_table)
+        console.log(`[ApiHelper] Generating access token using client credentials`);
+
         try {
             const data = new URLSearchParams();
-            data.append('client_id', clientId); // Replace with your actual client_id
-            data.append('client_secret', clientSecret); // Replace with your actual client_secret (if required)
-            data.append('grant_type', grantType); // Can be "authorization_code", "password", etc.
-            data.append('scope', scope);  // Add required scopes
-            const response = axios.post(this.endpoint, data.toString(), {
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                }
-            })
-            this.accessToken = (await response).data.access_token;
-            await storeResponse('token', file_name, this.accessToken); // Save the token to a file
-            return this.accessToken
+            data.append('Client_id', Client_id);
+            data.append('client_secret', Client_secret);
+            data.append('grant_type', Grant_type);
+            data.append('scope', Scope);
 
-        } catch (error) {
-            // Handle errors
-            if (error.response) {
-                // Server returned an error (e.g., 401 Unauthorized)
-                console.error(chalk.red('Error response:', error.response.data));
-            } else if (error.request) {
-                // No response received (e.g., network error)
-                console.error(chalk.red('Error request:', error.request));
-            } else {
-                // Other errors (e.g., axios setup issue)
-                console.error(chalk.red('Error:', error.message));
+            const response = await this.request.post(this.endpoint, {
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                data: data.toString(),
+            });
+
+            if (!response.ok()) {
+                const errorBody = await response.text();
+                throw new Error(`Token generation failed with status ${response.status()}: ${errorBody}`);
             }
+
+            const json = await response.json();
+            this.accessToken = json.access_token;
+
+            if (!this.accessToken) {
+                throw new Error('No access_token found in response');
+            }
+
+            await storeResponse('token', fileName, this.accessToken);
+            console.log(`[ApiHelper] ✅ Access token generated and saved to ${fileName}`);
+            return this.accessToken;
+        } catch (error) {
+            console.error(chalk.red('[ApiHelper] Token generation failed:', error));
+            throw error;
         }
     }
 
+    // ==================== UTILITY METHODS ====================
+
+    /**
+     * Normalize DataTable inputs into consistent key-value object
+     * Handles various DataTable formats from Cucumber scenarios
+     * @private
+     */
+    private normalizeDataTable(dataTable: any): Record<string, string> {
+        if (!dataTable) {
+            return {};
+        }
+
+        try {
+            // Cucumber DataTable with rowsHash method
+            if (typeof dataTable === 'object' && 'rowsHash' in dataTable && typeof dataTable.rowsHash === 'function') {
+                const normalized = dataTable.rowsHash();
+                console.log(`[ApiHelper] Normalized DataTable via rowsHash: ${Object.keys(normalized).length} headers`);
+                return normalized;
+            }
+
+            // Cucumber DataTable with hashes method
+            if (typeof dataTable === 'object' && 'hashes' in dataTable && typeof dataTable.hashes === 'function') {
+                const hashes = dataTable.hashes();
+                if (Array.isArray(hashes) && hashes.length > 0) {
+                    const normalized = hashes[0];
+                    console.log(`[ApiHelper] Normalized DataTable via hashes: ${Object.keys(normalized).length} headers`);
+                    return normalized;
+                }
+            }
+
+            console.warn('[ApiHelper] Unrecognized dataTable format:', typeof dataTable);
+            return {};
+
+        } catch (error) {
+            console.warn('[ApiHelper] Error normalizing dataTable:', error.message);
+            return {};
+        }
+    }
 }

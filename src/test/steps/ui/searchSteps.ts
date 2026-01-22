@@ -1,120 +1,119 @@
-import { Then, When, } from "@cucumber/cucumber";
-import { actionHelper, assertHelper, createBatchPage, searchPage } from "../../../support/commands/getPages";
+import { Then, When } from "../../../support/utils/fixtures";
 
 
-Then('I search for {string}', async function (search_text) {
+Then('I search for {string}', async function ({ searchPage }, search_text) {
     await searchPage.searchFormulaByText(search_text);
 });
 
-Then('the formula results should be displayed', async function (data) {
+Then('the formula results should be displayed', async function ({ searchPage }, data) {
     await searchPage.formulaResultTable(data);
 });
 
-When('I select formula number {string} from the result', async function (formula_number) {
+When('I select formula number {string} from the result', async function ({ searchPage }, formula_number) {
     await searchPage.selectDetailsByUFN(formula_number);
 });
 
-Then('the formula flyout should be displayed', async function () {
+Then('the formula flyout should be displayed', async function ({ searchPage, assertHelper }) {
     // The following assertion checks for the presence of the Formula Details flyout container
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
 });
 
-Then('I should see {string} on Formula flyout', async function (color_name) {
+Then('I should see {string} on Formula flyout', async function ({ searchPage, assertHelper }, color_name) {
     await assertHelper.toHaveText((await searchPage.getElements()).colorNameTitle, color_name);
 });
 
-When('I close the flyout', async function () {
-    await actionHelper.clickByLocator((await searchPage.getElements()).closeFlyoutButton);
+When('I close the flyout', async function ({ searchPage, actionHelper }) {
+    await actionHelper.click((await searchPage.getElements()).closeFlyoutButton);
 });
 
-When('I close the compare formula modal', async function () {
-    await actionHelper.clickByLocator((await searchPage.getElements()).closeCompareButton);
+When('I close the compare formula modal', async function ({ actionHelper, searchPage }) {
+    await actionHelper.click((await searchPage.getElements()).closeCompareButton);
 });
 
-When('I compare the first two formulas', async function () {
+When('I compare the first two formulas', async function ({ searchPage }) {
     await searchPage.compareFirstTwoFormulas();
 });
 
-When('I compare the formulas {string} {string}', async function (color_name1, color_name2) {
+When('I compare the formulas {string} {string}', async function ({ searchPage }, color_name1, color_name2) {
     await searchPage.selectCheckboxByColorName(color_name1);
     await searchPage.selectCheckboxByColorName(color_name2);
     await searchPage.selectCompare();
 });
 
-When('I select checkbox for {string} formula', async function (color_name) {
+When('I select checkbox for {string} formula', async function ({ searchPage }, color_name) {
     await searchPage.selectCheckboxByColorName(color_name);
 });
 
-When('I select compare formula', async function () {
+When('I select compare formula', async function ({ searchPage }) {
     await searchPage.selectCompare();
 });
 
-Then('I click on {string} {string} for batch', async function (button, role) {
-    await actionHelper.clickByRole(role, await createBatchPage.getElements()[button]);
+Then('I click on {string} {string} for batch', async function ({ actionHelper, createBatchPage }, button, role) {
+    await actionHelper.click(role, await createBatchPage.getElements()[button]);
 });
 
-Then('the compare formula modal should be displayed', async function () {
+Then('the compare formula modal should be displayed', async function ({ assertHelper, searchPage }) {
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0, 30000);
     await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 1);
 });
 
-When('I add the repair order {string} from the header', async function (repair_order) {
+When('I add the repair order {string} from the header', async function ({ searchPage }, repair_order) {
     await searchPage.addRepairOrder(repair_order);
 });
 
-Then('I select Mix Batch button on first formula', async function () {
-    await actionHelper.clickByLocator((await searchPage.getElements()).mixABatchButton, 0);
+Then('I select Mix Batch button on first formula', async function ({ actionHelper, searchPage }) {
+    await actionHelper.click((await searchPage.getElements()).mixABatchButton, 0);
 });
 
-Then('I select Formula Result {string}', async function (viewType) {
+Then('I select Formula Result {string}', async function ({ actionHelper, searchPage }, viewType) {
     if (viewType === 'Tile View') {
-        await actionHelper.clickByLocator((await searchPage.getElements()).tileViewButton);
+        await actionHelper.click((await searchPage.getElements()).tileViewButton);
     } else if (viewType === 'Detail View') {
-        await actionHelper.clickByLocator((await searchPage.getElements()).detailViewButton);
+        await actionHelper.click((await searchPage.getElements()).detailViewButton);
     }
 });
 
-Then('the tile view should be displayed', async function () {
+Then('the tile view should be displayed', async function ({ assertHelper, searchPage }) {
     await assertHelper.toBeVisible((await searchPage.getElements()).formulaTile);
 });
 
-Then('I should see {string} in the repair order header', async function (order_text) {
-    await assertHelper.toContainByLocator((await searchPage.getElements()).repairOrderTitle, order_text)
+Then('I should see {string} in the repair order header', async function ({ assertHelper, searchPage }, order_text) {
+    await assertHelper.containsText((await searchPage.getElements()).repairOrderTitle, order_text)
 });
 
-Then('I should see {string} in the mobile repair order header', async function (order_text) {
-    await assertHelper.toContainByLocator((await searchPage.getElements()).repairOrderTitleMobile, order_text)
+Then('I should see {string} in the mobile repair order header', async function ({ assertHelper, searchPage }, order_text) {
+    await assertHelper.containsText((await searchPage.getElements()).repairOrderTitleMobile, order_text)
 });
 
-Then('I remove the repair order', async function () {
+Then('I remove the repair order', async function ({ searchPage }) {
     await searchPage.removeRepairOrder();
 });
 
-When("I click Add to Favorites", async function () {
-    await actionHelper.clickByRole('button', (await searchPage.getElements()).addFavoriteButton);
+When("I click Add to Favorites", async function ({ actionHelper, searchPage }) {
+    await actionHelper.click((await searchPage.getElements()).addFavoriteButton);
 });
 
-When ('I add the favorite with the following details', async function (data) {
+When('I add the favorite with the following details', async function ({ searchPage }, data) {
     await searchPage.addFavorite(data);
 });
 
-Then ('the favorite should be successfully added', async function () {
-    await assertHelper.isVisibleByText('Saved to Favorites!');
+Then('the favorite should be successfully added', async function ({ assertHelper, page }) {
+    await assertHelper.isVisible(page.getByText('Saved to Favorites!'));
 });
 
-When ('I click the See All Favorites button', async function () {
-    await assertHelper.isVisibleByRole('button', 'SEE ALL FAVORITES');
-    await actionHelper.clickByRole('button', 'SEE ALL FAVORITES');
+When('I click the See All Favorites button', async function ({ assertHelper, actionHelper, searchPage, page }) {
+    await assertHelper.isVisible(page.getByRole('button', { name: 'SEE ALL FAVORITES' }));
+    await actionHelper.click(page.getByRole('button', { name: 'SEE ALL FAVORITES' }));
 });
 
-When('I select formula number {string} from the tile results', async function (formula_number) {
+When('I select formula number {string} from the tile results', async function ({ searchPage }, formula_number) {
     await searchPage.selectDetailsByUfnTile(formula_number);
 });
 
-When('I select filter {string} with value {string}', async function (filter, value) {
+When('I select filter {string} with value {string}', async function ({ searchPage }, filter, value) {
     await searchPage.selectFilter(filter, value);
 });
 
-Then('there should be {int} formula tiles present in the results', async function(expected_count) {
+Then('there should be {int} formula tiles present in the results', async function ({ searchPage }, expected_count) {
     await searchPage.validateTileCount(expected_count);
 });

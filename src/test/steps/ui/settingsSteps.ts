@@ -1,69 +1,67 @@
-import { Then, When, } from "@cucumber/cucumber";
-import { expect } from "@playwright/test";
-import { actionHelper, assertHelper, settingsPage } from "../../../support/commands/getPages";
+import { Then, When, Given } from "../../../support/utils/fixtures";
 
 
-Then('I should be on the Settings page', async function () {
+Then('I should be on the Settings page', async function ({ assertHelper, settingsPage }) {
     await assertHelper.toBeVisible((await settingsPage.getElements()).settingsTabs);
 });
 
-When('I click on the formula and batch tab', async function () {
+When('I click on the formula and batch tab', async function ({ settingsPage }) {
     await settingsPage.clickFormulaBatchTab();
 });
 
-Then('I should be viewing the formula and batch settings', async function () {
-    await assertHelper.toBeVisibleByText((await settingsPage.getElements()).primaryUomInput);
+Then('I should be viewing the formula and batch settings', async function ({ assertHelper, settingsPage }) {
+    await assertHelper.toBeVisible((await settingsPage.getElements()).primaryUomInput);
 });
 
-When('I set the {string} setting to {string}', async function (uom_type, uom) {
+When('I set the {string} setting to {string}', async function ({ settingsPage }, uom_type, uom) {
     await settingsPage.setUom(uom_type, uom);
 });
 
-When('I click on settings icon on the sidebar', async function () {
-    const settingsTab = (await settingsPage.getElements()).settingsTab;
-    await actionHelper.clickByLocator(settingsTab);
+When('I click on settings icon on the sidebar', async function ({ settingsPage, actionHelper }) {
+    await actionHelper.click((await settingsPage.getElements()).settingsTab);
     await actionHelper.waitforLoadPage();
 });
 
-When('I click on the formula & batch tab', async function () {
+When('I click on the formula & batch tab', async function ({ settingsPage, actionHelper }) {
     await actionHelper.waitforLoadPage();
-    const formulaAndBatchTab = (await settingsPage.getElements()).formulaAndBatchTab;
-    await actionHelper.clickByLocator(formulaAndBatchTab);
+    await actionHelper.click((await settingsPage.getElements()).formulaAndBatchTab);
 });
 
-Then('I see application booths section', async function () {
+Then('I see application booths section', async function ({ settingsPage }) {
     await settingsPage.checkApplicationBoothsSection();
 });
 
-When('I click on add booth button in application booths section', async function () {
+When('I click on add booth button in application booths section', async function ({ settingsPage, actionHelper }) {
     const addBoothButton = (await settingsPage.getElements()).addBoothButton;
-    await actionHelper.clickByLocator(addBoothButton);
+    await actionHelper.click(addBoothButton);
 });
 
-Then('I see add application booths text in dialog with cancel, add buttons and booth name input field', async function () {
-    const addApplicationBoothText = (await settingsPage.getElements()).addApplicationBoothText;
-    await assertHelper.toBeVisibleByText(addApplicationBoothText);
-    const addApplicationBoothsDialog = (await settingsPage.getElements()).addApplicationBoothsDialog;
-    await assertHelper.toBeVisible(addApplicationBoothsDialog);
-    const cancelButton = (await settingsPage.getElements()).cancelButton;
-    await assertHelper.toBeVisible(cancelButton);
-    const addButton = (await settingsPage.getElements()).addButton;
-    await assertHelper.toBeVisible(addButton);
-    const addBoothInputField = (await settingsPage.getElements()).addBoothInputField;
-    await assertHelper.toBeVisible(addBoothInputField);
+Then('I see add application booths text in dialog with cancel, add buttons and booth name input field', async function ({ assertHelper, settingsPage }) {
+    await assertHelper.toBeVisible((await settingsPage.getElements()).addApplicationBoothText);
+    await assertHelper.toBeVisible((await settingsPage.getElements()).addApplicationBoothsDialog);
+    await assertHelper.toBeVisible((await settingsPage.getElements()).cancelButton);
+    await assertHelper.toBeVisible((await settingsPage.getElements()).addButton);
+    await assertHelper.toBeVisible((await settingsPage.getElements()).addBoothInputField);
 });
 
-When('I enter booth name as {string}', async function (boothName: string) {
-    const addBoothInputField = (await settingsPage.getElements()).addBoothInputField;
-    await actionHelper.enterTextByLocator(addBoothInputField, boothName);
+When('I enter booth name as {string}', async function ({ settingsPage, actionHelper }, boothName: string) {
+    await actionHelper.type((await settingsPage.getElements()).addBoothInputField, boothName);
 });
 
-When('I click on add button in add application booths dialog', async function () {
-    const addButton = (await settingsPage.getElements()).addButton;
-    await actionHelper.clickByLocator(addButton);
+When('I click on add button in add application booths dialog', async function ({ settingsPage, actionHelper }) {
+    await actionHelper.click((await settingsPage.getElements()).addButton);
     await actionHelper.waitforLoadPage();
 });
 
-Then('I see {string} added in application booths list', async function (boothName: string) {
-    await assertHelper.toBeVisibleByText(boothName);
+Then('I see {string} added in application booths list', async function ({ assertHelper, page }, boothName: string) {
+    await assertHelper.toBeVisible(page.getByText(boothName));
+});
+
+Then('I make all application booths inactive', async function ({ actionHelper, settingsPage }) {
+    await actionHelper.customWait(5);
+    await settingsPage.makeAllApplicationBoothsInactive();
+});
+
+Then('I make {int} application booths active', async function ({ settingsPage }, boothIndex: number) {
+    await settingsPage.numberOfBoothsToActivate(boothIndex);
 });

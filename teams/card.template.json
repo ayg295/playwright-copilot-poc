@@ -1,7 +1,7 @@
 {
     "@type": "MessageCard",
     "@context": "http://schema.org/extensions",
-    "summary": "MSO QA Automation Information",
+    "summary": "PaintIQ QA Automation Information",
     "themeColor": "0076D7",
     "title": "${WORKFLOW_NAME}",
     "sections": [

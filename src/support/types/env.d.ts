@@ -3,12 +3,11 @@ export { };
 declare global {
     namespace NodeJS {
         interface ProcessEnv {
-            MODE: "desktop" | "mobile",
-            BROWSER: "chrome" | "firefox" | "webkit" | "msedge",
-            MOBILE: "iphone12" | "iphone14pro" | "pixel5" | "pixel8" | "galaxys20ultra",
             ENV: "dev" | "qa",
             BASEURL: string,
             HEADLESS: "true" | "false",
+            // DEVICES: single browser, mobile, "all", or comma-separated (e.g., "chromium,firefox")
+            DEVICES: "chromium" | "firefox" | "msedge" | "webkit" | "iphone12" | "pixel5" | "all" | string,
         }
     }
 }

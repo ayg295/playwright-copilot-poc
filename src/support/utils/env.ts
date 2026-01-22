@@ -1,25 +1,20 @@
-import chalk from 'chalk' // Importing chalk for colored console output
-import * as dotenv from 'dotenv' // Importing dotenv to load environment variables from .env files
+import chalk from 'chalk';
+import * as dotenv from 'dotenv';
 
-// Function to load environment variables based on the ENV variable
 /**
- * Loads environment variables from a file based on the ENV variable.
- * If ENV is set, attempts to load './src/env/{ENV}.env'.
- * Logs errors in red if loading fails or ENV is not set.
+ * Loads environment variables from a .env file based on the ENV variable.
+ * If ENV is not set, logs an error and throws.
  */
 export const getEnv = () => {
-    const env = process.env.ENV;
-    if (env) {
-        const envPath = `./src/env/${env}.env`;
-        try {
-            const result = dotenv.config({ override: true, path: envPath });
-            if (result.error) {
-                throw result.error;
-            }
-        } catch (error) {
-            console.error(chalk.red(`Failed to load env file: ${envPath}\n${error}`));
-        }
+    if (process.env.ENV) {
+        // Load environment variables from the corresponding .env file
+        dotenv.config({
+            override: true,
+            path: `./src/env/${process.env.ENV}.env`
+        });
     } else {
-        console.error(chalk.red("Environment variable 'ENV' is not set."));
+        // Log error if ENV is not provided
+        console.error(chalk.red("NO ENV PASSED!"));
+        throw new Error("NO ENV PASSED!");
     }
 }

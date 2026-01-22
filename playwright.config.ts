@@ -1,0 +1,116 @@
+// Import Playwright test config and device descriptors
+import { defineConfig, devices } from '@playwright/test';
+// Import Playwright BDD config and cucumber reporter
+import { defineBddConfig, cucumberReporter } from 'playwright-bdd';
+// Import dotenv to load environment variables from .env file
+import * as dotenv from 'dotenv';
+// Import custom environment utility
+import { getEnv } from './src/support/utils/env';
+
+// Load environment variables from .env file
+dotenv.config({ quiet: true, override: true });
+
+// Set default environment variables if not already set
+process.env.ENV = process.env.ENV || 'qa';
+const device = process.env.DEVICES || 'chromium';
+const headless = process.env.HEADLESS !== 'false'; // Default to headless=true
+//process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';// only when local testing
+
+// Extract tag from command line arguments for dynamic report folder naming
+const args = process.argv;
+const tagIndex = args.findIndex((arg) => arg.startsWith("@"));
+const tagName = tagIndex !== -1 ? args[tagIndex].replace("@", "") : "general";
+const reportFolder = `${tagName}`;
+
+// Load additional environment variables or perform setup
+getEnv();
+
+// Define the directory and step files for BDD tests
+const testDir = defineBddConfig({
+  features: './src/test/features/**/*.feature', // Recursively include all feature files
+  steps: [
+    './src/support/utils/fixtures.ts',        // Common fixtures
+    './src/test/steps/**/*.ts',               // Include all step files  
+  ],
+  importTestFrom: './src/support/utils/fixtures.ts',
+  disableWarnings: { importTestFrom: true }
+});
+
+// Browser configurations
+const allBrowsers = [
+  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+  { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+  { name: 'msedge', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
+  { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+];
+
+// Mobile device configurations
+const mobileDevices: Record<string, any> = {
+  iphone12: { name: 'Mobile Safari', use: { ...devices['iPhone 12'], isMobile: true } },
+  pixel5: { name: 'Mobile Chrome', use: { ...devices['Pixel 5'], isMobile: true } },
+};
+
+/**
+ * Build projects array based on DEVICES env variable
+ * Usage:
+ *   DEVICES=chromium          - Single browser (default)
+ *   DEVICES=firefox           - Firefox only
+ *   DEVICES=iphone12          - Mobile device
+ *   DEVICES=chromium,firefox  - Multiple browsers
+ *   DEVICES=all               - All browsers
+ */
+let projects: any[] = [];
+
+if (device === 'all') {
+  projects = [...allBrowsers];
+} else if (mobileDevices[device]) {
+  projects = [mobileDevices[device]];
+} else {
+  // Support comma-separated browsers: "chromium,firefox,msedge"
+  device.split(',').forEach(d => {
+    const browser = allBrowsers.find(b => b.name === d.trim());
+    if (browser) projects.push(browser);
+  });
+  // Fallback to chromium
+  if (!projects.length) projects = [allBrowsers[0]];
+}
+
+// Export the Playwright test configuration
+export default defineConfig({
+  testDir, // Directory for test files (BDD features)
+  timeout: 120000, // Global test timeout increased to 120 seconds
+  fullyParallel: true, // Enable parallel execution of tests
+  workers: 4, // Number of parallel workers (adjust as needed)
+
+
+  reporter: [
+    ['list'],
+    // HTML reporter (does not open automatically)
+    ['html', { open: 'never', outputFolder: `test-report/${reportFolder}` }],
+    // Zephyr integration (commented out) Uncomment when you need it and have API Token
+    ['playwright-zephyr/lib/src/cloud', {
+      projectKey: 'GCP', // <-- Replace with your project key
+      authorizationToken: process.env.ZEPHYR_API_TOKEN, // <-- Replace with your authorization token
+      autoCreateTestCases: true, // Automatically create test cases if they don't exist
+      testCycle: {
+        name: `Paint IQ Regression Run - ${new Date().toISOString()}`,
+        folderId: process.env.TEST_CYCLE_FOLDER_ID,
+        statusName: 'Approved',
+      },
+    }],
+  ],
+  globalSetup: require.resolve('./src/support/utils/globalSetup.ts'), // Global setup script for login and storage state
+  use: {
+    headless,
+    screenshot: 'on',
+    trace: 'on',
+    ignoreHTTPSErrors: true,
+    viewport: { width: 1920, height: 1080 },
+    // Next.js iframe-specific configurations
+    actionTimeout: 40000, // Timeout for iframe actions
+    navigationTimeout: 120000, // Navigation timeout
+
+  },
+  projects, // Array of browser/device projects
+
+});

@@ -1,33 +1,32 @@
-import { Given, When, Then } from "@cucumber/cucumber";
-import { loginPage } from "../../../support/commands/getPages";
 import { expect } from "playwright/test";
+import { Given, Then, When } from "../../../support/utils/fixtures";
 
 
-Given('I login with {string} into mso', async function (username: string) {
+Given('I login with {string} into mso', async function ({ loginPage }, username: string) {
     const userName = process.env[username];
     if (await loginPage.signedIn() === false) {
-        await loginPage.msoLogin(userName);
+        await loginPage.paintIQLogin(userName);
     };
 })
 
-Given('I visit the mso home page', async function () {
-    await loginPage.goToMsoHomePage();
+Given('I visit the paintiq home page', async function ({ loginPage }) {
+    await loginPage.goToPaintIQHomePage();
 });
 
-Given('I am on the Painters Hub login page', async function () {
-    await loginPage.goToMsoLoginPage();
+Given('I am on the Painters Hub login page', async function ({ loginPage }) {
+    await loginPage.goToPaintIQLoginPage();
 });
 
-When('I click on submit button', async function () {
+When('I click on submit button', async function ({ loginPage }) {
     await loginPage.selectSubmitButton();
 });
 
-When('I enter the username {string} and click on forgot password', async function (username: string) {
+When('I enter the username {string} and click on forgot password', async function ({ loginPage }, username: string) {
     const userName = process.env[username];
     await loginPage.initiateForgotPassword(userName);
 });
 
-When('I enter the username {string} and password {string}', async function (username: string, password: string) {
+When('I enter the username {string} and password {string}', async function ({ loginPage }, username: string, password: string) {
     const userName = process.env[username];
     const { CodyPass, DistributorPass } = process.env;
 
@@ -48,37 +47,37 @@ When('I enter the username {string} and password {string}', async function (user
     this.loginStatus = await loginPage.authenticateWithCredentials(userName, passwordToUse);
 });
 
-When('I enter the username {string} and click on change login method', async function (username: string) {
+When('I enter the username {string} and click on change login method', async function ({ loginPage }, username: string) {
     const userName = process.env[username];
     await loginPage.initiateChangeLoginMethod(userName);
 });
 
-When('I select {string} method', async function (method_type: string) {
+When('I select {string} method', async function ({ loginPage }, method_type: string) {
     await loginPage.clickOnEmailCodeOrPassword(method_type);
 });
 
-When('I click on change login method', async function () {
+When('I click on change login method', async function ({ loginPage }) {
     await loginPage.clickChangeLoginMethod();
 });
 
-When('I click on Back to login screen link', async function () {
+When('I click on Back to login screen link', async function ({ loginPage }) {
     await loginPage.clickBackToLoginScreenLink();
 });
 
-When('I navigate to Distributor login page', async function () {
+When('I navigate to Distributor login page', async function ({ loginPage }) {
     await loginPage.goToDistributorLoginPage();
 });
 
-When('I click on Employee login button', async function () {
+When('I click on Employee login button', async function ({ loginPage }) {
     await loginPage.clickEmployeeLoginButton();
 });
 
-Then('user should be signed in successfully', async function () {
+Then('user should be signed in successfully', async function ({ loginPage }) {
     const isSignedIn = await loginPage.signedIn();
     expect(isSignedIn).toBeTruthy();
 });
 
-Then('I should see an error message for invalid login', async function () {
+Then('I should see an error message for invalid login', async function ({ loginPage }) {
     if (this.loginStatus === 'invalid_credentials') {
         await loginPage.loginFailureMso();
     } else {
@@ -86,36 +85,36 @@ Then('I should see an error message for invalid login', async function () {
     }
 });
 
-Then('I should see the login screen', async function () {
+Then('I should see the login screen', async function ({ loginPage }) {
     const isLoginVisible = await loginPage.isLoginScreenVisible();
     if (!isLoginVisible) {
         throw new Error('Login screen is not visible after logout.');
     }
 });
 
-Then('I should see a warning message for required field', async function () {
+Then('I should see a warning message for required field', async function ({ loginPage }) {
     await loginPage.assertEmailRequiredWarning();
 });
 
-Then('I should see a toast message for email sent', async function () {
+Then('I should see a toast message for email sent', async function ({ loginPage }) {
     await loginPage.assertToastMessageForEmailSent();
 });
 
-Then('I should see textbox for {string}', async function (text_box_type: string) {
+Then('I should see textbox for {string}', async function ({ loginPage }, text_box_type: string) {
     const isTextboxDisplayed = await loginPage.isAuthTextboxDisplayed(text_box_type);
     expect(isTextboxDisplayed).toBeTruthy();
 });
 
-Then('I should see user name text box', async function () {
+Then('I should see user name text box', async function ({ loginPage }) {
     const isUserNameTextboxDisplayed = await loginPage.isUserNameTextboxDisplayed();
     expect(isUserNameTextboxDisplayed).toBeTruthy();
 });
 
-Then('user should be signed in to distributor successfully', async function () {
+Then('user should be signed in to distributor successfully', async function ({ loginPage }) {
     const isSignedIn = await loginPage.isUserSignedInToDistributorApplication();
     expect(isSignedIn).toBeTruthy();
 });
 
-Then('I should see a new window with {string} title', async function (title: string) {
+Then('I should see a new window with {string} title', async function ({ loginPage }, title: string) {
     await loginPage.verifyNewWindowTitle(title);
 });
