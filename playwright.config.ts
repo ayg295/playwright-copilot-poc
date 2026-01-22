@@ -36,19 +36,13 @@ const testDir = defineBddConfig({
   disableWarnings: { importTestFrom: true }
 });
 
-// Browser configurations
+// Browser configurations - viewport set per project
 const allBrowsers = [
-  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-  { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-  { name: 'msedge', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
-  { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } } },
+  { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1920, height: 1080 } } },
+  { name: 'msedge', use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1920, height: 1080 } } },
+  { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1920, height: 1080 } } },
 ];
-
-// Mobile device configurations
-const mobileDevices: Record<string, any> = {
-  iphone12: { name: 'Mobile Safari', use: { ...devices['iPhone 12'], isMobile: true } },
-  pixel5: { name: 'Mobile Chrome', use: { ...devices['Pixel 5'], isMobile: true } },
-};
 
 /**
  * Build projects array based on DEVICES env variable
@@ -63,8 +57,16 @@ let projects: any[] = [];
 
 if (device === 'all') {
   projects = [...allBrowsers];
-} else if (mobileDevices[device]) {
-  projects = [mobileDevices[device]];
+} else if (device === 'iphone12') {
+  projects.push({
+    name: 'Mobile Safari',
+    use: { ...devices['iPhone 12'], isMobile: true },
+  });
+} else if (device === 'pixel5') {
+  projects.push({
+    name: 'Mobile Chrome',
+    use: { ...devices['Pixel 5'], isMobile: true },
+  });
 } else {
   // Support comma-separated browsers: "chromium,firefox,msedge"
   device.split(',').forEach(d => {

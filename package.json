@@ -50,7 +50,8 @@
     "test:dev:single:open": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @singleOpen --ui",
     "test:qa:single:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @singleOpen --ui",
     
-    "test:qa:mobile": "npm run bddgen && cross-env ENV=qa DEVICES=iphone12 npx playwright test --grep @mobile"
+    "test:qa:iphone12": "npm run bddgen && cross-env ENV=qa DEVICES=iphone12 npx playwright test --grep @mobile",
+    "test:qa:pixel5": "npm run bddgen && cross-env ENV=qa DEVICES=pixel5 npx playwright test --grep @mobile"
 },
   "keywords": [],
   "license": "ISC",

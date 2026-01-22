@@ -84,7 +84,6 @@ export const test = base.extend<Fixtures>({
         const context = await browser.newContext({
             storageState: hasStorage ? storageStatePath : undefined,
             ignoreHTTPSErrors: true,
-            viewport: { width: 1920, height: 1080 },
         });
 
         if (isLoginTest) {
@@ -263,8 +262,8 @@ export const test = base.extend<Fixtures>({
      *  When('...', async ({ genericApiPage }) => {    
      */
 
-    genericApiPage: async ({request, apiHelper  }, use) => {
-        const genericApiPage = new GenericApiPage(request, apiHelper );
+    genericApiPage: async ({ request, apiHelper }, use) => {
+        const genericApiPage = new GenericApiPage(request, apiHelper);
         await use(genericApiPage);
     },
 
@@ -308,4 +307,4 @@ export const test = base.extend<Fixtures>({
 });
 
 // Export BDD step definition helpers
-export const { Given, When, Then, And, But } = createBdd(test);
+export const { Given, When, Then } = createBdd(test);
