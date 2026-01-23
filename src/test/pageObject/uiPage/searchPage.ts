@@ -36,12 +36,11 @@ export default class SearchPage {
         modelFilter: this.page.locator('[data-testid="model-select"]'), //locator
         yearsFilter: this.page.locator('[data-testid="year-select"]'), //locator
 
-        selectFilterValue: (value: string) => this.page.locator(`[role="option"][data-value="${value.toLowerCase()}"]`),
+        selectFilterValue: (value: string) => this.page.locator(`[role="option"][data-value="${value}"]`),
 
         // Checkboxes
         compareCheckboxes: this.page.locator('[type="checkbox"][name="select_row"]'), //locator
         // Tables
-        formulaResultsGrid: this.page.locator('[role="grid"]'), //locator
         ingredientList: this.page.locator('[class="gcp-ingredient-table"]'), //locator
 
         // Headers
@@ -52,7 +51,12 @@ export default class SearchPage {
         colorNameTitle: this.page.locator('[class="PageableTitleBar_dialog-header-label__zx6yK"]'), //"Color Name: BARCELONA RED MET."
         // Misc
         formulaTile: this.page.locator('[class*=MuiCard-root]'), //locator
+        formulaVariantTile: this.page.locator('[href*="variantPicker"]'), //locator
         ingredientTable: this.page.locator('[class="gcp-ingredient-table"]'), //locator
+    }
+
+    async formulaResultsGrid() {
+        return this.page.locator('[class*="MuiBox-root"]').filter({ has: this.Elements.formulaVariantTile });
     }
 
     async goto() {
@@ -124,7 +128,7 @@ export default class SearchPage {
 
     async formulaResultTable(data_table: DataTable) {
         await this.actionHelper.waitforLoadPage()
-        await this.assertHelper.toBeVisible(await this.Elements.formulaResultsGrid);
+        await this.assertHelper.toBeVisible(await this.formulaResultsGrid());
         const data = data_table.hashes();
         for (let i = 0; i < data.length; i++) {
             //Get text for product quality, color name, oem, variant description, and coarseness

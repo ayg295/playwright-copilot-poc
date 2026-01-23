@@ -12,46 +12,50 @@
     "zephyr:update-scripts": "cross-env ENV=qa npx ts-node src/support/utils/zephyr-sync.ts --update-scripts",
     "bddgen": "npx bddgen",
 
-    "test:dev:complete": "npm run bddgen && cross-env ENV=dev npx playwright test",
-    "test:qa:complete": "npm run bddgen && cross-env ENV=qa npx playwright test",
+    "test:dev:complete": "npm run bddgen && cross-env ENV=dev npx playwright test --grep-invert @ignore",
+    "test:qa:complete": "npm run bddgen && cross-env ENV=qa npx playwright test --grep-invert @ignore",
 
-    "test:dev:complete:open": "npm run bddgen && cross-env ENV=dev npx playwright test --ui",
-    "test:qa:complete:open": "npm run bddgen && cross-env ENV=qa npx playwright test --ui",
+    "test:dev:complete:open": "npm run bddgen && cross-env ENV=dev npx playwright test --grep-invert @ignore --ui",
+    "test:qa:complete:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep-invert @ignore --ui",
 
-    "test:dev:complete:ui": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @ui",
-    "test:qa:complete:ui": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @ui",
-    "test:qa:complete:ui:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @ui --ui",
+    "test:dev:complete:ui": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @ui --grep-invert @ignore",
+    "test:qa:complete:ui": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @ui --grep-invert @ignore",
+    "test:qa:complete:ui:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @ui --grep-invert @ignore --ui",
 
-    "test:qa:e2e": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @e2e",
-    "test:dev:e2e": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @e2e",
+    "test:qa:e2e": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @e2e --grep-invert @ignore",
+    "test:dev:e2e": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @e2e --grep-invert @ignore",
 
-    "test:dev:login": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @noSSlogin",
-    "test:qa:login": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @noSSlogin",
+    "test:dev:login": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @noSSlogin --grep-invert @ignore",
+    "test:qa:login": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @noSSlogin --grep-invert @ignore",
 
-    "test:dev:dashboard": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @dashboard",
-    "test:qa:dashboard": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @dashboard",
+    "test:dev:dashboard": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @dashboard --grep-invert @ignore",
+    "test:qa:dashboard": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @dashboard --grep-invert @ignore",
 
-    "test:dev:order": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @order",
-    "test:qa:order": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @order",
+    "test:dev:order": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @order --grep-invert @ignore",
+    "test:qa:order": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @order --grep-invert @ignore",
 
-    "test:qa:batch": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @batch",
-    "test:dev:batch": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @batch",
+    "test:qa:batch": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @batch --grep-invert @ignore",
+    "test:dev:batch": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @batch --grep-invert @ignore",
 
-    "test:qa:formula": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @formula",
-    "test:dev:formula": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @formula",
+    "test:qa:formula": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @formula --grep-invert @ignore",
+    "test:dev:formula": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @formula --grep-invert @ignore",
 
-    "test:dev:api": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @api",
-    "test:qa:api": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @api",
+    "test:dev:api": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @api --grep-invert @ignore",
+    "test:qa:api": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @api --grep-invert @ignore",
 
-    "test:qa:single": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @single",
-    "test:dev:single": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @single",
-    "test:dev:single:allBrowsers": "npm run bddgen && cross-env ENV=dev DEVICES=all npx playwright test --grep @single",
+    "test:qa:local": "npm run bddgen && cross-env ENV=qa.local npx playwright test --grep @local --grep-invert @ignore",
+    "test:dev:local": "npm run bddgen && cross-env ENV=dev.local npx playwright test --grep @local --grep-invert @ignore",
+    "test:qa:local:HEAD": "npm run bddgen && cross-env ENV=qa.local HEADLESS=false npx playwright test --grep @local --grep-invert @ignore",
+    "test:dev:local:allBrowsers": "npm run bddgen && cross-env ENV=dev.local DEVICES=all npx playwright test --grep @local --grep-invert @ignore",
+    "test:dev:local:HEAD": "npm run bddgen && cross-env ENV=dev.local HEADLESS=false npx playwright test --grep @localOpen --grep-invert @ignore",
 
-    "test:dev:single:open": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @singleOpen --ui",
-    "test:qa:single:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @singleOpen --ui",
-    
-    "test:qa:iphone12": "npm run bddgen && cross-env ENV=qa DEVICES=iphone12 npx playwright test --grep @mobile",
-    "test:qa:pixel5": "npm run bddgen && cross-env ENV=qa DEVICES=pixel5 npx playwright test --grep @mobile"
+    "test:dev:local:open": "npm run bddgen && cross-env ENV=dev.local npx playwright test --grep @localOpen --grep-invert @ignore --ui",
+    "test:qa:local:open": "npm run bddgen && cross-env ENV=qa.local npx playwright test --grep @localOpen --grep-invert @ignore --ui",
+
+    "test:qa:iphone12": "npm run bddgen && cross-env ENV=qa DEVICES=iphone12 npx playwright test --grep @mobile --grep-invert @ignore",
+    "test:qa:pixel5": "npm run bddgen && cross-env ENV=qa DEVICES=pixel5 npx playwright test --grep @mobile --grep-invert @ignore",
+
+    "test:qa:mobile:local": "npm run bddgen && cross-env ENV=qa.local HEADLESS=false DEVICES=iphone12 npx playwright test --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore"
 },
   "keywords": [],
   "license": "ISC",

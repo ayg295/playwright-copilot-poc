@@ -9,16 +9,19 @@ Feature: Formula Search
 # I filter the formula results
 #===================================================================================
 
-  Scenario: [T11237] I search and see formula results
+  Background:
     Given I visit the paintiq home page
     And I click the 'Search' icon on the sidebar
-    When I search for 'Test'
-    And I select Formula Result "Detail View"
+    When I search for '3R3'
+
+  Scenario: [T11237] I search and see formula results
+    When I select Formula Result "Detail View"
     Then the formula results should be displayed
       | Product Quality                      | Color Name         | OEM    | Variant   | Coarseness |
       | Ultra 9K® Waterborne Refinish System | BARCELONA RED MET. | Toyota | VARIANT 1 |          1 |
 
   Scenario: [T11238] I check the tile view
+    When I select Formula Result "Detail View"
     When I select Formula Result "Tile View"
     Then the tile view should be displayed
     And I select Formula Result "Detail View"
@@ -29,21 +32,27 @@ Feature: Formula Search
     When I remove the repair order
     Then I should see "Add a Repair Order" in the repair order header
 
+  # Formula drawer workflow is changing
+  @ignore
   Scenario: [T11240] I view the formula flyout
+    When I select Formula Result "Detail View"
     When I select formula number '101958100' from the result
     Then the formula flyout should be displayed
     Then I should see "Color Name: BARCELONA RED MET." on Formula flyout
     And I close the flyout
-#Compare is unavailable during site workflow redesign
-  #Scenario: I compare formulas
-    #When I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
-    #Then the compare formula modal should be displayed
-    #And I close the compare formula modal
+  
+  #Compare is unavailable during site workflow redesign
+  @ignore
+  Scenario: I compare formulas
+    When I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
+    Then the compare formula modal should be displayed
+    And I close the compare formula modal
 
   Scenario: [T11241] I filter the formula results
     When I select filter "Make" with value "Toyota"
     And I select filter "Model" with value "Camry"
     And I select filter "Years" with value "2023"
+    And I select Formula Result "Detail View"
     Then the formula results should be displayed
       | Product Quality                      | Color Name        | OEM    | Variant   | Coarseness |
       | Ultra 9K® Waterborne Refinish System | BEIGE MICA MET.-2 | Toyota | VARIANT 1 |          1 |
