@@ -2,16 +2,13 @@
 import { defineConfig, devices } from '@playwright/test';
 // Import Playwright BDD config and cucumber reporter
 import { defineBddConfig, cucumberReporter } from 'playwright-bdd';
-// Import dotenv to load environment variables from .env file
-import * as dotenv from 'dotenv';
 // Import custom environment utility
 import { getEnv } from './src/support/utils/env';
 
-// Load environment variables from .env file
-dotenv.config({ quiet: true, override: true });
+// Load environment variables (handles .env.default, .env.local, and {env} templates)
+getEnv();
 
-// Set default environment variables if not already set
-process.env.ENV = process.env.ENV || 'qa';
+// Set default device and headless mode
 const device = process.env.DEVICES || 'chromium';
 const headless = process.env.HEADLESS !== 'false'; // Default to headless=true
 //process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';// only when local testing
@@ -21,9 +18,6 @@ const args = process.argv;
 const tagIndex = args.findIndex((arg) => arg.startsWith("@"));
 const tagName = tagIndex !== -1 ? args[tagIndex].replace("@", "") : "general";
 const reportFolder = `${tagName}`;
-
-// Load additional environment variables or perform setup
-getEnv();
 
 // Define the directory and step files for BDD tests
 const testDir = defineBddConfig({

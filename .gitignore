@@ -1,11 +1,11 @@
 node_modules/
 /test-results/
 /playwright/.cache/
-src/env/dev.local.env
-src/env/prod.local.env
-src/env/qa.local.env
+/test-report/
 storageState.json
 src/archive
 src/test/features/API/api_management.feature
 .features-gen
-/test-report/
+
+# Environment files with secrets
+src/env/.env.local

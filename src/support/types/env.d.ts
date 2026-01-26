@@ -3,7 +3,7 @@ export { };
 declare global {
     namespace NodeJS {
         interface ProcessEnv {
-            ENV: "dev" | "qa",
+            ENV: "dev" | "qa" | "prod",
             BASEURL: string,
             HEADLESS: "true" | "false",
             // DEVICES: single browser, mobile, "all", or comma-separated (e.g., "chromium,firefox")

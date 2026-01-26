@@ -1,7 +1,6 @@
 import { chromium, Page } from '@playwright/test';
 import chalk from 'chalk';
 import fs from 'fs-extra';
-import { getEnv } from './env';
 
 
 const STORAGE_STATE_PATH = 'storageState.json';
@@ -55,7 +54,6 @@ export async function globalSetup() {
  * Creates a fresh storage state by performing login and capturing session data
  */
 async function createFreshStorageState() {
-  getEnv();
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
     storageState: undefined,
@@ -100,7 +98,7 @@ async function goToPaintIQLoginPage(page: Page) {
   await locator.waitFor({ state: 'visible', timeout: 30000 });
   await locator.click();
   await page.waitForLoadState('load');
-  await page.waitForURL(process.env.DarwinLogin, { waitUntil: 'commit', timeout: 30000 });
+  await page.waitForURL(process.env.DarwinRedirectLogin, { waitUntil: 'commit', timeout: 30000 });
 }
 
 /**

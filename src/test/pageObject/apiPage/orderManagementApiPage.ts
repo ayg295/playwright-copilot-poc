@@ -31,7 +31,7 @@ export default class OrderManagementApiPage {
     for (const status of statuses) {
       for (let attempt = 1; attempt <= retries; attempt++) {
         const response = await this.request.get(
-          `${process.env.WorkOrderAPIUrl}/api/v1/work-order/organization/${this.organizationId}`,
+          `${process.env.WorkOrderManagement}/api/v1/work-order/organization/${this.organizationId}`,
           {
             params: { status, sort: 'createdDate,desc', size: '20' },
             headers: { 'Content-Type': 'application/json' },
@@ -69,7 +69,7 @@ export default class OrderManagementApiPage {
     }
 
     const deleteResponse = await this.request.delete(
-      `${process.env.WorkOrderAPIUrl}/api/v1/work-order/${workOrderId}`,
+      `${process.env.WorkOrderManagement}/api/v1/work-order/${workOrderId}`,
       {
         headers: { 'Content-Type': 'application/json' },
         data: {
@@ -130,7 +130,7 @@ export default class OrderManagementApiPage {
     payload.repairOrderNumber ??= Math.floor(Math.random() * 900000 + 100000).toString();
 
     const response = await this.request.post(
-      `${process.env.WorkOrderAPIUrl}/api/v1/work-order`,
+      `${process.env.WorkOrderManagement}/api/v1/work-order`,
       {
         headers: { 'Content-Type': 'application/json' },
         data: payload,

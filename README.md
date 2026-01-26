@@ -57,29 +57,26 @@ npx playwright install
 
 ### Environment Setup
 
-Configure environment in `src/env/` directory:
+Set environment via `ENV` variable (defaults to `qa`):
 ```bash
-# CI/CD (headless - no browser window)
-ENV=qa
-# Local development (headed - visible browser)
-ENV=qa.local HEADLESS=false
-```
-> **Note:** `HEADLESS=true` is the default. Set `HEADLESS=false` to see the browser window during test execution.
-
-Environment file example (`src/env/qa.env`):
-```env
-BASEURL=https://your-app-url.com
-API_BASE_URL=https://api.your-app.com
-CodyUser=user@example.com
+ENV=qa              # QA environment (headless)
+ENV=dev             # Dev environment
+HEADLESS=false      # Show browser (default: true/hidden)
 ```
 
-Local environment file (`src/env/qa.local.env`) - passwords from git-secret, not committed:
-```env
-BASEURL=https://your-app-url.com
-API_BASE_URL=https://api.your-app.com
-CodyUser=user@example.com
-CodyPass=********
-```
+### Environment Files
+
+- **`.env.default`** - Shared URLs with `{env}` placeholder (committed to repo)
+- **`.env.local`** - Passwords/tokens only (gitignored, never commit)
+
+**Local Development:** Secrets come from `.env.local` (automatically loaded)  
+**GitHub Actions:** Secrets injected as environment variables (see workflow files)
+
+> **Note:** No need to use `ENV=qa.local` or `ENV=dev.local` anymore. Just use `ENV=qa` or `ENV=dev` - the `.env.local` file is automatically loaded for all environments.
+
+> **Important:** `.env.default` should NOT contain empty secret values (e.g., `NapaOrganizationId=`) as they would overwrite GHA secrets. Comment them out or omit entirely.
+
+Template variables like `https://{env}-service.com` automatically become `https://qa-service.com` or `https://dev-service.com` based on `ENV`.
 
 ## 🧪 Running Tests
 ```bash
@@ -187,8 +184,8 @@ dashboardPage: async ({ page, actionHelper, assertHelper }, use) => {
 ```json
 "scripts": {
   "test:qa:yourFeature": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @yourTag",
-  "test:qa:yourFeature:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @yourTag --ui",
-  "test:qa:yourFeature:allBrowsers": "npm run bddgen && cross-env ENV=qa DEVICES=all npx playwright test --grep @yourTag"
+  "test:dev:yourFeature": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @yourTag",
+  "test:qa:yourFeature:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @yourTag --ui"
 }
 ```
 
@@ -197,12 +194,12 @@ dashboardPage: async ({ page, actionHelper, assertHelper }, use) => {
 
 ## 📋 Best Practices
 
-- **Page Object Model** - Keep selectors in page objects, use descriptive method names, focus on single page/component
+- **Page Object Model** - Keep selectors in page objects, use descriptive method names
 - **Custom Fixtures** - Always inject via fixtures, never create new instances in steps
-- **Test Tags** - Use `@smoke` for critical paths, `@noSSlogin` for auth, feature-specific tags for organization
+- **Test Tags** - Use `@smoke` for critical paths, `@noSSlogin` for auth tests
 - **Reusable Steps** - Write generic, parameterized step definitions, avoid hardcoding
 - **Smart Waits** - Use `waitForSelector()` over fixed waits, `waitForBffResponse()` for BFF calls
-- **Security** - Never commit secrets, use separate `.env` files per environment, add `.env.local` to `.gitignore`
+- **Security** - Never commit `.env.local` - it contains passwords and tokens
 
 ## 🔧 Advanced
 
@@ -265,6 +262,28 @@ DEVICES=all                   # All browsers (Chrome, Firefox, Edge, Safari)
 ```
 
 - Pattern: `cross-env ENV={env} DEVICES={device} npx playwright test --grep @{tag}`
+
+### Template Environment 
+
+**Supported patterns:**
+| Pattern | dev | qa | prod |
+|---------|-----|-----|------|
+| `{env}` | `dev` | `qa` | `` (empty) |
+| `{env}-` | `dev-` | `qa-` | `` (empty) |
+| `{env}.` | `dev.` | `qa.` | `` (empty) |
+
+**Examples:**
+```
+URL=www.{env}.something.com
+  - ENV=dev  → www.dev.something.com
+  - ENV=qa   → www.qa.something.com
+  - ENV=prod → www.something.com
+
+API=https://{env}-service.com
+  - ENV=dev  → https://dev-service.com
+  - ENV=qa   → https://qa-service.com
+  - ENV=prod → https://service.com
+```
 
 </details>
 

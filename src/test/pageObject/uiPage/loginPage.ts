@@ -52,7 +52,7 @@ export default class LoginPage {
       throw new Error("Login button is not visible on the page.");
     }
     await this.actionHelper.click(this.Elements.loginButton);
-    await this.page.waitForURL(process.env.DarwinLogin, { waitUntil: 'commit', timeout: 30000 });
+    await this.page.waitForURL(process.env.DarwinRedirectLogin, { waitUntil: 'commit', timeout: 30000 });
   }
 
   async goToPaintIQHomePage() {
@@ -66,7 +66,7 @@ export default class LoginPage {
   }
 
   async checkDarwinUrl() {
-    return await this.assertHelper.getContainURL(process.env.DarwinLogin)
+    return await this.assertHelper.getContainURL(process.env.DarwinRedirectLogin)
   }
 
   async paintIQLogin(username: string, max_retries = 3) {
