@@ -1,7 +1,6 @@
 import { expect } from "@playwright/test";
 import { Then, When } from "../../../support/utils/fixtures";
 import { DataTable } from "playwright-bdd";
-import createBatchPage from "../../pageObject/uiPage/createBatchPage";
 
 Then('I click Mix Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickMakeBatch();

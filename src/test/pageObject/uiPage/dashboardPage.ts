@@ -75,7 +75,7 @@ export default class DashboardPage {
   }
 
   async assertPainterHubApplicationName(application_name) {
-    await this.assertHelper.verifyText(this.Elements.painterHubParagraph, application_name);
+    await this.assertHelper.toHaveText(this.Elements.painterHubParagraph, application_name);
   }
 
   async getElements() {

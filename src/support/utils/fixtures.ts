@@ -35,6 +35,7 @@ import SharedPage from '../../test/pageObject/uiPage/sharedPage';
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
 import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import CreateBatchPage from '../../test/pageObject/uiPage/createBatchPage';
+import AccessibilityHelper from '../commands/accessibilityHelper';
 
 // Custom fixture types for dependency injection
 type Fixtures = {
@@ -42,6 +43,7 @@ type Fixtures = {
     actionHelper: ActionHelper;
     assertHelper: AssertHelper;
     apiHelper: ApiHelper;
+    axePage: AccessibilityHelper;
     request: import('@playwright/test').APIRequestContext;
 
     // Work Order Context (auto-creates/deletes based on tags)
@@ -168,6 +170,13 @@ export const test = base.extend<Fixtures>({
         await use(new ApiHelper(request));
     },
 
+    // Provides an AccessibilityHelper instance for accessibility-related utilities.
+    axePage: async ({ context, page }, use) => {
+        const axePage = new AccessibilityHelper(page);
+        (axePage as any).context = context;
+        await use(axePage);
+    },
+
     // ==================== UI Page Object Fixtures ====================
 
     /**
@@ -278,29 +287,35 @@ export const test = base.extend<Fixtures>({
         const shouldDelete = testInfo.tags.includes('@deleteWorkOrder');
         const workOrderContext: Fixtures['workOrderContext'] = {};
 
-        // Before: Create work order if @createWorkOrder tag present
+        // Setup: Create work order before test if @createWorkOrder tag present
         if (shouldCreate) {
-            const { workOrder, roNumber } = await orderManagementApiPage.createWorkOrder();
-            workOrderContext.roNumber = roNumber;
-            workOrderContext.workOrderId = workOrder.workOrderId || workOrder.id;
-            workOrderContext.workOrderData = workOrder;
-            console.log(chalk.green(`[Setup] Work order created via API - RO: ${roNumber}`));
+            try {
+                const { workOrder, roNumber, workOrderId } = await orderManagementApiPage.createWorkOrder();
+                workOrderContext.roNumber = roNumber;
+                workOrderContext.workOrderId = workOrderId;
+                workOrderContext.workOrderData = workOrder;
+
+                console.log(chalk.green(`[Fixture] Work order ready for UI test:`));
+                console.log(chalk.cyan(`  RO Number: ${roNumber}`));
+                console.log(chalk.cyan(`  Work Order ID: ${workOrderId}`));
+            } catch (error) {
+                console.error(chalk.red(`[Fixture] Failed to create work order:`), error);
+                throw error;
+            }
         }
 
         await use(workOrderContext);
 
-        // After: Delete work order if @deleteWorkOrder tag present
+        // Teardown: Delete work order after test if @deleteWorkOrder tag present
         if (shouldDelete) {
             const roNumber = workOrderContext.updatedRO || workOrderContext.roNumber;
             if (roNumber) {
                 try {
                     await orderManagementApiPage.deleteWorkOrder(roNumber);
-                    console.log(chalk.green(`[Teardown] Deleted work order - RO: ${roNumber}`));
+                    console.log(chalk.green(`[Fixture] Cleanup complete - deleted RO: ${roNumber}`));
                 } catch (error) {
-                    console.error(chalk.red(`[Teardown] Failed to delete work order - RO: ${roNumber}`), error);
+                    console.error(chalk.red(`[Fixture] Cleanup failed for RO: ${roNumber}`), error);
                 }
-            } else {
-                console.warn(chalk.yellow('[Teardown] RO number not found – skipping delete'));
             }
         }
     },

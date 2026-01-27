@@ -1,74 +1,105 @@
-/** AssertHelper - Unified assertion utilities for Playwright UI and API testing with comprehensive validation methods. */
+/** 
+ * AssertHelper - Streamlined assertion utilities for Playwright testing.
+ * 
+ * NOTE: For simple assertions, prefer using Playwright's native expect() directly:
+ *   - await expect(locator).toBeVisible()
+ *   - await expect(page).toHaveURL()
+ *   - await expect(page).toHaveTitle()
+ * 
+ * This helper provides value-added methods for:
+ *   - Index-based element selection (.nth())
+ *   - Pre-wait for DOM attachment
+ *   - DataTable verification
+ *   - Logging/debugging
+ */
 import { APIResponse, expect, Page, FrameLocator, Locator } from "@playwright/test";
 import { DataTable } from "playwright-bdd";
 
 export default class AssertHelper {
-    context: any;
+    constructor(private page: Page, private app?: FrameLocator) { }
 
-    constructor(private page: Page, private app?: FrameLocator) {
+    // ============================================
+    // UI ELEMENT ASSERTIONS
+    // ============================================
+
+    /** Asserts element is visible (waits for DOM attachment first). */
+    async toBeVisible(locator: Locator, index = 0, timeout = 30000) {
+        const element = locator.nth(index);
+        await element.waitFor({ state: "attached", timeout });
+        await expect(element).toBeVisible({ timeout });
     }
 
-    /** Asserts API response has expected status code. */
-    async toHaveStatus(response: APIResponse, status: number) {
-        expect(response.status()).toBe(status);
+    /** Asserts element is not visible. */
+    async notToBeVisible(locator: Locator, index = 0, timeout = 20000) {
+        await expect(locator.nth(index)).not.toBeVisible({ timeout });
     }
 
-    /** Asserts API response JSON body contains specific property. */
-    async toHaveProperty(response: APIResponse, property: string) {
-        const json = await response.json();
-        expect(json).toHaveProperty(property);
+    /** Returns true if element is visible (boolean check, no assertion). */
+    async isVisible(locator: Locator, index = 0, timeout = 30000): Promise<boolean> {
+        return await locator.nth(index).isVisible({ timeout });
     }
 
-    /** Asserts API response JSON body matches expected object structure using partial deep comparison. */
-    async toMatchObject(response: APIResponse, expected: Record<string, unknown>) {
-        const json = await response.json();
-        expect(json as Record<string, unknown>).toMatchObject(expected);
+    /** Asserts element is enabled (waits for DOM attachment first). */
+    async toBeEnabled(locator: Locator, index = 0, timeout = 20000) {
+        const element = locator.nth(index);
+        await element.waitFor({ state: "attached", timeout });
+        await expect(element).toBeEnabled({ timeout });
     }
 
-    /** Asserts API response JSON body is array with specific length. */
-    async toHaveArrayLength(response: APIResponse, length: number) {
-        const json = await response.json();
-        expect(Array.isArray(json)).toBe(true);
-        expect(json.length).toBe(length);
+    /** Asserts element is disabled (waits for DOM attachment first). */
+    async toBeDisabled(locator: Locator, index = 0, timeout = 20000) {
+        const element = locator.nth(index);
+        await element.waitFor({ state: "attached", timeout });
+        await expect(element).toBeDisabled({ timeout });
     }
 
-    /** Asserts API response JSON body contains specific value. */
-    async toContainValue(response: APIResponse, value: any) {
-        const json = await response.json();
-        expect(Object.values(json)).toContain(value);
+    /** Returns true if element is enabled (boolean check). */
+    async isEnabled(locator: Locator, index = 0, timeout = 20000): Promise<boolean> {
+        return await locator.nth(index).isEnabled({ timeout });
     }
 
-    /** Asserts API response text body contains specific text. */
-    async toContainTextAPI(response: APIResponse, text: string) {
-        const body = await response.text();
-        expect(body).toContain(text);
+    /** Returns true if element is disabled (boolean check). */
+    async isDisabled(locator: Locator, index = 0, timeout = 20000): Promise<boolean> {
+        return await locator.nth(index).isDisabled({ timeout });
     }
 
-    /** Asserts page has exact title matching string or RegExp. */
+    /** Asserts element is checked. */
+    async toBeChecked(locator: Locator, index = 0, timeout = 20000) {
+        const element = locator.nth(index);
+        await element.waitFor({ state: "attached", timeout });
+        await expect(element).toBeChecked({ timeout });
+    }
+
+    // ============================================
+    // TEXT ASSERTIONS
+    // ============================================
+
+    /** Asserts element has exact text content (with logging). */
+    async toHaveText(locator: Locator, expText: string, index = 0, timeout = 20000) {
+        const element = locator.nth(index);
+        await element.waitFor({ state: "attached", timeout });
+        await expect(element).toHaveText(expText);
+        console.log("[AUT]", await element.textContent({ timeout }));
+    }
+
+    /** Asserts element contains specified text. */
+    async containsText(locator: Locator, text: string, index = 0, timeout = 20000) {
+        await expect(locator.nth(index)).toContainText(text, { timeout });
+    }
+
+
+    // ============================================
+    // PAGE ASSERTIONS
+    // ============================================
+
+    /** Asserts page has exact title. */
     async toHaveTitle(title: string | RegExp) {
         await expect(this.page).toHaveTitle(title);
     }
 
-    /** Verifies element text content matches expected text. */
-    async verifyText(
-        selector: Locator,
-        expectedText: string,
-        index: number = 0,
-        timeout: number = 20000
-    ) {
-        const element = selector.nth(index);
-        const actualText = await element.textContent({ timeout });
-        if (actualText?.trim() !== expectedText) {
-            throw new Error(
-                `Text verification failed: expected "${expectedText}", but got "${actualText?.trim()}"`
-            );
-        }
-    }
-
     /** Asserts page title contains specified string. */
     async toContainTitle(title: string) {
-        const pageTitle = await this.page.title();
-        expect(pageTitle).toContain(title);
+        expect(await this.page.title()).toContain(title);
     }
 
     /** Asserts current URL matches expected string or RegExp. */
@@ -76,120 +107,77 @@ export default class AssertHelper {
         await expect(this.page).toHaveURL(url);
     }
 
-    /** Returns current page URL. */
-    async getUrl() {
-        return this.page.url();
-    }
-
-    /** Asserts current URL contains specified string or RegExp. */
+    /** Asserts current URL contains string. */
     async toContainURL(url: string | RegExp) {
         expect(this.page.url()).toContain(url);
     }
 
-    /** Returns true if current URL contains specified string. */
-    async getContainURL(url: string) {
+    /** Returns true if URL contains string. */
+    async isContainURL(url: string): Promise<boolean> {
         return this.page.url().includes(url);
     }
 
-    /** Asserts element contains specified text using locator. */
-    async containsText(
-        selector: Locator,
-        textboxName: string,
-        index = 0,
-        timeout = 20000
-    ) {
-        const element = selector.nth(index);
-        await expect(element).toContainText(textboxName, { timeout });
+    /** Returns current page URL. */
+    async getUrl(): Promise<string> {
+        return this.page.url();
     }
 
-    /** Verifies table column headers match expected values from DataTable. */
-    async verifyColumnNames(dataTable: DataTable) {
-        const data = dataTable.hashes();
-        for (let i = 0; i < data.length; i++) {
-            const column = await this.page.getByRole("columnheader", { name: `${data[i]["Header"]}` }).textContent();
-            expect(column).toBe(data[i]["Header"]);
+    // ============================================
+    // DATA TABLE ASSERTIONS
+    // ============================================
+
+    /** Verifies table column headers match expected values from DataTable (uses page.getByRole). */
+    async verifyColumnHeadersByRole(dataTable: DataTable) {
+        for (const row of dataTable.hashes()) {
+            const column = await this.page.getByRole("columnheader", { name: row["Header"], exact: true }).textContent();
+            expect(column).toBe(row["Header"]);
             console.log("[AUT]", `${column} Header is Available`);
         }
     }
 
-    /** Returns true if element is visible. */
-    async isVisible(
-        locator: Locator,
-        index: number = 0,
-        timeout: number = 30000
-    ): Promise<boolean> {
-        const element = locator.nth(index);
-        return await element.isVisible({ timeout });
-    }
-
-    /** Returns true if element is enabled. */
-    async isEnabled(
-        locator: Locator,
-        index: number = 0,
-        timeout: number = 20000
-    ): Promise<boolean> {
-        const element = locator.nth(index);
-        return await element.isEnabled({ timeout });
-    }
-
-    /** Asserts element is enabled. */
-    async toBeEnabled(locator: Locator, index = 0, timeout = 20000) {
-        const element = locator.nth(index);
-        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toBeEnabled({ timeout });
-    }
-
-    /** Returns true if element is disabled. */
-    async isDisabled(
-        locator: Locator,
-        index: number = 0,
-        timeout: number = 20000
-    ): Promise<boolean> {
-        const element = locator.nth(index);
-        return await element.isDisabled({ timeout });
-    }
-
-    /** Asserts element is visible. */
-    async toBeVisible(locator: Locator, index = 0, timeout = 30000) {
-        const element = locator.nth(index);
-        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toBeVisible({ timeout });
-    }
-
-    /** Asserts element is not visible. */
-    async notToBeVisible(locator: Locator, index = 0, timeout = 20000) {
-        const element = locator.nth(index);
-        await expect(element).not.toBeVisible({ timeout });
-    }
-
-    /** Asserts element is disabled. */
-    async toBeDisabled(locator: Locator, index = 0, timeout = 20000) {
-        const element = locator.nth(index);
-        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toBeDisabled({ timeout });
-    }
-
-    /** Asserts element is checked. */
-    async toBeChecked(locator: Locator, index = 0, timeout = 20000) {
-        const element = locator.nth(index);
-        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        const isChecked = await element.isChecked({ timeout });
-        if (!isChecked) {
-            throw new Error(`Element with locator "${locator}" is not checked.`);
+    /** Verifies column headers match expected values from DataTable using a locator. */
+    async verifyColumnHeaders(locator: Locator, dataTable: DataTable) {
+        const headers = dataTable.hashes();
+        for (let i = 0; i < headers.length; i++) {
+            const column = await locator.nth(i).textContent();
+            expect(column?.trim()).toBe(headers[i]["Header"]);
+            console.log("[AUT]", `${column?.trim()} Header is Available`);
         }
     }
 
-    /** Asserts element has expected text content. */
-    async toHaveText(
-        locator: Locator,
-        expText: string,
-        index = 0,
-        timeout = 20000
-    ) {
-        const element = locator.nth(index);
-        await element.waitFor({ state: "attached", timeout }); //Optional step for waiting for the element to be present in the DOM
-        await expect(element).toHaveText(expText);
-        console.log("[AUT]", await element.textContent({ timeout }));
+    // ============================================
+    // API ASSERTIONS
+    // ============================================
+
+    /** Asserts API response has expected status code. */
+    async toHaveStatus(response: APIResponse, status: number) {
+        expect(response.status()).toBe(status);
     }
 
+    /** Asserts API response JSON contains property. */
+    async toHaveProperty(response: APIResponse, property: string) {
+        expect(await response.json()).toHaveProperty(property);
+    }
+
+    /** Asserts API response JSON matches expected object. */
+    async toMatchObject(response: APIResponse, expected: Record<string, unknown>) {
+        expect(await response.json() as Record<string, unknown>).toMatchObject(expected);
+    }
+
+    /** Asserts API response is array with specific length. */
+    async toHaveArrayLength(response: APIResponse, length: number) {
+        const json = await response.json();
+        expect(Array.isArray(json)).toBe(true);
+        expect(json.length).toBe(length);
+    }
+
+    /** Asserts API response JSON contains specific value. */
+    async toContainValue(response: APIResponse, value: unknown) {
+        expect(Object.values(await response.json())).toContain(value);
+    }
+
+    /** Asserts API response text body contains specific text. */
+    async toContainTextAPI(response: APIResponse, text: string) {
+        expect(await response.text()).toContain(text);
+    }
 }

@@ -2,148 +2,183 @@ import { APIRequestContext } from '@playwright/test';
 import chalk from 'chalk';
 import ApiHelper from '../../../support/commands/apiHelper';
 
+/**
+ * OrderManagementApiPage - API helper for work order operations
+ * 
+ * Handles CRUD operations for work orders via the Work Order Management API.
+ * Used by fixtures to create test data before UI tests and cleanup after.
+ */
 export default class OrderManagementApiPage {
   private organizationId: string;
+  private baseUrl: string;
+  private userInfo: { name: string; uid: string; email: string };
 
   constructor(private request: APIRequestContext, private apiHelper: ApiHelper) {
-    this.organizationId = process.env.NapaOrganizationId;
-  }
-
-  validateOrganizationId() {
-    if (!this.organizationId) {
+    // Validate and set config in constructor (fail fast)
+    if (!process.env.NapaOrganizationId) {
       throw new Error("Environment variable 'NapaOrganizationId' is required but not set.");
     }
+    if (!process.env.WorkOrderManagement) {
+      throw new Error("Environment variable 'WorkOrderManagement' is required but not set.");
+    }
+
+    this.organizationId = process.env.NapaOrganizationId;
+    this.baseUrl = `${process.env.WorkOrderManagement}/api/v1/work-order`;
+    this.userInfo = {
+      name: process.env.CodyName || "Cody Painter",
+      uid: process.env.CodyUid || "a5ee8e1636b44ab19b5619e9c1b75727",
+      email: process.env.CodyUser || "cody.painter@mailinator.com"
+    };
   }
 
   /**
    * Fetches the workOrderId for a given RO number.
-   * Retries if the work order is not immediately available via API.
+   * Retries with delay to handle eventual consistency.
    */
   async getWorkOrderId(
     roNumber: string | number,
     statuses: string[] = ['OPEN', 'CLOSED'],
-    retries: number = 3,
-    delayMs: number = 1000
+    retries = 3,
+    delayMs = 2000
   ): Promise<string | undefined> {
-    this.validateOrganizationId();
-    roNumber = roNumber.toString().trim();
+    const roStr = roNumber.toString().trim();
 
     for (const status of statuses) {
       for (let attempt = 1; attempt <= retries; attempt++) {
-        const response = await this.request.get(
-          `${process.env.WorkOrderManagement}/api/v1/work-order/organization/${this.organizationId}`,
-          {
-            params: { status, sort: 'createdDate,desc', size: '20' },
-            headers: { 'Content-Type': 'application/json' },
+        try {
+          const response = await this.request.get(
+            `${this.baseUrl}/organization/${this.organizationId}`,
+            { params: { status, sort: 'createdDate,desc', size: '50' } }
+          );
+
+          if (!response.ok()) {
+            console.warn(chalk.yellow(`[API] Get work orders failed: ${response.status()}`));
+            continue;
           }
-        );
-        const body = await response.json();
-        const workOrders = body._embedded?.work_orders || [];
-        const matchedOrder = workOrders.find(
-          (order: any) => order.repairOrderNumber != null &&
-            order.repairOrderNumber.toString().trim() === roNumber
-        );
-        if (matchedOrder) {
-          return matchedOrder.workOrderId;
-        }
-        if (attempt < retries) {
-          await new Promise((r) => setTimeout(r, delayMs));
+
+          const body = await response.json();
+          const workOrders = body._embedded?.work_orders || [];
+          const matched = workOrders.find(
+            (order: any) => order.repairOrderNumber?.toString().trim() === roStr
+          );
+
+          if (matched) {
+            console.log(chalk.green(`[API] Found work order ID: ${matched.workOrderId} for RO: ${roStr}`));
+            return matched.workOrderId;
+          }
+
+          if (attempt < retries) {
+            console.log(chalk.yellow(`[API] Work order RO ${roStr} not found (attempt ${attempt}/${retries}), retrying...`));
+            await new Promise(r => setTimeout(r, delayMs));
+          }
+        } catch (error) {
+          console.error(chalk.red(`[API] Error fetching work orders:`, error));
         }
       }
     }
-    console.warn(chalk.yellow(
-      `Work order with RO ${roNumber} not found in statuses [${statuses.join(', ')}] after ${retries} attempts.`
-    ));
+
+    console.warn(chalk.yellow(`[API] Work order RO ${roStr} not found after ${retries} attempts`));
     return undefined;
+  }
+
+  /**
+   * Waits for work order to be available in the system (eventual consistency).
+   * Uses getWorkOrderId with higher retry count.
+   */
+  async waitForWorkOrder(roNumber: string, maxRetries = 10): Promise<string> {
+    const workOrderId = await this.getWorkOrderId(roNumber, ['OPEN'], maxRetries, 1000);
+    if (!workOrderId) {
+      throw new Error(`Work order RO ${roNumber} not available after ${maxRetries} retries`);
+    }
+    return workOrderId;
   }
 
   /**
    * Deletes a work order by RO number.
    */
   async deleteWorkOrder(roNumber: string | number): Promise<void> {
-    this.validateOrganizationId();
-    const workOrderId = await this.getWorkOrderId(roNumber);
+    const workOrderId = await this.getWorkOrderId(roNumber, ['OPEN', 'CLOSED'], 3, 1000);
 
     if (!workOrderId) {
-      throw new Error(`No work order ID found for RO: ${roNumber}`);
+      console.warn(chalk.yellow(`[API] No work order found for RO: ${roNumber} - may already be deleted`));
+      return;
     }
 
-    const deleteResponse = await this.request.delete(
-      `${process.env.WorkOrderManagement}/api/v1/work-order/${workOrderId}`,
-      {
-        headers: { 'Content-Type': 'application/json' },
-        data: {
-          applicationName: ['MSO_PAINTERS_HUB'],
-          organizationId: this.organizationId,
-        },
-      }
-    );
+    const response = await this.request.delete(`${this.baseUrl}/${workOrderId}`, {
+      data: {
+        applicationName: ['MSO_PAINTERS_HUB'],
+        organizationId: this.organizationId,
+      },
+    });
 
-    if (deleteResponse.status() !== 200) {
-      throw new Error(`Delete failed with status ${deleteResponse.status()}`);
+    if (!response.ok()) {
+      const errorBody = await response.text();
+      throw new Error(`Delete failed: ${response.status()} - ${errorBody}`);
     }
+
+    console.log(chalk.green(`[API] Deleted work order - RO: ${roNumber}, ID: ${workOrderId}`));
   }
 
   /**
-   * Build a default work order payload.
+   * Builds default work order payload.
    */
-  buildDefaultWorkOrder(custom?: Partial<any>) {
-    this.validateOrganizationId();
-    const CODY_PAINTER_INFO = {
-      name: "Cody Painter",
-      uid: "a5ee8e1636b44ab19b5619e9c1b75727",
-      email: "cody.painter@mailinator.com"
-    };
-
-    const defaultOrder = {
-      repairOrderNumber: Math.floor(Math.random() * 900000 + 100000).toString(),
+  buildDefaultWorkOrder(custom?: Partial<any>): Record<string, any> {
+    const uniqueId = `${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 6)}`;
+    return {
+      repairOrderNumber: `PW${uniqueId.slice(-10)}`,
       organizationId: this.organizationId,
       vehicle: {
         make: "Hyundai",
         model: "Venue",
         modelYear: "1995",
         colorCode: "White",
-        vin: "12345678"
+        vin: `VIN${uniqueId}`
       },
-      assignedUsers: [{ ...CODY_PAINTER_INFO }],
-      userInfo: { ...CODY_PAINTER_INFO },
-      customerName: "abc",
+      assignedUsers: [this.userInfo],
+      userInfo: this.userInfo,
+      customerName: "Playwright Test Customer",
       status: "OPEN",
       businessDivision: "AUTOMOTIVE",
       type: "REPAIR_ORDER",
-      applicationName: ["MSO_PAINTERS_HUB"]
+      applicationName: ["MSO_PAINTERS_HUB"],
+      ...custom
     };
-    return { ...defaultOrder, ...(custom ?? {}) };
   }
 
   /**
-  * Creates a new work order.
-  * Returns the response work order object, generated RO number and payload for order number.
-  */
-  async createWorkOrder(
-    workOrderPayload?: any
-  ): Promise<{ workOrder: any, roNumber: string }> {
-    this.validateOrganizationId();
-    const payload = workOrderPayload ?? this.buildDefaultWorkOrder();
+   * Creates a new work order and waits for it to be available.
+   * @returns Work order data with roNumber and workOrderId
+   */
+  async createWorkOrder(customPayload?: Partial<any>): Promise<{
+    workOrder: any;
+    roNumber: string;
+    workOrderId: string;
+  }> {
+    const payload = this.buildDefaultWorkOrder(customPayload);
+    const roNumber = payload.repairOrderNumber;
 
-    payload.organizationId ??= this.organizationId;
-    payload.repairOrderNumber ??= Math.floor(Math.random() * 900000 + 100000).toString();
+    console.log(chalk.cyan(`[API] Creating work order - RO: ${roNumber}`));
 
-    const response = await this.request.post(
-      `${process.env.WorkOrderManagement}/api/v1/work-order`,
-      {
-        headers: { 'Content-Type': 'application/json' },
-        data: payload,
-      }
-    );
+    const response = await this.request.post(this.baseUrl, { data: payload });
 
-    if (response.status() !== 201 && response.status() !== 200) {
+    if (!response.ok()) {
       const errorBody = await response.text();
-      console.error("Payload sent:", JSON.stringify(payload, null, 2));
-      throw new Error(`Work order creation failed: HTTP ${response.status()} | ${errorBody}`);
+      console.error(chalk.red(`[API] Payload sent:`), JSON.stringify(payload, null, 2));
+      throw new Error(`Work order creation failed: ${response.status()} - ${errorBody}`);
     }
+
     const workOrder = await response.json();
-    console.log(chalk.green(`Created work order with RO: ${payload.repairOrderNumber}`));
-    return { workOrder, roNumber: payload.repairOrderNumber };
+
+    // Wait for work order to be queryable (eventual consistency)
+    console.log(chalk.cyan(`[API] Waiting for work order to be available...`));
+    const workOrderId = await this.waitForWorkOrder(roNumber, 15);
+
+    console.log(chalk.green(`[API] Work order ready - RO: ${roNumber}, ID: ${workOrderId}`));
+
+    return {
+      workOrder: { ...workOrder, workOrderId },
+      roNumber,
+      workOrderId
+    };
   }
 }

@@ -2,145 +2,170 @@ import chalk from 'chalk';
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Helper function to ensure directory exists
-function ensureDirectoryExists(filePath: string): void {
-    const dir = path.dirname(filePath);
+const FIXTURES_PATH = 'src/fixtures';
+
+/** 
+ * Builds full path and ensures directory exists (handles race conditions).
+ * @param fileName - File path relative to fixtures (e.g., "output/batch")
+ * @returns Full file path with .json extension
+ */
+async function getFilePath(fileName: string): Promise<string> {
+    const filePath = `${FIXTURES_PATH}/${fileName}.json`;
     try {
-        fs.mkdirSync(dir, { recursive: true });
-    } catch (error) {
-        // Directory already exists or error creating it
-        if (error.code !== 'EEXIST') {
-            throw error;
-        }
+        await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+    } catch (error: any) {
+        // Ignore EEXIST - another process created it (race condition in parallel tests)
+        if (error.code !== 'EEXIST') throw error;
+    }
+    return filePath;
+}
+
+/** 
+ * Safely reads and parses JSON file.
+ * @param filePath - Full path to JSON file
+ * @returns Parsed JSON object, or empty object if file not found/invalid
+ */
+async function readJsonFile(filePath: string): Promise<Record<string, any>> {
+    try {
+        const content = await fs.promises.readFile(filePath, 'utf-8');
+        return JSON.parse(content);
+    } catch {
+        return {};
     }
 }
 
-// Example: src/fixtures/batch/batch.json
-// batch will be the folder and batch.json is the file
-// On test provide batch/batch.json (folder and FileName)
-// When I make a "post" using "batch/batchDetailResponse" as input
+// ==================== EXPORTED FUNCTIONS ====================
 
 /**
- * Store response in a JSON file. Provide FileName and Key
+ * Store response in a JSON file under a property key.
+ * Creates the file with a single property containing the response.
+ * 
+ * File structure: src/fixtures/{fileName}.json
+ * 
  * @param property - The property key to store the response under
- * @param fileName - The file name/path (e.g., "output/pmpActuals" or "batch/batchData")
+ * @param fileName - File path relative to fixtures (e.g., "output/pmpActuals")
  * @param response - The response data to store
+ * 
  * @example
+ * // Stores: { "actualsData": { ...responseData } } in src/fixtures/output/pmpActuals.json
  * await storeResponse("actualsData", "output/pmpActuals", responseData);
+ * 
+ * @example
+ * // In step definitions:
+ * // And I store response as "batchDetails" in "output/batchResponse"
+ * await storeResponse("batchDetails", "output/batchResponse", this.response);
  */
-export async function storeResponse(property: string, fileName: string, response: unknown) {
+export async function storeResponse(property: string, fileName: string, response: unknown): Promise<void> {
     try {
-        const filePath = `src/fixtures/${fileName}.json`;
-        ensureDirectoryExists(filePath);
-        const responseData = { [property]: response };
-        fs.writeFileSync(filePath, JSON.stringify(responseData, null, 2), 'utf-8');
-        console.log('[AUT]', `Response for property "${property}" has been stored in ${fileName}.json`);
+        const filePath = await getFilePath(fileName);
+        await fs.promises.writeFile(filePath, JSON.stringify({ [property]: response }, null, 2), 'utf-8');
+        console.log('[AUT]', `Stored "${property}" in ${fileName}.json`);
     } catch (error) {
-        console.error(chalk.red(`Error writing to file ${fileName}.json:`, error));
+        console.error(chalk.red(`Error writing ${fileName}.json:`), error);
     }
 }
 
 /**
- * Read response from a JSON file. Provide FileName and Payload
- * @param fileName - The file name/path to read from (e.g., "input/batchData")
- * @param payload - The property key to extract from the JSON
- * @returns The value of the specified payload key, or null if not found
+ * Read a specific property from a JSON file.
+ * 
+ * File structure: src/fixtures/{fileName}.json
+ * 
+ * @param fileName - File path relative to fixtures (e.g., "input/batchData")
+ * @param property - The property key to extract from the JSON
+ * @returns Promise resolving to the value of the specified property, or null if not found
+ * 
  * @example
+ * // Reads "closeBatch" property from src/fixtures/input/batchData.json
  * const data = await readJson("input/batchData", "closeBatch");
+ * 
+ * @example
+ * // In step definitions:
+ * // And I set "closeBatch" data as request from "input/batchData" json file
+ * this.requestBody = await readJson("input/batchData", "closeBatch");
  */
-export async function readJson(fileName: string, payload: string): Promise<any> {
-    const JsonFilePath = `src/fixtures/${fileName}.json`;
+export async function readJson(fileName: string, property: string): Promise<any> {
     try {
-        const data = fs.readFileSync(JsonFilePath, 'utf-8');
-        const parsedData = JSON.parse(data);
-        return parsedData[payload];
+        const filePath = `${FIXTURES_PATH}/${fileName}.json`;
+        const content = await fs.promises.readFile(filePath, 'utf-8');
+        const data = JSON.parse(content);
+        return data[property] ?? null;
     } catch (error) {
-        console.error(chalk.red("Payload not found or error reading JSON file:", error));
+        console.error(chalk.red(`Error reading ${fileName}.json:`), error);
         return null;
     }
 }
 
 /**
- * Store and Read response in and from a JSON file. Provide key(property), FileName, and value(text)
+ * Update or add a property in an existing JSON file (preserves other data).
+ * If file doesn't exist, creates it with the single property.
+ * 
+ * File structure: src/fixtures/{fileName}.json
+ * 
  * @param property - The property key to store/update
- * @param fileName - The file name/path (e.g., "output/AbortClose")
- * @param text - The value to store under the property key
+ * @param fileName - File path relative to fixtures (e.g., "output/AbortClose")
+ * @param value - The value to store under the property key
+ * 
  * @example
+ * // Adds/updates "status" in src/fixtures/output/AbortClose.json
+ * // Existing: { "batchId": "123" }
+ * // After:    { "batchId": "123", "status": "processing" }
+ * await readWriteJson("status", "output/AbortClose", "processing");
+ * 
+ * @example
+ * // In step definitions:
+ * // And I save "multiAbortStatus" as "processing" in "output/AbortClose"
  * await readWriteJson("multiAbortStatus", "output/AbortClose", "processing");
  */
-export async function readWriteJson(property: string, fileName: string, text: string) {
+export async function readWriteJson(property: string, fileName: string, value: string): Promise<void> {
     try {
-        const JsonFilePath = `src/fixtures/${fileName}.json`;
-        ensureDirectoryExists(JsonFilePath);
-        // Read existing data or initialize an empty object
-        let data: Record<string, string> = {};
-        try {
-            const fileContent = fs.readFileSync(JsonFilePath, 'utf-8');
-            data = JSON.parse(fileContent);
-        } catch (readError) {
-            // File doesn't exist or is invalid - start with empty object
-            data = {};
-        }
-        // Add or update the keys for the scenario
-        data[property] = text;
-        // Write the updated data back to the file
-        fs.writeFileSync(JsonFilePath, JSON.stringify(data, null, 2), 'utf-8');
-        console.log(`${property}: "${text}" has been saved.`);
+        const filePath = await getFilePath(fileName);
+        const data = await readJsonFile(filePath);
+        data[property] = value;
+        await fs.promises.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+        console.log('[AUT]', `Saved "${property}": "${value}"`);
     } catch (error) {
-        console.error(chalk.red(`Error saving ${property}: ${error.message}`));
+        console.error(chalk.red(`Error saving ${property}:`), error);
     }
-
 }
+
 /**
- * Extract specific keys from a JSON object
- * 
- * PREREQUISITE: Make sure to set the payload/request/data from JSON first using one of these steps:
- * hierarchy or abortBatch is "key" or "property name".
- * {
- *   "closeBatch": {           // ← This is the KEY/PROPERTY NAME
- *     "userId": 214107,       // ← These are nested properties
- *     "batchComments": "Playwright Test Close Batch"
- *   }
- * }
- * - And I set "hierarchy" parameter from "output/hierarchy" json file
- * - And I set "abortBatch" data as request from "input/batchData" json file  
- * - And I set request payload from "input/someFile" json file with key "someKey"
- * 
- * USAGE EXAMPLES:
- *  And I extract given Keys from json for parameter
- *    | keys                                                  |
- *    | userId              |
- * 
- * This step extracts the specified keys from the previously loaded JSON data (this.params)
- * and stores them in this.keys for use in subsequent API requests
+ * Extract specific keys from a JSON object using dot notation paths.
+ * Supports nested access and array indices.
  * 
  * @param jsonData - The JSON object to extract keys from
- * @param keyPaths - Array of key paths to extract (supports nested access with dot notation and array indices)
+ * @param keyPaths - Array of key paths to extract (supports dot notation and array indices)
  * @returns Object containing the extracted key-value pairs
+ * 
  * @example
- * const result = await extractKeysFromJson(jsonData, ["userId", "batchComments"]);
+ * // Given JSON: { "user": { "id": 123 }, "items": [{ "name": "Paint" }] }
+ * extractKeysFromJson(data, ["user.id", "items[0].name"]);
+ * // Returns: { "user.id": 123, "items[0].name": "Paint" }
+ * 
+ * @example
+ * // In step definitions:
+ * // And I extract given Keys from json for parameter
+ * //   | keys     |
+ * //   | userId   |
+ * //   | batchId  |
+ * this.keys = extractKeysFromJson(this.params, ["userId", "batchId"]);
  */
-export async function extractKeysFromJson(jsonData: any, keyPaths: string[]): Promise<Record<string, any>> {
-    const result = {};
-    try {
-        keyPaths.forEach((path) => {
-            const keys = path.replace(/\[(\d+)\]/g, '.$1').split('.'); // turns 'ingredients[0].id' into ['ingredients', '0', 'id']
-            let current: any = jsonData;
-            for (const key of keys) {
-                if (current && key in current) {
-                    current = current[key];
-                } else {
-                    current = undefined;
-                    break;
-                }
-            }
-            if (current !== undefined) {
-                result[path] = current;
-            }
-        });
-    } catch (error) {
-        console.error(chalk.red('Error extracting keys from JSON:', error));
+export function extractKeysFromJson(jsonData: any, keyPaths: string[]): Record<string, any> {
+    const result: Record<string, any> = {};
+
+    for (const keyPath of keyPaths) {
+        const keys = keyPath.replace(/\[(\d+)\]/g, '.$1').split('.');
+        let value: any = jsonData;
+
+        for (const key of keys) {
+            value = value?.[key];
+            if (value === undefined) break;
+        }
+
+        if (value !== undefined) {
+            result[keyPath] = value;
+        }
     }
+
     return result;
 }
 

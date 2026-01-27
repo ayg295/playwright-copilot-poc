@@ -34,6 +34,7 @@ paintiq-qa-automation/
 │       └── steps/             # Step definitions (api, ui)
 ├── playwright.config.ts
 ├── package.json
+├── tsconfig.json
 ├── storageState.json          # Saved auth state
 └── README.md
 ```
@@ -220,9 +221,10 @@ export const test = base.extend<Fixtures>({
 ```
 
 ### Helper Classes
-- **ActionHelper**: `click()`, `type()`, `waitForSelector()`, `navigateTo()`, `checkAll()`, `waitForBffResponse()`
-- **AssertHelper**: `isVisible()`, `containsText()`, `toHaveText()`, `getContainURL()`, `isEnabled()`
+- **ActionHelper**: `click()`, `type()`, `waitForSelector()`, `goto()`, `checkAll()`, `waitForBffResponse()`, `startTimer()`, `endTimer()`
+- **AssertHelper**: `isVisible()`, `containsText()`, `toHaveText()`, `isContainURL()`, `isEnabled()`
 - **ApiHelper**: Request/response validation, authentication, JSON schema validation
+- **AccessibilityHelper**: `runScan()`, `saveViolationsToFile()`, `generateHtmlReport()`, `scanAndSave()`
 
 ### BDD Configuration (`playwright.config.ts`)
 

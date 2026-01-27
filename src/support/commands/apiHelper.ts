@@ -171,6 +171,16 @@ export default class ApiHelper {
      * Validate if response is empty or contains data
      * @param checkResponse - Flag: true/"true" expects empty, false/"false" expects data
      * @param data - Response data to validate
+     * 
+     * isEmpty() logic flow:
+     *   isEmpty([])         → Is array? YES → return true (length is 0)
+     *   isEmpty([1,2])      → Is array? YES → return false (has items)
+     *   isEmpty({})         → Is object? YES → return true (no keys)
+     *   isEmpty({ id: 1 })  → Is object? YES → return false (has 1 key)
+     *   isEmpty("  ")       → Is string? YES → return true (only whitespace)
+     *   isEmpty("hello")    → Is string? YES → return false (has content)
+     *   isEmpty(null)       → return true
+     *   isEmpty(undefined)  → return true
      */
     async genericResponseValidation(checkResponse: any, data: any) {
         const isEmpty = (value: any): boolean => {
@@ -198,7 +208,13 @@ export default class ApiHelper {
 
     /**
      * Validate response fields against expected values using DataTable
-     * @param datatable - DataTable with field names and expected values
+     * 
+     * NOTE: Both actual and expected values are converted to strings for comparison.
+     * This is intentional for DataTable flexibility since Cucumber DataTables always
+     * provide string values. This means: number 123 WILL match string "123".
+     * For strict type checking, use direct assertions on response.json() instead.
+     * 
+     * @param datatable - DataTable with field/value pairs
      * @example
      * | field       | value                      |
      * | id          | 41001                      |
@@ -206,118 +222,85 @@ export default class ApiHelper {
      */
     async validateResponse(datatable: DataTable) {
         const response = this.getResponse();
-        if (!response) {
-            throw new Error('No response available for validation');
-        }
+        if (!response) throw new Error('No response available for validation');
 
-        const responseBody = await response.json();
-        const expectedData = datatable.hashes();
-        
-        console.log(`[ApiHelper] Validating ${expectedData.length} fields`);
+        const body = await response.json();
+        const fields = datatable.hashes();
 
-        for (const { field, value } of expectedData) {
+        for (const { field, value } of fields) {
+            const actual = String(body[field]);
             const expected = String(value);
-            const actual = String(responseBody[field]);
-
-            if (expected !== actual) {
-                console.error(`[ApiHelper] ❌ ${field}: expected '${expected}', got '${actual}'`);
-                throw new Error(`Validation failed for ${field}: expected '${expected}', got '${actual}'`);
-            }
-
+            expect(actual).toBe(expected);
             console.log(`[ApiHelper] ✅ ${field}: ${actual}`);
         }
 
-        console.log(`[ApiHelper] ✅ All ${expectedData.length} fields validated`);
+        console.log(`[ApiHelper] ✅ All ${fields.length} fields validated`);
     }
 
     // ==================== AUTHENTICATION AND TOKEN MANAGEMENT ====================
 
     /**
      * Retrieve OAuth2 token configuration from environment variables
-     * @param dataTable - DataTable with environment variable keys
-     * @returns Object with Client_id, Client_secret, Grant_type, and Scope
+     * @param dataTable - DataTable with 4 env var keys: Client_id, Client_secret, Grant_type, Scope
      * @example
-     * | Key |
-     * | CLIENT_ID_ENV_VAR |
-     * | CLIENT_SECRET_ENV_VAR |
+     * | Key                    |
+     * | CLIENT_ID_ENV_VAR      |
+     * | CLIENT_SECRET_ENV_VAR  |
+     * | GRANT_TYPE_ENV_VAR     |
+     * | SCOPE_ENV_VAR          |
      */
-    async getTokenDetailsENV(dataTable: DataTable): Promise<{
-        Client_id: string;
-        Client_secret: string;
-        Grant_type: string;
-        Scope: string;
-    }> {
-        const data = dataTable.hashes() || [];
-
-        if (data.length < 4) {
-            throw new Error('DataTable must contain at least 4 rows for Client_id, Client_secret, Grant_type, and Scope');
+    async getTokenDetailsENV(dataTable: DataTable) {
+        const keys = ['Client_id', 'Client_secret', 'Grant_type', 'Scope'] as const;
+        const rows = dataTable.hashes();
+        if (rows.length < 4) {
+            throw new Error(`DataTable must have 4 rows for: ${keys.join(', ')}`);
         }
-
-        // Retrieve from environment variables
-        const Client_id = process.env[data[0]['Key']];
-        const Client_secret = process.env[data[1]['Key']];
-        const Grant_type = process.env[data[2]['Key']];
-        const Scope = process.env[data[3]['Key']];
-
-        // Validate all required variables are set
-        const missingVars = [];
-        if (!Client_id) missingVars.push(data[0]['Key']);
-        if (!Client_secret) missingVars.push(data[1]['Key']);
-        if (!Grant_type) missingVars.push(data[2]['Key']);
-        if (!Scope) missingVars.push(data[3]['Key']);
-
-        if (missingVars.length > 0) {
-            throw new Error(`Missing environment variables: ${missingVars.join(', ')}`);
-        }
-
-        console.log(`[ApiHelper] Token details retrieved from environment variables`);
-        return { Client_id, Client_secret, Grant_type, Scope };
+        const values = keys.map((key, i) => {
+            const envKey = rows[i]['Key'];
+            const value = process.env[envKey];
+            if (!value) throw new Error(`Missing env variable: ${envKey}`);
+            return value;
+        });
+        console.log('[ApiHelper] Token details retrieved from environment');
+        return {
+            Client_id: values[0],
+            Client_secret: values[1],
+            Grant_type: values[2],
+            Scope: values[3]
+        };
     }
 
     /**
      * Generate OAuth2 access token using client credentials flow
      * @param dataTable - DataTable with environment variable keys
      * @param fileName - File name to save token
-     * @returns Generated access token
      * @example
      * const token = await apiHelper.generateToken(tokenTable, 'auth/accessToken');
      */
-    async generateToken(dataTable: DataTable, fileName: string): Promise<string | undefined> {
+    async generateToken(dataTable: DataTable, fileName: string): Promise<string> {
         const { Client_id, Client_secret, Grant_type, Scope } = await this.getTokenDetailsENV(dataTable);
 
-        console.log(`[ApiHelper] Generating access token using client credentials`);
+        const response = await this.request.post(this.endpoint, {
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            data: new URLSearchParams({
+                Client_id,
+                client_secret: Client_secret,
+                grant_type: Grant_type,
+                scope: Scope
+            }).toString(),
+        });
 
-        try {
-            const data = new URLSearchParams();
-            data.append('Client_id', Client_id);
-            data.append('client_secret', Client_secret);
-            data.append('grant_type', Grant_type);
-            data.append('scope', Scope);
-
-            const response = await this.request.post(this.endpoint, {
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                data: data.toString(),
-            });
-
-            if (!response.ok()) {
-                const errorBody = await response.text();
-                throw new Error(`Token generation failed with status ${response.status()}: ${errorBody}`);
-            }
-
-            const json = await response.json();
-            this.accessToken = json.access_token;
-
-            if (!this.accessToken) {
-                throw new Error('No access_token found in response');
-            }
-
-            await storeResponse('token', fileName, this.accessToken);
-            console.log(`[ApiHelper] ✅ Access token generated and saved to ${fileName}`);
-            return this.accessToken;
-        } catch (error) {
-            console.error(chalk.red('[ApiHelper] Token generation failed:', error));
-            throw error;
+        if (!response.ok()) {
+            throw new Error(`Token generation failed: ${response.status()} - ${await response.text()}`);
         }
+
+        const { access_token } = await response.json();
+        if (!access_token) throw new Error('No access_token in response');
+
+        this.accessToken = access_token;
+        await storeResponse('token', fileName, access_token);
+        console.log(`[ApiHelper] ✅ Token generated and saved to ${fileName}`);
+        return access_token;
     }
 
     // ==================== UTILITY METHODS ====================

@@ -66,7 +66,7 @@ export default class LoginPage {
   }
 
   async checkDarwinUrl() {
-    return await this.assertHelper.getContainURL(process.env.DarwinRedirectLogin)
+    return await this.assertHelper.isContainURL(process.env.DarwinRedirectLogin)
   }
 
   async paintIQLogin(username: string, max_retries = 3) {

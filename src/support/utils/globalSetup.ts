@@ -2,101 +2,91 @@ import { chromium, Page } from '@playwright/test';
 import chalk from 'chalk';
 import fs from 'fs-extra';
 
-
 const STORAGE_STATE_PATH = 'storageState.json';
+const REPORT_DIR = 'test-report';
+const DOWNLOAD_DIR = 'downloads';
 
-async function setupDirectories() {
-  try {
-    const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
+/** Sets up required directories, clearing them in local dev only. */
+function setupDirectories(): void {
+  const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
+  const dirs = [REPORT_DIR, DOWNLOAD_DIR];
 
-    if (isCI) {
-      // CI/CD: Just ensure directories exist (they start clean)
-      fs.ensureDirSync("test-report/");
-      fs.ensureDirSync("downloads");
-    } else {
-      // Local development: Ensure and clear directories
-      fs.ensureDirSync("test-report/");
-      fs.emptyDirSync("test-report/");
-      fs.ensureDirSync("downloads");
-      fs.emptyDirSync("downloads");
-    }
-  } catch (error) {
-    // Log an error message if folder creation or clearing fails
-    console.error("Folder not created! " + error);
-  }
+  dirs.forEach(dir => {
+    fs.ensureDirSync(dir);
+    if (!isCI) fs.emptyDirSync(dir);
+  });
 }
 
 /**
  * Global setup: ensures valid storage state with sessionStorage before running tests
  */
-export async function globalSetup() {
-  // In CI/CD environments, always create fresh storage state (no existing file to check)
+export async function globalSetup(): Promise<void> {
   const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
+  setupDirectories();
 
   if (isCI) {
-    await setupDirectories();
-    console.log('🔄 CI/CD environment detected - creating fresh storage state');
+    console.log('🔄 CI/CD environment - creating fresh storage state');
+    await createFreshStorageState();
+  } else if (isStorageStateExpired(STORAGE_STATE_PATH)) {
+    console.log('🔄 Storage state expired - creating fresh storage state');
     await createFreshStorageState();
   } else {
-    // Local development - check if existing storage state is valid
-    await setupDirectories();
-    if (isStorageStateExpired(STORAGE_STATE_PATH)) {
-      console.log('🔄 Storage state expired - creating fresh storage state');
-      await createFreshStorageState();
-    } else {
-      console.log(chalk.green('✅ Using existing valid storageState.json'));
-    }
-
+    console.log(chalk.green('✅ Using existing valid storageState.json'));
   }
 }
 
 /**
- * Creates a fresh storage state by performing login and capturing session data
+ * Creates a fresh storage state by performing login and capturing session data.
  */
-async function createFreshStorageState() {
+async function createFreshStorageState(): Promise<void> {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    storageState: undefined,
-    ignoreHTTPSErrors: true
-  });
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, storageState: undefined });
   const page = await context.newPage();
+
   await paintIQLogin(page);
-  const storageState = await page.context().storageState({ path: STORAGE_STATE_PATH });
-  await fs.writeFile(STORAGE_STATE_PATH, JSON.stringify(storageState, null, 2));
+  await context.storageState({ path: STORAGE_STATE_PATH });
+
   await context.close();
   await browser.close();
-  console.log(chalk.green('✅ Generated new storageState.json with sessionStorage'));
+  console.log(chalk.green('✅ Generated new storageState.json'));
 }
 
-async function paintIQLogin(page: Page) {
-  // Go to PaintIQ login page
+/**
+ * Performs PaintIQ login flow.
+ */
+async function paintIQLogin(page: Page): Promise<void> {
   await goToPaintIQLoginPage(page);
-  // Perform login using the loginPage helper
+
+  // Enter email and submit
   await page.getByRole('textbox', { name: 'Email' }).fill(process.env.CodyUser, { timeout: 30000 });
   await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
   await page.locator('[value="Password"]').click();
 
   // Determine password based on environment
-  const password = process.env.ENV.includes('qa') || process.env.ENV.includes('dev') ? process.env.CodyPass : process.env.ProdPass;
-  const envLabel = process.env.ENV.includes('qa') || process.env.ENV.includes('dev') ? 'QA/DEV' : 'Production';
+  const isNonProd = ['qa', 'dev'].some(env => process.env.ENV?.includes(env));
+  const password = isNonProd ? process.env.CodyPass : process.env.ProdPass;
 
   if (!password) {
-    throw new Error(`Environment variable for ${envLabel} password is not set.`);
+    throw new Error(`Password not set for ${isNonProd ? 'QA/DEV' : 'Production'} environment`);
   }
 
+  // Enter password and submit
   await page.getByRole('textbox', { name: /Password/i }).fill(password, { timeout: 30000 });
   await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
 
-  await page.waitForURL(`${process.env.BASEURL}`, { waitUntil: 'commit', timeout: 60000 });
+  await page.waitForURL(process.env.BASEURL, { waitUntil: 'commit', timeout: 60000 });
   console.log('[AUT]', 'Login successful!');
-  await page.waitForTimeout(3000); // Extra buffer time
+  await page.waitForTimeout(3000);
 }
 
-async function goToPaintIQLoginPage(page: Page) {
+/**
+ * Navigates to PaintIQ login page and clicks login button.
+ */
+async function goToPaintIQLoginPage(page: Page): Promise<void> {
   await page.goto(process.env.login);
-  const locator = page.locator('button[data-testid="loginButton"]');
-  await locator.waitFor({ state: 'visible', timeout: 30000 });
-  await locator.click();
+  const loginButton = page.locator('button[data-testid="loginButton"]');
+  await loginButton.waitFor({ state: 'visible', timeout: 30000 });
+  await loginButton.click();
   await page.waitForLoadState('load');
   await page.waitForURL(process.env.DarwinRedirectLogin, { waitUntil: 'commit', timeout: 30000 });
 }

@@ -89,7 +89,7 @@ export default class NewJobDrawerPage {
   }
 
   async verifyAddNewJobHeaderText(expected_text: string) {
-    await this.assertHelper.verifyText(this.Elements.addNewJobText, expected_text);
+    await this.assertHelper.toHaveText(this.Elements.addNewJobText, expected_text);
   }
 
   async fillJobDetails(jobDetail: { [key: string]: string }) {
@@ -103,11 +103,11 @@ export default class NewJobDrawerPage {
   }
 
   async assertRONumberWarningMessage(expected_text: string) {
-    await this.assertHelper.verifyText(this.Elements.roNumberWarningMessage, expected_text);
+    await this.assertHelper.toHaveText(this.Elements.roNumberWarningMessage, expected_text);
   }
 
   async assertYearWarningMessage(expected_text: string) {
-    await this.assertHelper.verifyText(this.Elements.yearWarningMessage, expected_text);
+    await this.assertHelper.toHaveText(this.Elements.yearWarningMessage, expected_text);
   }
 
   async isAddNewJobSubmitButtonEnabledOrDisabled(enabled_or_disabled: string) {

@@ -52,7 +52,7 @@ Given('I verify downloaded file {string}', async function ({ actionHelper }, fil
 })
 
 Then('I should be seeing following results Columns', async function ({ assertHelper }, data) {
-  await assertHelper.verifyColumnNames(data)
+  await assertHelper.verifyColumnHeadersByRole(data)
 })
 
 // Then('I click the Favorites icon on the sidebar', async function () {
