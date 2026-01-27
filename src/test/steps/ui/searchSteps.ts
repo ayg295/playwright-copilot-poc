@@ -117,3 +117,7 @@ When('I select filter {string} with value {string}', async function ({ searchPag
 Then('there should be {int} formula tiles present in the results', async function ({ searchPage }, expected_count) {
     await searchPage.validateTileCount(expected_count);
 });
+
+Then('the search button should be disabled', async function ({ assertHelper, searchPage }) {
+  await assertHelper.toBeDisabled((await searchPage.getElements()).searchButton);
+});

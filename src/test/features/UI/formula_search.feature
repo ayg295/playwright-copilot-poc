@@ -1,6 +1,7 @@
 @complete @formula
 Feature: Formula Search
 #======== Search ==================================================================
+# I cannot search an empty value
 # I search and see formula results
 # I check the tile view
 # I add a repair order on search results
@@ -13,6 +14,10 @@ Feature: Formula Search
     Given I visit the paintiq home page
     And I click the 'Search' icon on the sidebar
     When I search for '3R3'
+
+  Scenario: [T11340] I cannot search an empty value
+    When I click the 'Search' icon on the sidebar
+    Then the search button should be disabled
 
   Scenario: [T11237] I search and see formula results
     When I select Formula Result "Detail View"
