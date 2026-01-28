@@ -28,6 +28,7 @@ export default class SearchPage {
         detailViewButton: this.page.locator('[class="MuiBox-root mui-cx1x0w"]'),//'[class*=MuiSvgIcon-colorDisabled]',
         tileViewButton: this.page.locator('[class="MuiBox-root mui-10by22o"]'),
         addFavoriteButton: this.page.getByRole('button', { name: /FAVORITES/i }), //button
+        variantKeyButton: this.page.getByRole('button', { name: /KEY/i }), //button
 
         // Inputs
         formulaSearch: this.page.locator('[type="text"]'), //locator
@@ -49,41 +50,58 @@ export default class SearchPage {
         repairOrderTitle: this.page.locator('[class="MuiBox-root mui-13tqxrv"]'),//locator
         repairOrderTitleMobile: this.page.locator('[class="MuiBox-root mui-brsa7g"]'), //locator
         colorNameTitle: this.page.locator('[class="PageableTitleBar_dialog-header-label__zx6yK"]'), //"Color Name: BARCELONA RED MET."
+        variantKeyDialog: this.page.locator('[role="dialog"]'), //"Variant Icon Key"
+        variantKeyDialogMobile: this.page.locator('[class="MuiBox-root mui-1sm2s1z"]'), //"Variant Icon Key"
+        
         // Misc
         formulaTile: this.page.locator('[class*=MuiCard-root]'), //locator
-        formulaVariantTile: this.page.locator('[href*="variantPicker"]'), //locator
+        formulaVariantTiles: this.page.locator('[href*="variantPicker"]'), //The full set of variant tile results
         ingredientTable: this.page.locator('[class="gcp-ingredient-table"]'), //locator
-    }
+        variantPicker: this.page.locator('[class*="variantPicker_variantPageContainer"]'), //locator
+        
+    };
 
+    // container element for all variant tile results
     async formulaResultsGrid() {
-        return this.page.locator('[class*="MuiBox-root"]').filter({ has: this.Elements.formulaVariantTile });
-    }
+        return this.page.locator('[class*="MuiBox-root"]').filter({ has: this.Elements.formulaVariantTiles });
+    };
+
+    //A single variant tile result for specified formula number
+    async formulaVariantTile(formula_number) {
+        return this.page.locator(`[href*="variantPicker/${formula_number}"]`)
+    };
+
+    async getElements() {
+        return this.Elements;
+    };
 
     async goto() {
         await this.actionHelper.navigateTo(process.env.formula_search);
-    }
+    };
 
     async searchFormulaByText(search_text) {
+        await this.actionHelper.waitForSelector(this.Elements.searchButton)
         await this.actionHelper.type(this.Elements.formulaSearch, search_text);
         await this.actionHelper.click(this.Elements.searchButton);
         await this.actionHelper.customWait(2)
-    }
+    };
 
     async selectCheckboxByColorName(color_name) {
         const rowIndex = await this.actionHelper.getRowIndexOfAnyObj(this.Elements.colorName, color_name);
         await this.actionHelper.check(this.Elements.compareCheckboxes, rowIndex);
-    }
+    };
+
     async selectCompare() {
         await this.actionHelper.click(this.Elements.compareButton);
         // Wait for the BFF compare API call to complete
         await this.actionHelper.waitForBffResponse("formulas/compare", "POST", 200, 30000)
-    }
+    };
 
     async compareFirstTwoFormulas() {
         await this.actionHelper.check(this.Elements.compareCheckboxes, 0);
         await this.actionHelper.check(this.Elements.compareCheckboxes, 1);
         await this.actionHelper.click(this.Elements.compareButton);
-    }
+    };
 
     async addRepairOrder(repair_order) {
         await this.actionHelper.click(this.Elements.addRepairOrderButton);
@@ -98,20 +116,16 @@ export default class SearchPage {
         }
         await this.actionHelper.click(this.page.locator('[role="option"]'));
         await this.actionHelper.click(this.Elements.attachRepairOrderButton);
-    }
+    };
 
     async removeRepairOrder() {
         await this.actionHelper.click(this.Elements.removeRepairOrderButton);
         await this.actionHelper.click(this.Elements.unattachRepairOrderButton);
-    }
+    };
 
-    async getElements() {
-        return this.Elements;
-    }
-
-    async selectDetailsByUFN(ufn) {
-        await this.page.locator(`[href="/formulas/detail/${ufn}"]`).click();
-        await this.actionHelper.waitForSelector(this.Elements.ingredientTable, 30000);
+    async selectDetailsByFormulaNumber(formula_number) {
+        (await this.formulaVariantTile(formula_number)).click()
+        await this.actionHelper.waitForSelector(this.Elements.variantPicker, 30000);
         // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
         // await this.page.waitForResponse(response =>
         //   response.url().includes("/formulas/") &&
@@ -119,12 +133,7 @@ export default class SearchPage {
         //   response.status() === 200,
         //   { timeout: 15000 }
         // );
-    }
-
-    async selectDetailsByUfnTile(ufn) {
-        await this.actionHelper.click(this.page.locator(`[href="detail/${ufn}"]`));
-        await this.actionHelper.waitForSelector(this.Elements.ingredientTable, 30000);
-    }
+    };
 
     async formulaResultTable(data_table: DataTable) {
         await this.actionHelper.waitforLoadPage()
@@ -146,7 +155,7 @@ export default class SearchPage {
             if (data[i]["Coarseness"]) { expect(coarseness).toBe(data[i]["Coarseness"]); }
             await this.actionHelper.waitforLoadPage()
         }
-    }
+    };
 
     async addFavorite(data_table: DataTable) {
         await this.actionHelper.waitforLoadPage()
@@ -155,12 +164,12 @@ export default class SearchPage {
         await this.actionHelper.click(this.page.locator(data["Category"]));
         await this.actionHelper.click(this.page.locator(data["Mix Ratio"]));
         await this.actionHelper.click(this.page.locator('[aria-label="save-as-favorite"]'))
-    }
+    };
 
     async selectFilter(filter: string, value: string) {
         await this.actionHelper.click(this.Elements[`${filter.toLowerCase()}Filter`])
         await this.actionHelper.click(this.Elements.selectFilterValue(value));
-    }
+    };
 
     async validateTileCount(expected_count: number) {
         const tileElements = this.Elements.formulaTile
@@ -168,5 +177,5 @@ export default class SearchPage {
         if ((await tileElements.count()) != expected_count) {
             throw new Error(`Number of formula tile results did not match expected value "${expected_count}"`);
         }
-    }
+    };
 }

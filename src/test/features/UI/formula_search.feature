@@ -5,6 +5,8 @@ Feature: Formula Search
 # I search and see formula results
 # I check the tile view
 # I add a repair order on search results
+# I view the variant picker
+# I view the variant picker key
 # I view the formula flyout
 # I compare formulas
 # I filter the formula results
@@ -36,6 +38,15 @@ Feature: Formula Search
     Then I should see "1" in the repair order header
     When I remove the repair order
     Then I should see "Add a Repair Order" in the repair order header
+
+  Scenario: [T11378] I view the variant picker
+    And I select formula number '101958100' from the result
+    Then the variant picker should be displayed
+
+  Scenario: [T11379] I view the variant picker key
+    And I select formula number '101958100' from the result
+    And I click the variant picker key link
+    Then the variant picker key should be displayed
 
   # Formula drawer workflow is changing
   @ignore

@@ -10,7 +10,7 @@ Then('the formula results should be displayed', async function ({ searchPage }, 
 });
 
 When('I select formula number {string} from the result', async function ({ searchPage }, formula_number) {
-    await searchPage.selectDetailsByUFN(formula_number);
+    await searchPage.selectDetailsByFormulaNumber(formula_number);
 });
 
 Then('the formula flyout should be displayed', async function ({ searchPage, assertHelper }) {
@@ -106,10 +106,6 @@ When('I click the See All Favorites button', async function ({ assertHelper, act
     await actionHelper.click(page.getByRole('button', { name: 'SEE ALL FAVORITES' }));
 });
 
-When('I select formula number {string} from the tile results', async function ({ searchPage }, formula_number) {
-    await searchPage.selectDetailsByUfnTile(formula_number);
-});
-
 When('I select filter {string} with value {string}', async function ({ searchPage }, filter, value) {
     await searchPage.selectFilter(filter, value);
 });
@@ -119,5 +115,21 @@ Then('there should be {int} formula tiles present in the results', async functio
 });
 
 Then('the search button should be disabled', async function ({ assertHelper, searchPage }) {
-  await assertHelper.toBeDisabled((await searchPage.getElements()).searchButton);
+    await assertHelper.toBeDisabled((await searchPage.getElements()).searchButton);
+});
+
+Then('the variant picker should be displayed', async function ({ assertHelper, searchPage }) {
+    await assertHelper.toBeVisible((await searchPage.getElements()).variantPicker);
+});
+
+Then('the variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
+    await assertHelper.toBeVisible((await searchPage.getElements()).variantKeyDialog);
+});
+
+Then('the mobile variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
+    await assertHelper.toBeVisible((await searchPage.getElements()).variantKeyDialogMobile);
+});
+
+When('I click the variant picker key link', async function ({ searchPage }) {
+    (await searchPage.getElements()).variantKeyButton.click();
 });

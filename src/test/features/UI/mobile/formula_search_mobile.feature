@@ -4,6 +4,8 @@ Feature: Formula Search Mobile
 # I search and see formula results
 # I check the tile view
 # I add a repair order on search results
+# I view the variant picker mobile
+# I view the variant picker key mobile
 # I view the formula flyout
 # I compare formulas
 # I filter the formula results
@@ -23,10 +25,19 @@ Feature: Formula Search Mobile
     When I remove the repair order
     Then I should see "Add a RO #" in the mobile repair order header
 
+  Scenario: [T11380] I view the variant picker mobile
+    And I select formula number '101958100' from the result
+    Then the variant picker should be displayed
+
+  Scenario: [T11381] I view the variant picker key mobile
+    And I select formula number '101958100' from the result
+    And I click the variant picker key link
+    Then the mobile variant picker key should be displayed
+
   #Formula drawer workflow is changing
   @ignore
   Scenario: [T11279] I view the formula flyout
-    When I select formula number '101958100' from the tile results
+    When I select formula number '101958100' from the result
     Then the formula flyout should be displayed
     Then I should see "Color Name: BARCELONA RED MET." on Formula flyout
     And I close the flyout
