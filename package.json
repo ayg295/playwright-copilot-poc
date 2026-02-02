@@ -34,6 +34,11 @@
     "test:dev:order": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @order --grep-invert @ignore",
     "test:qa:order": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @order --grep-invert @ignore",
 
+    "test:dev:mergeorder": "npm run bddgen && cross-env ENV=dev WORKERS=1 npx playwright test --grep @mergeorder --grep-invert @ignore",
+    "test:qa:mergeorder": "npm run bddgen && cross-env ENV=qa WORKERS=1 npx playwright test --grep @mergeorder --grep-invert @ignore",
+
+    "test:dev:mergeorder:mobile": "npm run bddgen && cross-env ENV=dev DEVICES=iphone12 WORKERS=1 playwright test --grep \"(?=.*@mobile)(?=.*@mergeorder)\" --grep-invert @ignore",
+
     "test:qa:batch": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @batch --grep-invert @ignore",
     "test:dev:batch": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @batch --grep-invert @ignore",
 

@@ -8,6 +8,7 @@ declare global {
             HEADLESS: "true" | "false",
             // DEVICES: single browser, mobile, "all", or comma-separated (e.g., "chromium,firefox")
             DEVICES: "chromium" | "firefox" | "msedge" | "webkit" | "iphone12" | "pixel5" | "all" | string,
+            WORKERS: 1 | 2 | 3 | 4 | number,
         }
     }
 }

@@ -20,6 +20,17 @@ export default class EditJobDrawerPage {
     //text
     deliveryDateTextbox: this.page.locator('//label[text()="Delivery Date"]/following-sibling::div/input'),
     replaceROWarningTextMessage: this.page.locator('p[class*="Mui-required"] span'),
+    roNumberTextbox: this.page.locator('//label[text()="RO Number"]/following-sibling::div/input'),
+    roExistsReviewAndMergeText: this.page.locator('//label[text()="RO Number"]/following-sibling::p/span'),
+    reviewAndMergeROsText: this.page.locator('h6:has-text("Review & Merge ROs")'),
+    reviewAndMergeDetailedText: this.page.locator('//p[contains(text(),"Select a master RO")]'),
+    enteredROCheckbox: this.page.locator('[aria-label="Select Duplicate Column"]'),
+    manualJobDeletedAfterMergeText: this.page.locator('div[class*="MuiAlert-message"]'),
+    confirmButton: this.page.locator('div[class*="MuiAlert-action"] button'),
+    mergeCancelButton: this.page.locator('button:has-text("CANCEL")'),
+    mergeButton: this.page.locator('button:has-text("MERGE")'),
+    reviewMergeTableRowHeaders: this.page.locator('[class*="MuiDataGrid-cell"][data-field="label"]'),
+    reviewButton: this.page.locator('button:has-text("REVIEW")'),
   }
 
   toInputDateFormat(dateStr: string): string {
@@ -53,7 +64,7 @@ export default class EditJobDrawerPage {
     await this.basePage.enterPaintHrs(jobDetail['PaintHrs']);
     await this.basePage.enterVIN(jobDetail['VIN']);
     await this.basePage.enterMake(jobDetail['Make']);
-    await this.basePage.enterModel(jobDetail['Model']);
+    await this.basePage.enterModel();
     await this.basePage.enterYear(jobDetail['Year']);
   }
 
@@ -117,5 +128,57 @@ export default class EditJobDrawerPage {
 
   async isReplaceROWarningMessageDisplayed(replace_ro_warning_message: string) {
     return await this.assertHelper.isVisible(this.page.getByText(replace_ro_warning_message));
+  }
+
+  async selectRoFromDropdown(roNumber: string) {
+    await this.actionHelper.click(this.Elements.roNumberTextbox);
+    await this.actionHelper.clearTextIfPresent(this.Elements.roNumberTextbox);
+    await this.actionHelper.type(this.Elements.roNumberTextbox, roNumber);
+    const optionLocator = this.page.locator('li[role="option"]');
+    await optionLocator.first().waitFor({ state: 'visible', timeout: 5000 });
+    await this.page.keyboard.press("ArrowDown");
+    await optionLocator.first().click(); 
+  }
+
+  async assertROExistsReviewAndMergeMessage(expected_ro_exist_review_merge_text){
+    await this.assertHelper.toHaveText(this.Elements.roExistsReviewAndMergeText, expected_ro_exist_review_merge_text);
+  }
+
+  async assertReviewAndMergeRoHeaderText(expected_review_merge_ros_text){
+    await this.actionHelper.waitForSelector(this.Elements.reviewAndMergeROsText);
+    await this.assertHelper.toHaveText(this.Elements.reviewAndMergeROsText, expected_review_merge_ros_text);
+  }
+
+  async assertReviewAndMergeDetailedText(expected_review_merge_detailed_text){
+    await this.assertHelper.toHaveText(this.Elements.reviewAndMergeDetailedText, expected_review_merge_detailed_text);
+  }
+
+  async clickOnEnteredROCheckbox(){
+    await this.Elements.enteredROCheckbox.scrollIntoViewIfNeeded();
+    await this.actionHelper.click(this.Elements.enteredROCheckbox);
+  }
+
+  async assertManualJobDeletedAfterMergeText(expected_manual_job_deleted_after_merge_text){
+    await this.assertHelper.toHaveText(this.Elements.manualJobDeletedAfterMergeText, expected_manual_job_deleted_after_merge_text);
+  }
+
+  async clickOnConfirmButton(){
+    await this.actionHelper.click(this.Elements.confirmButton);
+  }
+
+  async clickOnMergeCancelButton(){
+    await this.actionHelper.click(this.Elements.mergeCancelButton);
+  }
+
+  async clickOnMergeButton(){
+    await this.actionHelper.click(this.Elements.mergeButton);
+  }
+
+  async assertReviewMergeRowHeaders(dataTable){
+    await this.assertHelper.verifyRowHeaders(this.Elements.reviewMergeTableRowHeaders, dataTable);
+  }
+
+  async clickOnReviewButton(){
+    await this.actionHelper.click(this.Elements.reviewButton);
   }
 }

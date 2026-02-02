@@ -56,3 +56,48 @@ When('I append extra digit {string} to the RO number', async function ({ page, e
 When('I click on order details close button', async function ({ editJobDrawerPage }) {
   await editJobDrawerPage.clickOnOrderDetailsCloseButton();
 });
+
+Then('I should see review & merge warning as {string}', async function ({ editJobDrawerPage }, expectedRoExistReviewMergeText: string) {
+  await editJobDrawerPage.assertROExistsReviewAndMergeMessage(expectedRoExistReviewMergeText);
+});
+
+When("I enter the saved RO number and select from dropdown option", async function ({ editJobDrawerPage }) {
+  const ro = this.savedRoNumber;
+  await editJobDrawerPage.selectRoFromDropdown(ro);
+});
+
+Then('I should see review & merge header as {string}', async function ({ editJobDrawerPage }, expectedReviewMergeHeaderText: string) {
+  await editJobDrawerPage.assertReviewAndMergeRoHeaderText(expectedReviewMergeHeaderText);
+});
+
+Then('I should see review & merge detailed text as {string}', async function ({ editJobDrawerPage }, expectedReviewMergeDetailedText: string) {
+  await editJobDrawerPage.assertReviewAndMergeDetailedText(expectedReviewMergeDetailedText);
+});
+
+When('I click on confirm button', async function ({ editJobDrawerPage }) {
+  await editJobDrawerPage.clickOnConfirmButton();
+});
+
+When('I click on merge cancel button', async function ({ editJobDrawerPage }) {
+  await editJobDrawerPage.clickOnMergeCancelButton();
+});
+
+When('I click on merge button', async function ({ editJobDrawerPage }) {
+  await editJobDrawerPage.clickOnMergeButton();
+});
+
+When('I click on entered RO checkbox', async function ({ editJobDrawerPage }) {
+  await editJobDrawerPage.clickOnEnteredROCheckbox();
+});
+
+Then('I should see manual deleted job text as {string}', async function ({ editJobDrawerPage }, expectedManualDeletedJobText: string) {
+  await editJobDrawerPage.assertManualJobDeletedAfterMergeText(expectedManualDeletedJobText);
+});
+
+Then("I should see these row headers for review and merge table", async function ({ editJobDrawerPage }, dataTable) {
+  await editJobDrawerPage.assertReviewMergeRowHeaders(dataTable);
+});
+
+When('I click on review button', async function ({ editJobDrawerPage }) {
+  await editJobDrawerPage.clickOnReviewButton();
+});

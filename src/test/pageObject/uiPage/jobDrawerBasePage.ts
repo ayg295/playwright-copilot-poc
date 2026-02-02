@@ -9,6 +9,9 @@ export default class JobDrawerBasePage {
   }
 
   public Elements = {
+    make: this.page.getByRole('combobox', { name: 'make' }),
+    model: this.page.getByRole('combobox', { name: 'model' }),
+
     //text
     colorCodeTextbox: this.page.locator('//label[text()="Color Code"]/following-sibling::div/input'),
     deliveryDateTextbox: this.page.locator('//label[text()="Delivery Date"]/following-sibling::div/input'),
@@ -56,11 +59,15 @@ export default class JobDrawerBasePage {
   }
 
   async enterMake(make: string) {
+    await this.actionHelper.click(this.Elements.make);
+    await this.actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
     await this.actionHelper.type(this.Elements.makeTextbox, make);
+    await this.actionHelper.selectDropdownOption(1 , 'ArrowDown');
   }
 
-  async enterModel(model: string) {
-    await this.actionHelper.type(this.Elements.modelTextbox, model);
+  async enterModel() {
+    await this.actionHelper.click(this.Elements.model);
+    await this.actionHelper.selectDropdownOption(1 , 'ArrowDown');
   }
 
   async enterYear(year: string) {

@@ -98,7 +98,7 @@ export default class NewJobDrawerPage {
     await this.basePage.enterPainter(jobDetail['Assignee']);
     await this.basePage.enterColorCode(jobDetail['ColorCode']);
     await this.basePage.enterMake(jobDetail['Make']);
-    await this.basePage.enterModel(jobDetail['Model']);
+    await this.basePage.enterModel();
     await this.basePage.enterYear(jobDetail['Year']);
   }
 

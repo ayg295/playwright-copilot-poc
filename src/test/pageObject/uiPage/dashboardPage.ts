@@ -60,6 +60,8 @@ export default class DashboardPage {
     dashboardMenuItemTitle: (value: string) => this.page.locator(`span.gcp-sidebar-item--title:has-text("${value}")`),
     moreButton: this.page.locator('span.gcp-sidebar-item--title:has-text("More")'),
     backToDashboardButton: this.page.locator('[aria-label="Back to Dashboard"]'),
+    //dialog box
+    editDrawerDialogBox: this.page.locator('div[role="dialog"]').filter({ hasText: 'Review & Merge ROs' }),
   }
 
   async clickLogoutButton() {
@@ -186,20 +188,18 @@ export default class DashboardPage {
     }
   }
 
-  async workOrderPresent(colorCode: string, roNumber: string, make: string, model: string, year: string): Promise<boolean> {
+  async workOrderPresent(colorCode: string, roNumber: string, make: string, year: string): Promise<boolean> {
     await this.actionHelper.customWait(1);
     const colorCodeText = await this.actionHelper.getText(this.Elements.colorCodeText);
     const roNumberText = await this.actionHelper.getText(this.Elements.roNumberText);
     const makeText = await this.actionHelper.getText(this.Elements.makeText);
-    const modelText = await this.actionHelper.getText(this.Elements.modelText);
     const yearText = await this.actionHelper.getText(this.Elements.yearText);
 
     return (
-      (colorCodeText ?? '').trim().toLowerCase() === colorCode.trim().toLowerCase() &&
-      (roNumberText ?? '').trim().toLowerCase() === roNumber.trim().toLowerCase() &&
-      (makeText ?? '').trim().toLowerCase() === make.trim().toLowerCase() &&
-      (modelText ?? '').trim().toLowerCase() === model.trim().toLowerCase() &&
-      (yearText ?? '').trim().toLowerCase() === year.trim().toLowerCase()
+      (colorCodeText ?? '').trim() === colorCode.trim() &&
+      (roNumberText ?? '').trim() === roNumber.trim() &&
+      (makeText ?? '').trim() === make.trim() &&
+      (yearText ?? '').trim() === year.trim()
     );
   }
 
@@ -276,6 +276,7 @@ export default class DashboardPage {
   }
 
   async assertOrderDetailsText(expected_text: string) {
+    await this.actionHelper.waitForSelector(this.Elements.orderDetailsText);
     const orderDetailsText = await this.actionHelper.getText(this.Elements.orderDetailsText);
     const orderDetailsTextClean = orderDetailsText?.trim();
     if (!orderDetailsTextClean?.startsWith(expected_text)) {
@@ -384,6 +385,57 @@ export default class DashboardPage {
   async verifyAlertMessage(message: string) {
     await this.actionHelper.waitForSelector(this.Elements.alertMessageText);
     const alertText = await this.actionHelper.getText(this.Elements.alertMessageText);
-    expect(alertText?.trim()).toBe(message);
+    expect((alertText ?? '').trim()).toBe(message);
+    await this.Elements.editDrawerDialogBox.waitFor({ state: 'hidden', timeout: 30000 });
+  }
+
+  async getFirstCardRoNumber(): Promise<string> {
+    await this.actionHelper.customWait(2);
+    const [roLabel, roValue] = await this.Elements.workOrderListCardView
+    .locator("h6")
+    .first()
+    .evaluate((node) =>
+      Array.from(node.childNodes)
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => (n.textContent ?? "").trim())
+        .filter(Boolean)
+    );
+
+    expect(roLabel).toBe("RO #");
+    expect(roValue, "RO value not found on first card").toBeTruthy();
+
+    return roValue as string;
+  }
+
+  async getAllRoNumbersFromCards(): Promise<string[]> {
+    const roTexts = await this.Elements.workOrderListCardView.locator("h6");
+
+    const roNumbers = await roTexts.evaluateAll((els) =>
+    els
+      .map((e) => (e.textContent ?? '').trim())
+      .map((t) => t.match(/\b\d+\b/)?.[0]) // grab the first number
+      .filter((n): n is string => Boolean(n))
+    );
+
+    return roNumbers;
+}
+
+  async expectRoNotPresent(targetRo: string) {
+    const roNumbers = await this.getAllRoNumbersFromCards();
+    expect(roNumbers, `RO ${targetRo} should not be present`).not.toContain(targetRo);
+  }
+
+  async expectBothRoNumbersDisplayed(roNumbersToFind: string[]): Promise<void> {
+    const roNumbersOnDashboard = await this.getAllRoNumbersFromCards();
+
+    for (const ro of roNumbersToFind) {
+      const normalized = String(ro ?? '').trim();
+      expect(normalized, 'RO number was empty/undefined').toBeTruthy();
+
+      expect(
+        roNumbersOnDashboard,
+        `Expected RO ${normalized} on dashboard. Found: ${roNumbersOnDashboard.join(', ')}`
+      ).toContain(normalized);
+    }
   }
 }

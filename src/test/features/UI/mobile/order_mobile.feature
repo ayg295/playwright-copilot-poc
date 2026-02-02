@@ -5,8 +5,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber | Make    | Model | Year | Assignee     |
-      | White     |  675gyyc | Hyundai | Venue | ty67 | Cody Painter |
+      | ColorCode | RONumber | Make    | Year | Assignee     |
+      | White     |  675gyyc | Hyunda  | ty67 | Cody Painter |
     Then I should see warnings for RONumber "Valid input: Numeric only"
     And I should see warnings for year "Valid input: 4-digit number"
 
@@ -15,12 +15,12 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on add new job button in mobile
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Model | Year | Assignee     |
-      | White     |  675gyyc | Hyundai | Venue | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make    | Year | Assignee     |
+      | White     |  675gyyc | Hyunda  | 2020 | Cody Painter |
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Model | Year | Assignee     |
-      | White     |  4534454 | Hyundai | Venue | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make    | Year | Assignee     |
+      | White     |  4534454 | Hyunda  | 2020 | Cody Painter |
     Then I should see add new job submit button is "Enabled"
 
   @deleteWorkOrder
@@ -28,8 +28,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
     And I click on add new job submit button
     Then I should see "Job Created!" message
     When I click on my jobs button
@@ -40,8 +40,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Test Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Test Painter |
     And I click on add new job submit button
     And I click on my jobs button
     Then I "should not" see new work order created with the given RO number for card view
@@ -51,21 +51,10 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | (Unassigned) |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | (Unassigned) |
     And I click on add new job submit button
     And I click on other jobs button
-    Then I "should" see new work order created with the given RO number for card view
-
-  @deleteWorkOrder
-  Scenario: [T11286] All fields except RO# and Year fields accept either alpha or numeric text
-    Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter new job details:
-      | ColorCode | RONumber   | Make      | Model   | Year | Assignee     |
-      | White23A  | <RONumber> | 1Hyundai1 | 1Venue1 | 1909 | Cody Painter |
-    And I click on add new job submit button
-    And I click on my jobs button
     Then I "should" see new work order created with the given RO number for card view
 
   @createWorkOrder @deleteWorkOrder
@@ -80,11 +69,11 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on my jobs button
     And I click on edit work order card view button
     Then I should see job details auto-populated:
-      | ColorCode | Make    | Model | Year | Assignee     |
-      | White     | Hyundai | Venue | 1995 | Cody Painter |
+        | ColorCode | Make    | Model | Year | Assignee     |
+        | White     | Hyundai | Venue | 1995 | Cody Painter |
     When I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Tata | Punch | 1980 | Cody Painter |              |       27 | 1234567890 |
+      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Acur | 1980 | Cody Painter |              |       27 | 1234567890 |
     And I click on update button
     Then I should see "Job Updated!" message
     When I click on back to dashboard button
@@ -96,8 +85,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on my jobs button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN |
-      |           |      |       |      | Cody Painter |              |          |     |
+      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN |
+      |           |      |      | Cody Painter |              |          |     |
     Then I should see update button is "enabled"
 
   @deleteWorkOrder
@@ -105,8 +94,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
     And I click on add new job submit button
     And I click on add new job button in mobile
     And I enter the same RO number again
@@ -125,8 +114,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on add new job button in mobile
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |              |       27 | AB12345678 |
+      | ColorCode | RONumber   | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |              |       27 | AB12345678 |
     And I click on add new job submit button
     And I click on my jobs button
     Then I "should" see new work order created with the given RO number for card view

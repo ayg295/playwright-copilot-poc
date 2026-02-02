@@ -34,13 +34,13 @@ Feature: Dashboard Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
     And I click on add new job close button
     And I click on table view toggle button
     Then I "should not" see new work order created within work order list:
-      | ColorCode | RONumber   | Make    | Model | Year |
-      | White     | <RONumber> | Hyundai | Venue | 1995 |
+      | ColorCode | RONumber   | Make    | Year |
+      | White     | <RONumber> | Hyundai | 1995 |
     When I click on logout button
     Then I should see the login screen
 

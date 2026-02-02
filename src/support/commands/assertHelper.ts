@@ -145,6 +145,16 @@ export default class AssertHelper {
         }
     }
 
+    /** Verifies row headers match expected values from DataTable using a locator. */
+    async verifyRowHeaders(locator: Locator, dataTable: DataTable){
+        const expected = dataTable.raw().flat().map(s => s.trim()).filter(Boolean);
+        await expect(locator.first()).toBeVisible();
+        const actual = (await locator.allTextContents()).map(s => s.trim()).filter(Boolean);
+        for (const exp of expected) {
+            expect(actual, `Missing row header: ${exp}\nActual: ${actual.join(", ")}`).toContain(exp); 
+        }
+    }
+
     // ============================================
     // API ASSERTIONS
     // ============================================

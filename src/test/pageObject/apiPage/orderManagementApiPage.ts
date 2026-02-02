@@ -123,16 +123,19 @@ export default class OrderManagementApiPage {
    * Builds default work order payload.
    */
   buildDefaultWorkOrder(custom?: Partial<any>): Record<string, any> {
-    const uniqueId = `${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 6)}`;
+    const RO_MAX_LEN = 6;
+    const randomSuffix = String(Math.floor(100 + Math.random() * 900)); // 3 digits
+    const roUniqueId = `${Date.now()}${randomSuffix}`.slice(-RO_MAX_LEN);
+    const vinUniqueId = String(Math.floor(1_000_000_000 + Math.random() * 9_000_000_000));
     return {
-      repairOrderNumber: `PW${uniqueId.slice(-10)}`,
+      repairOrderNumber: roUniqueId,
       organizationId: this.organizationId,
       vehicle: {
         make: "Hyundai",
         model: "Venue",
         modelYear: "1995",
         colorCode: "White",
-        vin: `VIN${uniqueId}`
+        vin: vinUniqueId
       },
       assignedUsers: [this.userInfo],
       userInfo: this.userInfo,

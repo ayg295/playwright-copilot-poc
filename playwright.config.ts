@@ -11,6 +11,7 @@ getEnv();
 // Set default device and headless mode
 const device = process.env.DEVICES || 'chromium';
 const headless = process.env.HEADLESS !== 'false'; // Default to headless=true
+const workers = Number(process.env.WORKERS) || 4;
 //process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';// only when local testing
 
 // Extract tag from command line arguments for dynamic report folder naming
@@ -76,7 +77,7 @@ export default defineConfig({
   testDir, // Directory for test files (BDD features)
   timeout: 120000, // Global test timeout increased to 120 seconds
   fullyParallel: true, // Enable parallel execution of tests
-  workers: 4, // Number of parallel workers (adjust as needed)
+  workers, // Number of parallel workers (adjust as needed)
 
 
   reporter: [

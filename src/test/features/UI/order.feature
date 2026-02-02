@@ -5,8 +5,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber | Make    | Model | Year | Assignee     |
-      | White     |  675gyyc | Hyundai | Venue | ty67 | Cody Painter |
+      | ColorCode | RONumber | Make    | Year | Assignee     |
+      | White     |  675gyyc | Hyunda  | ty67 | Cody Painter |
     Then I should see warnings for RONumber "Valid input: Numeric only"
     And I should see warnings for year "Valid input: 4-digit number"
 
@@ -15,12 +15,12 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on add new job button in UI
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Model | Year | Assignee     |
-      | White     |  675gyyc | Hyundai | Venue | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make    | Year | Assignee     |
+      | White     |  675gyyc | Hyunda  | 2020 | Cody Painter |
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Model | Year | Assignee     |
-      | White     |  4534454 | Hyundai | Venue | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make    | Year | Assignee     |
+      | White     |  4534454 | Hyunda | 2020 | Cody Painter |
     Then I should see add new job submit button is "Enabled"
 
   @deleteWorkOrder
@@ -29,24 +29,24 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And I save my jobs counts
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
     And I click on add new job submit button
     Then I should see "Job Created!" message
     When I click on my jobs button
     Then my jobs count should increment by 1
     When I click on table view toggle button
     Then I "should" see new work order created within work order list:
-      | ColorCode | RONumber   | Make    | Model | Year |
-      | White     | <RONumber> | Hyundai | Venue | 1995 |
+      | ColorCode | RONumber   | Make    | Year |
+      | White     | <RONumber> | Hyundai | 1995 |
 
   @deleteWorkOrder
   Scenario: [T11308] New work order created for others will not display under my jobs
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Test Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Test Painter |
     And I click on add new job submit button
     And I click on my jobs button
     And I click on table view toggle button
@@ -57,22 +57,10 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | (Unassigned) |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | (Unassigned) |
     And I click on add new job submit button
     And I click on other jobs button
-    And I click on table view toggle button
-    Then I "should" see new work order created with the given RO number for table view
-
-  @deleteWorkOrder
-  Scenario: [T11310] All fields except RO# and Year fields accept either alpha or numeric text
-    Given I visit the paintiq home page
-    When I click on add new job button in UI
-    And I enter new job details:
-      | ColorCode | RONumber   | Make      | Model   | Year | Assignee     |
-      | White23A  | <RONumber> | 1Hyundai1 | 1Venue1 | 1909 | Cody Painter |
-    And I click on add new job submit button
-    And I click on my jobs button
     And I click on table view toggle button
     Then I "should" see new work order created with the given RO number for table view
 
@@ -107,16 +95,16 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
       | ColorCode | Make    | Model | Year | Assignee     |
       | White     | Hyundai | Venue | 1995 | Cody Painter |
     When I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Tata | Punch | 1980 | Cody Painter |              |       27 | 1234567890 |
+      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Acur | 1980 | Cody Painter |              |       27 | 1234567890 |
     And I click on update button
     Then I should see "Job Updated!" message
     When I click on order details form close button
     And I click on my jobs button
     And I click on table view toggle button
     Then I "should" see new work order created within work order list:
-      | ColorCode | RONumber   | Make | Model | Year |
-      | Red       | <RONumber> | Tata | Punch | 1980 |
+      | ColorCode | RONumber   | Make  | Year |
+      | Red       | <RONumber> | Acura | 1980 |
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11315] Delivery Date is default to current date plus 7 days and does not change when edited
@@ -125,8 +113,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Tata | Punch | 1980 | Cody Painter |              |       27 | 12345678HY |
+      | ColorCode | Make   | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Bentle | 1980 | Cody Painter |              |       27 | 12345678HY |
     And I click on update button
     And I click on order details form close button
     And I click on my jobs button
@@ -142,8 +130,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN |
-      |           |      |       |      | Cody Painter |              |          |     |
+      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN |
+      |           |      |      | Cody Painter |              |          |     |
     Then I should see update button is "enabled"
 
   @createWorkOrder @deleteWorkOrder
@@ -152,8 +140,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Tata | Punch | 1980 | (Unassigned) |              |       27 | 12345678TR |
+      | ColorCode | Make   | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Bentle | 1980 | (Unassigned) |              |       27 | 12345678TR |
     And I click on update button
     And I click on order details form close button
     And I click on my jobs button
@@ -165,8 +153,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Tata | Punch | 1980 | Cody Painter |              |       27 | AB12345678 |
+      | ColorCode | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Bentle  | 1980 | Cody Painter |              |       27 | AB12345678 |
     And I click on update button
     And I click on order details form close button
     And I click on my jobs button
@@ -188,8 +176,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
     And I click on add new job submit button
     And I click on add new job button in UI
     And I enter the same RO number again
@@ -208,8 +196,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on add new job button in UI
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | Cody Painter |              |       27 | AB12345678 |
+      | ColorCode | RONumber   | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |              |       27 | AB12345678 |
     And I click on add new job submit button
     And I click on table view toggle button
     Then I "should" see new work order created with the given RO number for table view

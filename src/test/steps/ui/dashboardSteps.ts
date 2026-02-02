@@ -71,10 +71,9 @@ Then('I {string} see new work order created within work order list:', async func
     const colorCode = jobDetail['ColorCode'];
     const roNumber = workOrderContext.roNumber;
     const make = jobDetail['Make'];
-    const model = jobDetail['Model'];
     const year = jobDetail['Year'];
 
-    const presentOrNot = await dashboardPage.workOrderPresent(colorCode, roNumber, make, model, year);
+    const presentOrNot = await dashboardPage.workOrderPresent(colorCode, roNumber, make, year);
 
     if (shouldOrShouldNot === 'should') {
       expect(presentOrNot, 'Work Order not created').toBeTruthy();
@@ -172,4 +171,29 @@ When('I click on back to dashboard button', async function ({dashboardPage}) {
 
 Then('I should see {string} message', async function ({dashboardPage}, alertMessage: string) {
    await dashboardPage.verifyAlertMessage(alertMessage);
+});
+
+When("I save the RO number for the first created WO", async function ({dashboardPage}) {
+  const roFromUi = await dashboardPage.getFirstCardRoNumber();
+  this.savedRoNumber = roFromUi;
+
+  if (this.roNumber) expect(this.savedRoNumber).toBe(this.roNumber);
+});
+
+Then("I should see only the master work order exists for the RO", async function ({dashboardPage}) {
+  const roFromUi = await dashboardPage.getFirstCardRoNumber();
+  expect(roFromUi).toBe(this.savedRoNumber);
+});
+
+Then('I should not see the deselected work order in the dashboard page', async function ({ dashboardPage ,workOrderContext }) {
+  await dashboardPage.expectRoNotPresent(workOrderContext.roNumber);
+  workOrderContext.roNumber = this.savedRoNumber;
+});
+
+Then('I should see both the RO number as merge is cancelled', async function ({ dashboardPage, workOrderContext }) {
+    await dashboardPage.expectBothRoNumbersDisplayed([this.savedRoNumber, workOrderContext.roNumber]);
+});
+
+Then('I should be able to delete the other RO number', async function ({ orderManagementApiPage }) {
+    await orderManagementApiPage.deleteWorkOrder(this.savedRoNumber);
 });

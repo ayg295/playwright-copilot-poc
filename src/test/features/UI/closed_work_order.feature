@@ -43,8 +43,8 @@ Feature: Closed work order functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Model | Year | Assignee     |
-      | White     | <RONumber> | Hyundai | Venue | 1995 | (Unassigned) |
+      | ColorCode | RONumber   | Make    | Year | Assignee     |
+      | White     | <RONumber> | Hyunda  | 1995 | (Unassigned) |
     And I click on add new job submit button
     And I click on other jobs button
     And I click on card view toggle button
