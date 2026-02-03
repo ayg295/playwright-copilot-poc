@@ -55,13 +55,7 @@ Then('I should be seeing following results Columns', async function ({ assertHel
   await assertHelper.verifyColumnHeadersByRole(data)
 })
 
-// Then('I click the Favorites icon on the sidebar', async function () {
-//   await actionHelper.click((await sharedPage.getElements()).sidebarFavoritesButton)
-// })
-
-When('I click the {string} icon on the sidebar', async function ({ actionHelper, sharedPage }, icon_name) {
-  await actionHelper.click((await sharedPage.getElements())[`sidebar${icon_name}Button`]);
-  // await actionHelper.click(this.Elements.preferencesSidebarButton)
+When('I click the {string} icon on the sidebar', async function ({ sharedPage }, icon_name) {
+  await sharedPage.clickSidebarIcon(icon_name);
   //ex:sidebarFavoritesButton
 })
-

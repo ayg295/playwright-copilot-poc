@@ -10,11 +10,15 @@ export default class SharedPage {
         // Buttons
         sidebarFavoritesButton: this.page.locator('[href="/favorites"]'), //locator
         sidebarSearchButton: this.page.locator('[href="/formulas/search"]'), //locator
-        sidebarMixRatioButton: this.page.locator('[href="/batch/mix-history"]'), //locator
-        sidebarSettingsButton: this.page.locator('[href="/settings"]') //locator
+        sidebarSettingsButton: this.page.locator('[href="/settings"]'), //locator
+        sidebarMixHistoryButton: this.page.locator('[href="/batch/mix-history"]') //locator
     }
 
     async getElements() {
         return this.Elements;
+    }
+
+    async clickSidebarIcon(icon_name: string) {
+        await this.actionHelper.click((await this.getElements())[`sidebar${icon_name.replace(/\s/g, "")}Button`]);
     }
 }

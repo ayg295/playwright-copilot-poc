@@ -11,8 +11,8 @@ export default class SettingsPage {
         // Buttons
         settingsTabs: this.page.locator('[type="button"][role="tab"]'), //locator
 
-        settingsTab: this.page.locator('//a[@href="/settings"]'), //locator
-        formulaAndBatchTab: this.page.locator('//a[@href="/settings/formula-batch"]'), //locator
+        generalTab: this.page.locator('[href="/settings/general"]'), //locator
+        formulaAndBatchTab: this.page.locator('[href="/settings/formula-batch"]'), //locator
         // Booth Assignment locators
         addBoothButton: this.page.locator('//button[@data-testid="setting-add-booth-button"]'), //locator
         cancelButton: this.page.locator('//button[@data-testid="booth-dialog-cancel-btn"]'), //locator
@@ -24,6 +24,7 @@ export default class SettingsPage {
         primaryUomInput: this.page.getByRole('combobox', { name: /Primary UOM/i }), //combobox
         secondaryUomInput: this.page.getByRole('combobox', { name: /Secondary UOM/i }), //combobox
         totalUomInput: this.page.getByRole('combobox', { name: /Batch \/ Total UOM/i }), //combobox
+        timezoneInput: this.page.getByRole('combobox', { name: /Timezone/i }), //combobox
 
         //
         selectUom: (uom: string) => this.page.getByRole('option', { name: uom, exact: true }), //function to select uom option
@@ -36,7 +37,7 @@ export default class SettingsPage {
     }
 
     async clickFormulaBatchTab() {
-        await this.actionHelper.click(this.Elements.settingsTabs, 1);
+        await this.actionHelper.click(this.Elements.formulaAndBatchTab);
     }
 
     //Selects the UOM from the dropdown.

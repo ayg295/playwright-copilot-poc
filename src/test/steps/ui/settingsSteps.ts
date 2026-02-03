@@ -2,7 +2,7 @@ import { Then, When, Given } from "../../../support/utils/fixtures";
 
 
 Then('I should be on the Settings page', async function ({ assertHelper, settingsPage }) {
-    await assertHelper.toBeVisible((await settingsPage.getElements()).settingsTabs);
+    await assertHelper.toBeVisible((await settingsPage.getElements()).timezoneInput);
 });
 
 When('I click on the formula and batch tab', async function ({ settingsPage }) {
@@ -15,11 +15,6 @@ Then('I should be viewing the formula and batch settings', async function ({ ass
 
 When('I set the {string} setting to {string}', async function ({ settingsPage }, uom_type, uom) {
     await settingsPage.setUom(uom_type, uom);
-});
-
-When('I click on settings icon on the sidebar', async function ({ settingsPage, actionHelper }) {
-    await actionHelper.click((await settingsPage.getElements()).settingsTab);
-    await actionHelper.waitforLoadPage();
 });
 
 When('I click on the formula & batch tab', async function ({ settingsPage, actionHelper }) {
