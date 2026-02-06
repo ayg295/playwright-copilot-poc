@@ -6,6 +6,6 @@ storageState.json
 src/archive
 src/test/features/API/api_management.feature
 .features-gen
-
+docs
 # Environment files with secrets
 src/env/.env.local
