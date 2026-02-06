@@ -438,4 +438,43 @@ export default class DashboardPage {
       ).toContain(normalized);
     }
   }
+
+  private cardByRo(ro: string){
+    return this.page.locator('//button[contains(@class,"MuiCardActionArea-root")]')
+      .filter({ hasText: ro });
+  }
+
+  async assertBmsCardInfo(expected: {
+    repairOrderId: string;
+    modelYear: string;
+    makeDesc: string;
+    modelName: string;
+    deliveryDateTime: string; 
+    paintHours: string;      
+  }) {
+    const card = this.cardByRo(expected.repairOrderId);
+
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(expected.repairOrderId);
+
+    const yearMakeModel = `${expected.modelYear} ${expected.makeDesc} ${expected.modelName}`.replace(/\s+/g, ' ').trim();
+    await expect(card).toContainText(yearMakeModel);
+
+    const ymd = expected.deliveryDateTime.slice(0, 10); // YYYY-MM-DD
+    const [Y, M, D] = ymd.split('-');
+    const m = Number(M);
+    const d = Number(D);
+    const yy = Y.slice(-2);
+
+    const expectedDeliveryDate = new RegExp(`0?${m}\\/0?${d}\\/(?:${yy}|${Y})`);
+    await expect(card).toContainText(expectedDeliveryDate);
+
+    const paint = String(expected.paintHours).trim();
+    const expectedPaintHours = new RegExp(`${paint}(?:\\.0+)?\\s*`);
+    await expect(card).toContainText(expectedPaintHours);
+  }
+
+  async assertOnlyOneWorkOrderCardForRO(ro: string): Promise<void> {
+    await expect(this.cardByRo(ro), `Expected exactly 1 work order card for RO ${ro}`).toHaveCount(1);
+  }
 }

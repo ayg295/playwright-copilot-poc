@@ -33,9 +33,11 @@ import SharedPage from '../../test/pageObject/uiPage/sharedPage';
 
 // Import API Page Objects
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
-import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import CreateBatchPage from '../../test/pageObject/uiPage/createBatchPage';
 import AccessibilityHelper from '../commands/accessibilityHelper';
+import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
+import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
+import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
 
 // Custom fixture types for dependency injection
 type Fixtures = {
@@ -45,15 +47,6 @@ type Fixtures = {
     apiHelper: ApiHelper;
     axePage: AccessibilityHelper;
     request: import('@playwright/test').APIRequestContext;
-
-    // Work Order Context (auto-creates/deletes based on tags)
-    workOrderContext: {
-        roNumber?: string;
-        updatedRO?: string;
-        workOrderId?: string;
-        workOrderData?: any;
-        initialJobCount?: number;
-    };
 
     // UI Page Objects
     createBatchPage: CreateBatchPage;
@@ -71,8 +64,12 @@ type Fixtures = {
     // API Page Objects
     genericApiPage: GenericApiPage;
     orderManagementApiPage: OrderManagementApiPage;
-};
+    bmsOrderManagementApiPage: BmsOrderManagementApiPage;
 
+    // Work order contexts
+    workOrderContext: WorkOrderContext;
+    bmsWorkOrderContext: BmsWorkOrderContext;
+};
 
 // Extend base test with custom fixtures
 export const test = base.extend<Fixtures>({
@@ -135,7 +132,7 @@ export const test = base.extend<Fixtures>({
                     extraHTTPHeaders = {
                         'Authorization': `Bearer ${token}`,
                         'Content-Type': 'application/json',
-                    };
+                    };            
                 }
             } catch (error) {
                 console.log('[AUT]', 'Could not extract token from storage state:', error);
@@ -215,6 +212,12 @@ export const test = base.extend<Fixtures>({
         await use(dashboardPage);
     },
 
+    jobDrawerBasePage: async ({ context, page, actionHelper, assertHelper }, use) => {
+        const jobDrawerBasePage = new JobDrawerBasePage(page, actionHelper, assertHelper);
+        (jobDrawerBasePage as any).context = context;
+        await use(jobDrawerBasePage);
+    },
+
     editJobDrawerPage: async ({ context, page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
         const editJobDrawerPage = new EditJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage);
         (editJobDrawerPage as any).context = context;
@@ -225,12 +228,6 @@ export const test = base.extend<Fixtures>({
         const favoritesPage = new FavoritesPage(page, actionHelper, assertHelper);
         (favoritesPage as any).context = context;
         await use(favoritesPage);
-    },
-
-    jobDrawerBasePage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const jobDrawerBasePage = new JobDrawerBasePage(page, actionHelper, assertHelper);
-        (jobDrawerBasePage as any).context = context;
-        await use(jobDrawerBasePage);
     },
 
     newJobDrawerPage: async ({ context, page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
@@ -270,7 +267,6 @@ export const test = base.extend<Fixtures>({
      * 
      *  When('...', async ({ genericApiPage }) => {    
      */
-
     genericApiPage: async ({ request, apiHelper }, use) => {
         const genericApiPage = new GenericApiPage(request, apiHelper);
         await use(genericApiPage);
@@ -281,43 +277,23 @@ export const test = base.extend<Fixtures>({
         await use(orderManagementApiPage);
     },
 
+    bmsOrderManagementApiPage: async ({ request }, use) => {
+        const bmsOrderManagementApiPage = new BmsOrderManagementApiPage(request);
+        await use(bmsOrderManagementApiPage);
+    },
+
+    // BMS Work Order Context: Auto-creates/deletes based on @bmsWorkOrder/@bmsWorkOrderUpdated/@deleteWorkOrder tags
+    bmsWorkOrderContext: async ({ bmsOrderManagementApiPage, orderManagementApiPage }, use, testInfo) => {
+        const bmsWorkOrderContext = await createBmsWorkOrderContext(bmsOrderManagementApiPage, testInfo);
+        await use(bmsWorkOrderContext);
+        await cleanupWorkOrder(orderManagementApiPage, {}, bmsWorkOrderContext, testInfo);
+    },
+
     // Work Order Context: Auto-creates/deletes based on @createWorkOrder/@deleteWorkOrder tags
     workOrderContext: async ({ orderManagementApiPage }, use, testInfo) => {
-        const shouldCreate = testInfo.tags.includes('@createWorkOrder');
-        const shouldDelete = testInfo.tags.includes('@deleteWorkOrder');
-        const workOrderContext: Fixtures['workOrderContext'] = {};
-
-        // Setup: Create work order before test if @createWorkOrder tag present
-        if (shouldCreate) {
-            try {
-                const { workOrder, roNumber, workOrderId } = await orderManagementApiPage.createWorkOrder();
-                workOrderContext.roNumber = roNumber;
-                workOrderContext.workOrderId = workOrderId;
-                workOrderContext.workOrderData = workOrder;
-
-                console.log(chalk.green(`[Fixture] Work order ready for UI test:`));
-                console.log(chalk.cyan(`  RO Number: ${roNumber}`));
-                console.log(chalk.cyan(`  Work Order ID: ${workOrderId}`));
-            } catch (error) {
-                console.error(chalk.red(`[Fixture] Failed to create work order:`), error);
-                throw error;
-            }
-        }
-
+        const workOrderContext = await setupWorkOrderContext(orderManagementApiPage, testInfo);
         await use(workOrderContext);
-
-        // Teardown: Delete work order after test if @deleteWorkOrder tag present
-        if (shouldDelete) {
-            const roNumber = workOrderContext.updatedRO || workOrderContext.roNumber;
-            if (roNumber) {
-                try {
-                    await orderManagementApiPage.deleteWorkOrder(roNumber);
-                    console.log(chalk.green(`[Fixture] Cleanup complete - deleted RO: ${roNumber}`));
-                } catch (error) {
-                    console.error(chalk.red(`[Fixture] Cleanup failed for RO: ${roNumber}`), error);
-                }
-            }
-        }
+        await cleanupWorkOrder(orderManagementApiPage, workOrderContext, {}, testInfo);
     },
 });
 

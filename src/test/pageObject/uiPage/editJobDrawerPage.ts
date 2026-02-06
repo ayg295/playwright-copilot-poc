@@ -181,4 +181,20 @@ export default class EditJobDrawerPage {
   async clickOnReviewButton(){
     await this.actionHelper.click(this.Elements.reviewButton);
   }
+
+  async assertEnabledOrDisabledWorkOrderFields(){
+    await expect(this.basePage.Elements.colorCodeTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.deliveryDateTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.paintHoursTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.vinNumberTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.makeTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.modelTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.yearTextbox).toBeDisabled();
+    await expect(this.Elements.roNumberTextbox).toBeDisabled();
+    await expect(this.basePage.Elements.assignPainterDropdown).toBeEnabled();
+  }
+
+  async selectAsgnPainter(painter: string){
+    await this.basePage.enterPainter(painter);
+  }
 }

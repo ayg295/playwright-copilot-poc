@@ -197,3 +197,69 @@ Then('I should see both the RO number as merge is cancelled', async function ({ 
 Then('I should be able to delete the other RO number', async function ({ orderManagementApiPage }) {
     await orderManagementApiPage.deleteWorkOrder(this.savedRoNumber);
 });
+
+Then('I {string} see {string} BMS work order displayed with the given RO number for card view', async function ({dashboardPage, bmsWorkOrderContext}, shouldOrShouldNot: string, workOrderState: string) {
+  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+  const state = workOrderState.trim().toLowerCase();
+  let ro: string | undefined;
+
+  if (state === 'initial'){
+    ro = bmsWorkOrderContext.initial?.expected?.repairOrderId!;
+  } else if(state === 'updated'){
+    ro = bmsWorkOrderContext.updated?.expected?.repairOrderId!;
+  } else {
+      throw new Error(`Invalid workOrderState: "${workOrderState}" (use "initial" or "updated")`);
+  }
+
+  expect(ro, `repairOrderId not found in bmsWorkOrderContext for workOrderState "${workOrderState}"`).toBeTruthy();
+  
+  const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(ro!);
+
+  if (shouldOrShouldNot === 'should') {
+    expect(presentOrNot, `Work Order with RO number ${ro} not found`).toBeTruthy();
+  } else if (shouldOrShouldNot === 'should not') {
+    expect(presentOrNot, `Work Order with RO number ${ro} was found`).toBeFalsy();
+  } else {
+    throw new Error(`Invalid shouldOrShouldNot value: "${shouldOrShouldNot}" (use "should" or "should not")`);
+  }
+  });
+
+Then('Home page work order fields match the BMS request with {string} data', async ({ dashboardPage, bmsWorkOrderContext } , bmsData: string) => {
+  const initialExpectedData = bmsWorkOrderContext.initial?.expected;
+  const updatedExpectedData = bmsWorkOrderContext.updated?.expected;
+
+  if(bmsData === 'Initial'){
+    expect(initialExpectedData, 'bmsWorkOrderContext.initial?.expected is missing').toBeTruthy();
+
+    await dashboardPage.assertBmsCardInfo({
+      repairOrderId: initialExpectedData!.repairOrderId!,
+      modelYear: initialExpectedData!.modelYear!,
+      makeDesc: initialExpectedData!.makeDesc!,
+      modelName: initialExpectedData!.modelName!,
+      deliveryDateTime: initialExpectedData!.deliveryDateTime!,
+      paintHours: initialExpectedData!.paintHours!,
+    });
+  } else if(bmsData === 'Updated'){
+    expect(updatedExpectedData, 'bmsWorkOrderContext.updated?.expected is missing').toBeTruthy();
+
+    await dashboardPage.assertBmsCardInfo({
+      repairOrderId: updatedExpectedData!.repairOrderId!,
+      modelYear: updatedExpectedData!.modelYear!,
+      makeDesc: updatedExpectedData!.makeDesc!,
+      modelName: updatedExpectedData!.modelName!,
+      deliveryDateTime: updatedExpectedData!.deliveryDateTime!,
+      paintHours: updatedExpectedData!.paintHours!,
+    });
+  } else {
+    throw new Error(`Invalid BMS data value: "${bmsData}" (use "Initial" or "Updated")`);
+  }
+});
+
+Then('I should see only one work order card for the RO', async ({ dashboardPage, bmsWorkOrderContext }) => {
+  const ro =
+    bmsWorkOrderContext.updated?.expected?.repairOrderId ??
+    bmsWorkOrderContext.initial?.expected?.repairOrderId;
+
+  expect(ro, 'repairOrderId not found in bmsWorkOrderContext').toBeTruthy();
+  await dashboardPage.assertOnlyOneWorkOrderCardForRO(ro!);
+});

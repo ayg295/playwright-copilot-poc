@@ -101,7 +101,7 @@ Feature: Mix History
 
   Scenario: [T11259] User set one application booths as active
     Given I visit the paintiq home page
-    When I click on settings icon on the sidebar
+    When I click the "Settings" icon on the sidebar
     And I click on the formula & batch tab
     Then I see application booths section
     And I make all application booths inactive
@@ -116,7 +116,7 @@ Feature: Mix History
 
   Scenario: [T11261] User sets three application booths as active
     Given I visit the paintiq home page
-    When I click on settings icon on the sidebar
+    When I click the "Settings" icon on the sidebar
     And I click on the formula & batch tab
     Then I see application booths section
     And I make all application booths inactive

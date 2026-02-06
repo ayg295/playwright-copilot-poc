@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleDamageEstimateAddRq xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.cieca.com/BMS">
+    <RqUID>{{rqUid}}</RqUID>
+    <DocumentInfo>
+        <BMSVer>5.4.0</BMSVer>
+        <DocumentType>E</DocumentType>
+        <DocumentID>{{documentId}}</DocumentID>
+        <DocumentVer>
+            <DocumentVerCode>EM</DocumentVerCode>
+            <DocumentVerNum>0</DocumentVerNum>
+        </DocumentVer>
+        <DocumentStatus>I</DocumentStatus>
+        <CreateDateTime>{{createDateTime}}</CreateDateTime>
+        <ReferenceInfo>
+            <RepairOrderID>{{repairOrderId}}</RepairOrderID>
+            <OtherReferenceInfo>
+                <OtherReferenceName>PermittedAppID</OtherReferenceName>
+                <OtherRefNum>{{permittedAppId}}</OtherRefNum>
+            </OtherReferenceInfo>
+        </ReferenceInfo>
+    </DocumentInfo>
+    <ApplicationInfo>
+        <ApplicationType>Estimating</ApplicationType>
+        <ApplicationName>CCC ONE</ApplicationName>
+        <ApplicationVer>5</ApplicationVer>
+    </ApplicationInfo>
+    <EventInfo>
+        <RepairEvent>
+            <TargetCompletionDateTime>{{deliveryDateTime}}</TargetCompletionDateTime>
+        </RepairEvent>
+    </EventInfo>
+    <AdminInfo>
+        <InsuranceCompany>
+            <Party>
+                <OrgInfo>
+                    <CompanyName>State Farm</CompanyName>
+                </OrgInfo>
+            </Party>
+        </InsuranceCompany>
+        <Owner>
+            <Party>
+                <OrgInfo>
+                    <CompanyName>Sebar</CompanyName>
+                </OrgInfo>
+            </Party>
+        </Owner>
+        <Estimator>
+            <Party>
+                <PersonInfo>
+                    <PersonName>
+                        <FirstName>Russell</FirstName>
+                        <LastName>Morgan</LastName>
+                    </PersonName>
+                    <Communications>
+                        <CommQualifier>EM</CommQualifier>
+                        <CommEmail>test@example.com</CommEmail>
+                    </Communications>
+                </PersonInfo>
+            </Party>
+        </Estimator>
+        <RepairFacility>
+            <Party>
+                <OrgInfo>
+                    <CompanyName>Test Fred Shop STO</CompanyName>
+                    <IDInfo>
+                        <IDQualifierCode>Repair Facility ID</IDQualifierCode>
+                        <IDNum>39049</IDNum>
+                    </IDInfo>
+                    <Communications>
+                        <CommQualifier>SA</CommQualifier>
+                        <Address>
+                            <Address1>3125 Spring Garden St</Address1>
+                            <City>Greensboro</City>
+                            <StateProvince>NC</StateProvince>
+                            <PostalCode>27407</PostalCode>
+                            <CountryCode>US</CountryCode>
+                        </Address>
+                    </Communications>
+                    <Communications>
+                        <CommQualifier>WP</CommQualifier>
+                        <CommPhone>336-2726242</CommPhone>
+                    </Communications>
+                </OrgInfo>
+            </Party>
+        </RepairFacility>
+    </AdminInfo>
+    <EstimatorIDs>
+        <CurrentEstimatorID>Russell Morgan</CurrentEstimatorID>
+    </EstimatorIDs>
+    <ClaimInfo />
+    <VehicleInfo>
+        <VINInfo>
+            <VIN>
+                <VINNum>{{vinNum}}</VINNum>
+            </VIN>
+        </VINInfo>
+        <VehicleDesc>
+            <ModelYear>{{modelYear}}</ModelYear>
+            <MakeDesc>{{makeDesc}}</MakeDesc>
+            <ModelName>{{modelName}}</ModelName>
+        </VehicleDesc>
+        <Paint>
+            <PaintStagesNum>2</PaintStagesNum>
+            <PaintTonesNum>1</PaintTonesNum>
+        </Paint>
+        <Body>
+            <BodyStyleNum>3</BodyStyleNum>
+            <BodyStyle>4D SED</BodyStyle>
+        </Body>
+    </VehicleInfo>
+    <ProfileInfo>
+        <RateInfo>
+            <RateType>LAR</RateType>
+            <RateTierInfo>
+                <TierNum>1</TierNum>
+                <Rate>50</Rate>
+                <ThresholdAmt>0</ThresholdAmt>
+            </RateTierInfo>
+            <TaxInfo>
+                <TaxType>LS</TaxType>
+                <TaxableInd>true</TaxableInd>
+            </TaxInfo>
+        </RateInfo>
+    </ProfileInfo>
+    <DamageLineInfo>
+        <LineNum>0</LineNum>
+    </DamageLineInfo>
+    <RepairTotalsInfo>
+        <LaborTotalsInfo>
+            <TotalType>LAR</TotalType>
+            <TotalTypeDesc>Labor - Refinish</TotalTypeDesc>
+            <TotalHours>{{paintHours}}</TotalHours>
+            <TotalAmt>0</TotalAmt>
+        </LaborTotalsInfo>
+        <OtherChargesTotalsInfo>
+            <TotalType>MAHW</TotalType>
+            <TotalTypeDesc>Materials - Paint Materials</TotalTypeDesc>
+            <TotalAmt>14.00</TotalAmt>
+        </OtherChargesTotalsInfo>
+        <OtherChargesTotalsInfo>
+            <TotalType>OTST</TotalType>
+            <TotalTypeDesc>Other - Storage</TotalTypeDesc>
+            <TotalAmt>0.00</TotalAmt>
+        </OtherChargesTotalsInfo>
+        <OtherChargesTotalsInfo>
+            <TotalType>OTTW</TotalType>
+            <TotalTypeDesc>Other - Towing</TotalTypeDesc>
+            <TotalAmt>0.00</TotalAmt>
+        </OtherChargesTotalsInfo>
+        <OtherChargesTotalsInfo>
+            <TotalType>OTSL</TotalType>
+            <TotalTypeDesc>Other - Sublet</TotalTypeDesc>
+            <TotalAmt>0</TotalAmt>
+        </OtherChargesTotalsInfo>
+        <SummaryTotalsInfo>
+            <TotalType> </TotalType>
+            <TotalTypeDesc> </TotalTypeDesc>
+        </SummaryTotalsInfo>
+    </RepairTotalsInfo>
+</VehicleDamageEstimateAddRq>
+ 

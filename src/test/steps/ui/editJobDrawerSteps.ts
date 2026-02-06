@@ -101,3 +101,11 @@ Then("I should see these row headers for review and merge table", async function
 When('I click on review button', async function ({ editJobDrawerPage }) {
   await editJobDrawerPage.clickOnReviewButton();
 });
+
+Then('I should see only Asgn. painter field is enabled', async function ({ editJobDrawerPage }) {
+  await editJobDrawerPage.assertEnabledOrDisabledWorkOrderFields();
+});
+
+When('I select assignee as {string}', async function ({ editJobDrawerPage }, asgnPainter: string) {
+  await editJobDrawerPage.selectAsgnPainter(asgnPainter);
+});
