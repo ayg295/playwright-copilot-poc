@@ -80,7 +80,7 @@ export default class DashboardPage {
     await this.assertHelper.toHaveText(this.Elements.painterHubParagraph, application_name);
   }
 
-  async getElements() {
+  getElements() {
     return this.Elements;
   }
 

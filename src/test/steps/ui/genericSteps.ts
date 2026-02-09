@@ -9,9 +9,9 @@ Then('the url contains {string}', async function ({ assertHelper }, url: string)
   await assertHelper.toContainURL(url)
 })
 
-Then('I should be seeing {string} Heading for {string} page', async function ({ page, assertHelper, actionHelper }, message, locator) {
+Then('I should be seeing {string} Heading', async function ({ page, assertHelper, actionHelper }, message) {
   await actionHelper.waitforLoadPage()
-  await assertHelper.toHaveText(page.getByRole('heading', { name: locator }), message)
+  await assertHelper.toHaveText(page.getByRole('heading', { name: message }), message)
 })
 
 Given('I force wait for {int} ms', async function ({ actionHelper }, int: number) {

@@ -2,15 +2,15 @@ import { Then, When } from "../../../support/utils/fixtures";
 
 
 When('I should be on the Favorites page', async function ({assertHelper, favoritesPage}) {
-    await assertHelper.toBeVisible((await favoritesPage.getElements()).favoritesTabs);
+    await assertHelper.toBeVisible((favoritesPage.getElements()).favoritesTabs);
 });
 
 When('I click the My Favorites tab', async function ({actionHelper, favoritesPage}) {
-    await actionHelper.click((await favoritesPage.getElements()).favoritesTabs, 1);
+    await actionHelper.click((favoritesPage.getElements()).favoritesTabs, 1);
 });
 
 Then ('the favorites table should be displayed', async function ({assertHelper, favoritesPage}) {
-    await assertHelper.toBeVisible((await favoritesPage.getElements()).favoritesGrid);
+    await assertHelper.toBeVisible((favoritesPage.getElements()).favoritesGrid);
 });
 
 When ('I enter {string} into the favorite name filter', async function ({favoritesPage}, filter_text) {

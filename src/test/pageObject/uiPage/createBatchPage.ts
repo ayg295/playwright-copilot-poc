@@ -65,7 +65,7 @@ export default class CreateBatchPage {
     removeRowSymbol: this.page.locator('//button[@data-testid="remove-ro-button2"]'),
   };
 
-  async getElements() {
+  getElements() {
     return this.Elements;
   }
 

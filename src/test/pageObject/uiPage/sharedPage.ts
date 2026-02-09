@@ -14,7 +14,7 @@ export default class SharedPage {
         sidebarMixHistoryButton: this.page.locator('[href="/batch/mix-history"]') //locator
     }
 
-    async getElements() {
+    getElements() {
         return this.Elements;
     }
 

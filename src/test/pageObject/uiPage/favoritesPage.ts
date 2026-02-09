@@ -60,7 +60,7 @@ export default class FavoritesPage {
         }
     }
 
-    async getElements() {
+    getElements() {
         return this.Elements;
     }
 }

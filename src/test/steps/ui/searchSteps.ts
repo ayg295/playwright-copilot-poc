@@ -15,19 +15,19 @@ When('I select formula number {string} from the result', async function ({ searc
 
 Then('the formula flyout should be displayed', async function ({ searchPage, assertHelper }) {
     // The following assertion checks for the presence of the Formula Details flyout container
-    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList);
+    await assertHelper.toBeVisible((searchPage.getElements()).ingredientList);
 });
 
 Then('I should see {string} on Formula flyout', async function ({ searchPage, assertHelper }, color_name) {
-    await assertHelper.toHaveText((await searchPage.getElements()).colorNameTitle, color_name);
+    await assertHelper.toHaveText((searchPage.getElements()).colorNameTitle, color_name);
 });
 
 When('I close the flyout', async function ({ searchPage, actionHelper }) {
-    await actionHelper.click((await searchPage.getElements()).closeFlyoutButton);
+    await actionHelper.click((searchPage.getElements()).closeFlyoutButton);
 });
 
 When('I close the compare formula modal', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((await searchPage.getElements()).closeCompareButton);
+    await actionHelper.click((searchPage.getElements()).closeCompareButton);
 });
 
 When('I compare the first two formulas', async function ({ searchPage }) {
@@ -49,12 +49,12 @@ When('I select compare formula', async function ({ searchPage }) {
 });
 
 Then('I click on {string} {string} for batch', async function ({ actionHelper, createBatchPage }, button, role) {
-    await actionHelper.click(role, await createBatchPage.getElements()[button]);
+    await actionHelper.click(role, createBatchPage.getElements()[button]);
 });
 
 Then('the compare formula modal should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 0, 30000);
-    await assertHelper.toBeVisible((await searchPage.getElements()).ingredientList, 1);
+    await assertHelper.toBeVisible((searchPage.getElements()).ingredientList, 0, 30000);
+    await assertHelper.toBeVisible((searchPage.getElements()).ingredientList, 1);
 });
 
 When('I add the repair order {string} from the header', async function ({ searchPage }, repair_order) {
@@ -62,27 +62,27 @@ When('I add the repair order {string} from the header', async function ({ search
 });
 
 Then('I select Mix Batch button on first formula', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((await searchPage.getElements()).mixABatchButton, 0);
+    await actionHelper.click((searchPage.getElements()).mixABatchButton, 0);
 });
 
 Then('I select Formula Result {string}', async function ({ actionHelper, searchPage }, viewType) {
     if (viewType === 'Tile View') {
-        await actionHelper.click((await searchPage.getElements()).tileViewButton);
+        await actionHelper.click((searchPage.getElements()).tileViewButton);
     } else if (viewType === 'Detail View') {
-        await actionHelper.click((await searchPage.getElements()).detailViewButton);
+        await actionHelper.click((searchPage.getElements()).detailViewButton);
     }
 });
 
 Then('the tile view should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((await searchPage.getElements()).formulaTile);
+    await assertHelper.toBeVisible((searchPage.getElements()).formulaTile);
 });
 
 Then('I should see {string} in the repair order header', async function ({ assertHelper, searchPage }, order_text) {
-    await assertHelper.containsText((await searchPage.getElements()).repairOrderTitle, order_text)
+    await assertHelper.containsText((searchPage.getElements()).repairOrderTitle, order_text)
 });
 
 Then('I should see {string} in the mobile repair order header', async function ({ assertHelper, searchPage }, order_text) {
-    await assertHelper.containsText((await searchPage.getElements()).repairOrderTitleMobile, order_text)
+    await assertHelper.containsText((searchPage.getElements()).repairOrderTitleMobile, order_text)
 });
 
 Then('I remove the repair order', async function ({ searchPage }) {
@@ -90,7 +90,7 @@ Then('I remove the repair order', async function ({ searchPage }) {
 });
 
 When("I click Add to Favorites", async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((await searchPage.getElements()).addFavoriteButton);
+    await actionHelper.click((searchPage.getElements()).addFavoriteButton);
 });
 
 When('I add the favorite with the following details', async function ({ searchPage }, data) {
@@ -115,21 +115,21 @@ Then('there should be {int} formula tiles present in the results', async functio
 });
 
 Then('the search button should be disabled', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeDisabled((await searchPage.getElements()).searchButton);
+    await assertHelper.toBeDisabled((searchPage.getElements()).searchButton);
 });
 
 Then('the variant picker should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((await searchPage.getElements()).variantPicker);
+    await assertHelper.toBeVisible((searchPage.getElements()).variantPicker);
 });
 
 Then('the variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((await searchPage.getElements()).variantKeyDialog);
+    await assertHelper.toBeVisible((searchPage.getElements()).variantKeyDialog);
 });
 
 Then('the mobile variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((await searchPage.getElements()).variantKeyDialogMobile);
+    await assertHelper.toBeVisible((searchPage.getElements()).variantKeyDialogMobile);
 });
 
-When('I click the variant picker key link', async function ({ searchPage }) {
-    (await searchPage.getElements()).variantKeyButton.click();
+When('I click the variant picker key link', async function ({ actionHelper, searchPage }) {
+    await actionHelper.click((searchPage.getElements()).variantKeyButton);
 });

@@ -2,7 +2,7 @@ import { Then, When, Given } from "../../../support/utils/fixtures";
 
 
 Then('I should be on the Settings page', async function ({ assertHelper, settingsPage }) {
-    await assertHelper.toBeVisible((await settingsPage.getElements()).timezoneInput);
+    await assertHelper.toBeVisible((settingsPage.getElements()).timezoneInput);
 });
 
 When('I click on the formula and batch tab', async function ({ settingsPage }) {
@@ -10,7 +10,7 @@ When('I click on the formula and batch tab', async function ({ settingsPage }) {
 });
 
 Then('I should be viewing the formula and batch settings', async function ({ assertHelper, settingsPage }) {
-    await assertHelper.toBeVisible((await settingsPage.getElements()).primaryUomInput);
+    await assertHelper.toBeVisible((settingsPage.getElements()).primaryUomInput);
 });
 
 When('I set the {string} setting to {string}', async function ({ settingsPage }, uom_type, uom) {
@@ -19,7 +19,7 @@ When('I set the {string} setting to {string}', async function ({ settingsPage },
 
 When('I click on the formula & batch tab', async function ({ settingsPage, actionHelper }) {
     await actionHelper.waitforLoadPage();
-    await actionHelper.click((await settingsPage.getElements()).formulaAndBatchTab);
+    await actionHelper.click((settingsPage.getElements()).formulaAndBatchTab);
 });
 
 Then('I see application booths section', async function ({ settingsPage }) {
@@ -27,24 +27,24 @@ Then('I see application booths section', async function ({ settingsPage }) {
 });
 
 When('I click on add booth button in application booths section', async function ({ settingsPage, actionHelper }) {
-    const addBoothButton = (await settingsPage.getElements()).addBoothButton;
+    const addBoothButton = (settingsPage.getElements()).addBoothButton;
     await actionHelper.click(addBoothButton);
 });
 
 Then('I see add application booths text in dialog with cancel, add buttons and booth name input field', async function ({ assertHelper, settingsPage }) {
-    await assertHelper.toBeVisible((await settingsPage.getElements()).addApplicationBoothText);
-    await assertHelper.toBeVisible((await settingsPage.getElements()).addApplicationBoothsDialog);
-    await assertHelper.toBeVisible((await settingsPage.getElements()).cancelButton);
-    await assertHelper.toBeVisible((await settingsPage.getElements()).addButton);
-    await assertHelper.toBeVisible((await settingsPage.getElements()).addBoothInputField);
+    await assertHelper.toBeVisible((settingsPage.getElements()).addApplicationBoothText);
+    await assertHelper.toBeVisible((settingsPage.getElements()).addApplicationBoothsDialog);
+    await assertHelper.toBeVisible((settingsPage.getElements()).cancelButton);
+    await assertHelper.toBeVisible((settingsPage.getElements()).addButton);
+    await assertHelper.toBeVisible((settingsPage.getElements()).addBoothInputField);
 });
 
 When('I enter booth name as {string}', async function ({ settingsPage, actionHelper }, boothName: string) {
-    await actionHelper.type((await settingsPage.getElements()).addBoothInputField, boothName);
+    await actionHelper.type((settingsPage.getElements()).addBoothInputField, boothName);
 });
 
 When('I click on add button in add application booths dialog', async function ({ settingsPage, actionHelper }) {
-    await actionHelper.click((await settingsPage.getElements()).addButton);
+    await actionHelper.click((settingsPage.getElements()).addButton);
     await actionHelper.waitforLoadPage();
 });
 
@@ -60,3 +60,31 @@ Then('I make all application booths inactive', async function ({ actionHelper, s
 Then('I make {int} application booths active', async function ({ settingsPage }, boothIndex: number) {
     await settingsPage.numberOfBoothsToActivate(boothIndex);
 });
+
+When('I {string} auto close batch', async function ({ settingsPage, actionHelper, assertHelper }, toggle: string) {
+    const autoCloseBatchSwitch = settingsPage.getElements().autoCloseBatchSwitch;
+    const shouldEnable = toggle.toLowerCase() === "enable";
+    const isChecked = await assertHelper.isChecked(autoCloseBatchSwitch);
+
+    // Only click if current state doesn't match desired state
+    if (shouldEnable !== isChecked) {
+        await actionHelper.click(autoCloseBatchSwitch);
+    }
+
+    // Verify final state
+    if (shouldEnable) {
+        await assertHelper.toBeChecked(autoCloseBatchSwitch);
+    } else {
+        await assertHelper.toBeUnchecked(autoCloseBatchSwitch);
+    }
+})
+
+Then('I should see auto close batch is {string}', async function ({ assertHelper, settingsPage }, status: string) {
+    const isEnabled = status.toLowerCase() === "enabled";
+    const autoCloseBatchSwitch = settingsPage.getElements().autoCloseBatchSwitch;
+    if (isEnabled) {
+        await assertHelper.toBeChecked(autoCloseBatchSwitch);
+    } else {
+        await assertHelper.toBeUnchecked(autoCloseBatchSwitch);
+    }
+})

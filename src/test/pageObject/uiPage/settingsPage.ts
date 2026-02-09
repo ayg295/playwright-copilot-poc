@@ -25,6 +25,9 @@ export default class SettingsPage {
         secondaryUomInput: this.page.getByRole('combobox', { name: /Secondary UOM/i }), //combobox
         totalUomInput: this.page.getByRole('combobox', { name: /Batch \/ Total UOM/i }), //combobox
         timezoneInput: this.page.getByRole('combobox', { name: /Timezone/i }), //combobox
+        
+        //Auto Close Batch
+        autoCloseBatchSwitch: this.page.getByRole('switch'), //switch toggle
 
         //
         selectUom: (uom: string) => this.page.getByRole('option', { name: uom, exact: true }), //function to select uom option
@@ -34,6 +37,11 @@ export default class SettingsPage {
         addApplicationBoothText: this.page.getByText('Add Application Booths'), //text
         //dialogs
         addApplicationBoothsDialog: this.page.locator('//div[@data-testid="booth-dialog"]') //locator
+    }
+
+
+    getElements() {
+        return this.Elements;
     }
 
     async clickFormulaBatchTab() {
@@ -52,9 +60,6 @@ export default class SettingsPage {
         await this.assertHelper.toBeVisible(this.Elements.applicationBoothsSection);
     };
 
-    async getElements() {
-        return this.Elements;
-    }
 
     async makeAllApplicationBoothsInactive() {
         const checkboxes = this.page.locator('[data-field="isActive"]').locator('[class="PrivateSwitchBase-input mui-j8yymo"][type="checkbox"]');

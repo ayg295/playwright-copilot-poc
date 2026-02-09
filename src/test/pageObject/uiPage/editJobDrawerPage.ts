@@ -175,7 +175,7 @@ export default class EditJobDrawerPage {
   }
 
   async assertReviewMergeRowHeaders(dataTable){
-    await this.assertHelper.verifyRowHeaders(this.Elements.reviewMergeTableRowHeaders, dataTable);
+    await this.assertHelper.verifyColumnHeaders(this.Elements.reviewMergeTableRowHeaders, dataTable);
   }
 
   async clickOnReviewButton(){

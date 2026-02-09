@@ -71,7 +71,7 @@ export default class SearchPage {
         return this.page.locator(`[href*="variantPicker/${formula_number}"]`)
     };
 
-    async getElements() {
+    getElements() {
         return this.Elements;
     };
 
