@@ -44,7 +44,7 @@ Feature: Formula Search Mobile
  
   #Compare not implemented for mobile yet
   @ignore
-  Scenario: I compare formulas
+  Scenario: [T11446] I compare formulas
     And I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
     Then the compare formula modal should be displayed
     And I close the compare formula modal

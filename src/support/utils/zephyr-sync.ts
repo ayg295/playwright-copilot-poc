@@ -64,18 +64,31 @@ const parseFeatureFile = (filePath: string): Feature | null => {
     let name = '';
     let currentScenario: Scenario | null = null;
     const scenarios: Scenario[] = [];
+    const backgroundSteps: string[] = [];
+    let inBackground = false;
 
     for (let i = 0; i < lines.length; i++) {
         const trimmed = lines[i].trim();
         if (trimmed.startsWith('Feature:')) {
             name = trimmed.replace('Feature:', '').trim();
+        } else if (trimmed.startsWith('Background:')) {
+            inBackground = true;
+            // Don't add "Background:" keyword itself - just the steps
         } else if (/^Scenario( Outline)?:/.test(trimmed)) {
+            inBackground = false;
             if (currentScenario) scenarios.push(currentScenario);
             const scenarioName = trimmed.replace(/Scenario( Outline)?:/, '').trim();
             const match = scenarioName.match(ZEPHYR_ID_REGEX);
-            currentScenario = { name: scenarioName, line: i, zephyrId: match?.[0].replace(/[\[\]]/g, '').trim(), steps: [] };
-        } else if (currentScenario && (/^(Given|When|Then|And|But)\s+/.test(trimmed) || trimmed.startsWith('|'))) {
-            currentScenario.steps.push(trimmed);
+            // Each scenario gets a copy of background steps prepended
+            currentScenario = { name: scenarioName, line: i, zephyrId: match?.[0].replace(/[\[\]]/g, '').trim(), steps: [...backgroundSteps] };
+        } else if ((/^(Given|When|Then|And|But)\s+/.test(trimmed) || trimmed.startsWith('|'))) {
+            if (inBackground) {
+                // Collect background steps
+                backgroundSteps.push(trimmed);
+            } else if (currentScenario) {
+                // Add scenario-specific steps
+                currentScenario.steps.push(trimmed);
+            }
         }
     }
     if (currentScenario) scenarios.push(currentScenario);

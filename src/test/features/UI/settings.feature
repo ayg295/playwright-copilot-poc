@@ -40,13 +40,13 @@ Feature: User Settings
     And I click on add button in add application booths dialog
     Then I see "A2" added in application booths list
 
-  Scenario: Disable the Auto Close Batch
+  Scenario: [T11447] Disable the Auto Close Batch
     And I should be seeing "Auto-Close Batch" Heading
     When I "disable" auto close batch
     Then I should see auto close batch is "disabled"
 # Future work to see if the it redirects to enter actuals when disabled
 
-  Scenario: Enable the Auto Close Batch
+  Scenario: [T11448] Enable the Auto Close Batch
     And I should be seeing "Auto-Close Batch" Heading
     When I "enable" auto close batch
     Then I should see auto close batch is "enabled"

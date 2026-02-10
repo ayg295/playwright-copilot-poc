@@ -47,8 +47,8 @@ Feature: Formula Search
     And I select formula number '101958100' from the result
     And I click the variant picker key link
     Then the variant picker key should be displayed
-
   # Formula drawer workflow is changing
+
   @ignore
   Scenario: [T11240] I view the formula flyout
     When I select Formula Result "Detail View"
@@ -56,10 +56,10 @@ Feature: Formula Search
     Then the formula flyout should be displayed
     Then I should see "Color Name: BARCELONA RED MET." on Formula flyout
     And I close the flyout
-  
   #Compare is unavailable during site workflow redesign
+
   @ignore
-  Scenario: I compare formulas
+  Scenario: [T11445] I compare formulas
     When I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
     Then the compare formula modal should be displayed
     And I close the compare formula modal
