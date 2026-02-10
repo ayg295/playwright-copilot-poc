@@ -1,7 +1,6 @@
 {
-    "autoCloseDisabled": [
-        "6977abe3eb4d408dc8302669",
-        [
+    "autoCloseDisabled": {
+        "generalPreferences": [
             {
                 "key": "print_setting1",
                 "value": "Setting 1",
@@ -33,7 +32,7 @@
                     {
                         "id": "5736a74b-850e-474b-81e3-aa7f770a159b",
                         "createDate": "2026-01-28T19:23:19.609Z",
-                        "isActive": false,
+                        "isActive": true,
                         "name": "A1"
                     },
                     {
@@ -76,10 +75,9 @@
                 "type": "string"
             }
         ]
-    ],
-    "autoCloseEnabled": [
-        "6977abe3eb4d408dc8302669",
-        [
+    },
+    "autoCloseEnabled": {
+        "generalPreferences": [
             {
                 "key": "print_setting1",
                 "value": "Setting 1",
@@ -111,7 +109,7 @@
                     {
                         "id": "5736a74b-850e-474b-81e3-aa7f770a159b",
                         "createDate": "2026-01-28T19:23:19.609Z",
-                        "isActive": false,
+                        "isActive": true,
                         "name": "A1"
                     },
                     {
@@ -154,5 +152,5 @@
                 "type": "string"
             }
         ]
-    ]
+    }
 }
