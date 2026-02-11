@@ -168,3 +168,13 @@ Then('The previous model value should not be present in the Model options', asyn
 When('I click on close drawer button', async function ({ newJobDrawerPage }) {
   await newJobDrawerPage.clickOnCloseDrawerButton();
 });
+
+When("I type saved model value in {string} in the Model field", async function ({ newJobDrawerPage }, caseType: string) {
+  expect(this.savedModelValue, "savedModelValue not set").toBeTruthy();
+  await newJobDrawerPage.typeSavedModelValueInCase(String(this.savedModelValue), caseType);
+});
+
+Then("I should get dropdown options containing saved model value", async function ({ newJobDrawerPage }) {
+  expect(this.savedModelValue, "savedModelValue not set").toBeTruthy();
+  await newJobDrawerPage.assertModelDropdownContainsValue(String(this.savedModelValue));
+});

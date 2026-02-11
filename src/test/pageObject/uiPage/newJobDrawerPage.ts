@@ -28,6 +28,7 @@ export default class NewJobDrawerPage {
   
   async verifyMakeDropdownList(characters, expectedOptions) {
     await this.actionHelper.click(this.Elements.make);
+    await this.actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
     await this.actionHelper.type(this.Elements.makeTextbox, characters);
     const optionLocator = this.page.locator('li[role="option"]');
     await optionLocator.first().waitFor({ state: 'visible', timeout: 5000 });
@@ -194,5 +195,56 @@ export default class NewJobDrawerPage {
 
   async isYearWarningMessagePresent(year_warning: string) {
     return await this.assertHelper.isVisible(this.page.getByText(year_warning));
+  }
+
+  async typeInModelField(value: string) {
+    await this.actionHelper.click(this.Elements.model);
+    await this.actionHelper.clearTextIfPresent(this.Elements.modelTextbox);
+    await this.actionHelper.type(this.Elements.modelTextbox, value);
+    const optionLocator = this.page.locator('li[role="option"]');
+    await optionLocator.first().waitFor({ state: "visible", timeout: 5000 });
+  }
+
+  async typeSavedModelValueInCase(savedModelValue: string, caseType: string) {
+    const normalized = caseType.trim().toLowerCase();
+    let typedValue: string;
+
+    switch (normalized) {
+      case "lowercase":
+      case "lower":
+        typedValue = savedModelValue.toLowerCase();
+        break;
+
+      case "uppercase":
+      case "upper":
+        typedValue = savedModelValue.toUpperCase();
+        break;
+
+      case "pascalcase":
+      case "pascal":
+        typedValue = savedModelValue
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
+        break;
+
+      default:
+        throw new Error(`Unsupported caseType: "${caseType}"`);
+    }
+
+    await this.typeInModelField(typedValue);
+  }
+
+  async assertModelDropdownContainsValue(expectedValue: string) {
+    const optionLocator = this.page.locator('li[role="option"]');
+    await optionLocator.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const options = (await optionLocator.allTextContents())
+      .map(t => t.trim())
+      .filter(Boolean);
+
+    expect(options).toContain(expectedValue.trim());
   }
 }

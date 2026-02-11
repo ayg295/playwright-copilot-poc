@@ -5,8 +5,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber | Make    | Year | Assignee     |
-      | White     |  675gyyc | Hyunda  | ty67 | Cody Painter |
+      | ColorCode | RONumber | Make     | Year | Assignee     |
+      | White     |  675gyyc | Hyundai  | ty67 | Cody Painter |
     Then I should see warnings for RONumber "Valid input: Numeric only"
     And I should see warnings for year "Valid input: 4-digit number"
 
@@ -15,12 +15,12 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on add new job button in mobile
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Year | Assignee     |
-      | White     |  675gyyc | Hyunda  | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make     | Year | Assignee     |
+      | White     |  675gyyc | Hyundai  | 2020 | Cody Painter |
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Year | Assignee     |
-      | White     |  4534454 | Hyunda  | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make     | Year | Assignee     |
+      | White     |  4534454 | Hyundai  | 2020 | Cody Painter |
     Then I should see add new job submit button is "Enabled"
 
   @deleteWorkOrder
@@ -28,8 +28,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |
     And I click on add new job submit button
     Then I should see "Job Created!" message
     When I click on my jobs button
@@ -40,8 +40,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | Test Painter |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | Test Painter |
     And I click on add new job submit button
     And I click on my jobs button
     Then I "should not" see new work order created with the given RO number for card view
@@ -51,8 +51,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | (Unassigned) |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | (Unassigned) |
     And I click on add new job submit button
     And I click on other jobs button
     Then I "should" see new work order created with the given RO number for card view
@@ -72,8 +72,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
         | ColorCode | Make    | Model | Year | Assignee     |
         | White     | Hyundai | Venue | 1995 | Cody Painter |
     When I update job details:
-      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Acur | 1980 | Cody Painter |              |       27 | 1234567890 |
+      | ColorCode | Make  | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Acura | 1980 | Cody Painter |              |       27 | 1234567890 |
     And I click on update button
     Then I should see "Job Updated!" message
     When I click on back to dashboard button
@@ -94,8 +94,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |
     And I click on add new job submit button
     And I click on add new job button in mobile
     And I enter the same RO number again
@@ -114,8 +114,8 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on add new job button in mobile
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |              |       27 | AB12345678 |
+      | ColorCode | RONumber   | Make     | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |              |       27 | AB12345678 |
     And I click on add new job submit button
     And I click on my jobs button
     Then I "should" see new work order created with the given RO number for card view
@@ -281,24 +281,24 @@ Feature: Create and Edit Work Order Functionality - Mobile
     When I click on close drawer button
     And I click on add new job button in mobile
     And I enter any random RO number "77363663"
-    And I type "Hyunda" in the Make field and select from dropdown option
+    And I type "Hyundai" in the Make field and select from dropdown option
     Then I should see "Make" field as "Hyundai"
 
   Scenario: [T11303] While Add/Edit work order, Changing make field will reset the model field results
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter any random RO number "773636666"
-    And I type "Aud" in the Make field and select from dropdown option
+    And I type "Audi" in the Make field and select from dropdown option
     And I select first option in the model field
-    And I type "Toyot" in the Make field and select from dropdown option
+    And I type "Toyota" in the Make field and select from dropdown option
     Then The Model selection should be reset
 
   Scenario: [T11304] While Add/Edit work order, Model field gives results based on make field selection
     Given I visit the paintiq home page
     When I click on add new job button in mobile
     And I enter any random RO number "99000123"
-    And I type "Aud" in the Make field and select from dropdown option
+    And I type "Audi" in the Make field and select from dropdown option
     And I select first option in the model field
     And I save the selected model value
-    And I type "Austi" in the Make field and select from dropdown option
+    And I type "Austin" in the Make field and select from dropdown option
     Then The previous model value should not be present in the Model options

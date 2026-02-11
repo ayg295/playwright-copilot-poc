@@ -5,8 +5,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber | Make    | Year | Assignee     |
-      | White     |  675gyyc | Hyunda  | ty67 | Cody Painter |
+      | ColorCode | RONumber | Make     | Year | Assignee     |
+      | White     |  675gyyc | Hyundai  | ty67 | Cody Painter |
     Then I should see warnings for RONumber "Valid input: Numeric only"
     And I should see warnings for year "Valid input: 4-digit number"
 
@@ -15,12 +15,12 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on add new job button in UI
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
-      | ColorCode | RONumber | Make    | Year | Assignee     |
-      | White     |  675gyyc | Hyunda  | 2020 | Cody Painter |
+      | ColorCode | RONumber | Make     | Year | Assignee     |
+      | White     |  675gyyc | Hyundai  | 2020 | Cody Painter |
     Then I should see add new job submit button is "Disabled"
     When I enter new job details:
       | ColorCode | RONumber | Make    | Year | Assignee     |
-      | White     |  4534454 | Hyunda | 2020 | Cody Painter |
+      | White     |  4534454 | Hyundai | 2020 | Cody Painter |
     Then I should see add new job submit button is "Enabled"
 
   @deleteWorkOrder
@@ -29,15 +29,15 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And I save my jobs counts
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |
     And I click on add new job submit button
     Then I should see "Job Created!" message
     When I click on my jobs button
     Then my jobs count should increment by 1
     When I click on table view toggle button
     Then I "should" see new work order created within work order list:
-      | ColorCode | RONumber   | Make    | Year |
+      | ColorCode | RONumber   | Make     | Year |
       | White     | <RONumber> | Hyundai | 1995 |
 
   @deleteWorkOrder
@@ -45,8 +45,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | Test Painter |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | Test Painter |
     And I click on add new job submit button
     And I click on my jobs button
     And I click on table view toggle button
@@ -57,8 +57,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | (Unassigned) |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | (Unassigned) |
     And I click on add new job submit button
     And I click on other jobs button
     And I click on table view toggle button
@@ -92,11 +92,11 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And I click on card view toggle button
     And I click on edit work order card view button
     Then I should see job details auto-populated:
-      | ColorCode | Make    | Model | Year | Assignee     |
-      | White     | Hyundai | Venue | 1995 | Cody Painter |
+      | ColorCode | Make     | Model  | Year | Assignee     |
+      | White     | Hyundai  | Venue | 1995 | Cody Painter |
     When I update job details:
-      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Acur | 1980 | Cody Painter |              |       27 | 1234567890 |
+      | ColorCode | Make  | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Acura | 1980 | Cody Painter |              |       27 | 1234567890 |
     And I click on update button
     Then I should see "Job Updated!" message
     When I click on order details form close button
@@ -113,8 +113,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     And I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make   | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Bentle | 1980 | Cody Painter |              |       27 | 12345678HY |
+      | ColorCode | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Bentley | 1980 | Cody Painter |              |       27 | 12345678HY |
     And I click on update button
     And I click on order details form close button
     And I click on my jobs button
@@ -140,8 +140,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make   | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Bentle | 1980 | (Unassigned) |              |       27 | 12345678TR |
+      | ColorCode | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Bentley | 1980 | (Unassigned) |              |       27 | 12345678TR |
     And I click on update button
     And I click on order details form close button
     And I click on my jobs button
@@ -153,8 +153,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on card view toggle button
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Bentle  | 1980 | Cody Painter |              |       27 | AB12345678 |
+      | ColorCode | Make     | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Bentley  | 1980 | Cody Painter |              |       27 | AB12345678 |
     And I click on update button
     And I click on order details form close button
     And I click on my jobs button
@@ -176,8 +176,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     |
-      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |
+      | ColorCode | RONumber   | Make     | Year | Assignee     |
+      | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |
     And I click on add new job submit button
     And I click on add new job button in UI
     And I enter the same RO number again
@@ -196,8 +196,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on add new job button in UI
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
-      | ColorCode | RONumber   | Make    | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | White     | <RONumber> | Hyunda  | 1995 | Cody Painter |              |       27 | AB12345678 |
+      | ColorCode | RONumber   | Make     | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |              |       27 | AB12345678 |
     And I click on add new job submit button
     And I click on table view toggle button
     Then I "should" see new work order created with the given RO number for table view
@@ -350,8 +350,8 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on add new job button in UI
     And I enter any random RO number "38889888"
     Then I start typing "Hy" alphabet in the Make field and should get dropdown options:
-      | Make    |
-      | Hyundai |
+      | Make     |
+      | Hyundai  |
     When I click on add new job close button
     And I click on my jobs button
     And I click on card view toggle button
@@ -369,24 +369,48 @@ Feature: Create and Edit Work Order Functionality - Chrome Browser
     When I click on add new job close button
     And I click on add new job button in UI
     And I enter any random RO number "77363663"
-    And I type "Hyunda" in the Make field and select from dropdown option
+    And I type "Hyundai" in the Make field and select from dropdown option
     Then I should see "Make" field as "Hyundai"
 
   Scenario: [T11332] While Add/Edit work order, Changing make field will reset the model field results
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter any random RO number "773636666"
-    And I type "Aud" in the Make field and select from dropdown option
+    And I type "Audi" in the Make field and select from dropdown option
     And I select first option in the model field
-    And I type "Toyot" in the Make field and select from dropdown option
+    And I type "Toyota" in the Make field and select from dropdown option
     Then The Model selection should be reset
 
   Scenario: [T11333] While Add/Edit work order, Model field gives results based on make field selection
     Given I visit the paintiq home page
     When I click on add new job button in UI
     And I enter any random RO number "99000123"
-    And I type "Aud" in the Make field and select from dropdown option
+    And I type "Audi" in the Make field and select from dropdown option
     And I select first option in the model field
     And I save the selected model value
-    And I type "Austi" in the Make field and select from dropdown option
+    And I type "Austin" in the Make field and select from dropdown option
     Then The previous model value should not be present in the Model options
+
+  Scenario Outline: [T11410] While Add/Edit work order, Make/Model autocomplete is case-insensitive
+    Given I visit the paintiq home page
+    When  I click on add new job button in UI
+    And   I enter any random RO number "88990011"
+    Then  I start typing "ford" alphabet in the Make field and should get dropdown options:
+          | Make |
+          | Ford |
+    And   I start typing "FORD" alphabet in the Make field and should get dropdown options:
+          | Make |
+          | Ford |
+    And   I start typing "Ford" alphabet in the Make field and should get dropdown options:
+          | Make |
+          | Ford |
+    When  I type "Ford" in the Make field and select from dropdown option
+    And   I select first option in the model field
+    And   I save the selected model value
+    And   I type saved model value in "<case>" in the Model field
+    Then  I should get dropdown options containing saved model value
+    Examples:
+          | case       |
+          | lowercase  |
+          | UPPERCASE  |
+          | PascalCase |

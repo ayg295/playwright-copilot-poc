@@ -7,8 +7,8 @@ Feature: Review & Merge Functionality - Chrome Browser
     When  I save the RO number for the first created WO
     And   I click on add new job button in UI 
     And   I enter new job details:
-          | ColorCode | RONumber   | Make    |  Year | Assignee     |
-          | Red       | <RONumber> | Acur    |  1990 | Cody Painter |
+          | ColorCode | RONumber   | Make     |  Year | Assignee     |
+          | Red       | <RONumber> | Acura    |  1990 | Cody Painter |
     And   I click on add new job submit button
     And   I click on my jobs button
     And   I click on card view toggle button
@@ -31,8 +31,8 @@ Feature: Review & Merge Functionality - Chrome Browser
     When  I save the RO number for the first created WO
     And   I click on add new job button in UI 
     And   I enter new job details:
-          | ColorCode | RONumber   | Make    |  Year | Assignee     |
-          | Red       | <RONumber> | Bentle  |  1990 | Cody Painter |
+          | ColorCode | RONumber   | Make     |  Year | Assignee     |
+          | Red       | <RONumber> | Bentley  |  1990 | Cody Painter |
     And   I click on add new job submit button
     And   I click on my jobs button
     And   I click on card view toggle button
@@ -52,8 +52,8 @@ Feature: Review & Merge Functionality - Chrome Browser
     When  I save the RO number for the first created WO
     And   I click on add new job button in UI 
     And   I enter new job details:
-          | ColorCode | RONumber   | Make    |  Year | Assignee     |
-          | Red       | <RONumber> | Bentle  |  1990 | Cody Painter |
+          | ColorCode | RONumber   | Make     |  Year | Assignee     |
+          | Red       | <RONumber> | Bentley  |  1990 | Cody Painter |
     And   I click on add new job submit button
     And   I click on my jobs button
     And   I click on card view toggle button
