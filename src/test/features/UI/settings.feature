@@ -40,14 +40,26 @@ Feature: User Settings
     And I click on add button in add application booths dialog
     Then I see "A2" added in application booths list
 
-  Scenario: [T11447] Disable the Auto Close Batch
+  Scenario: [T11447] Disable Auto Close Batch
     And I should be seeing "Auto-Close Batch" Heading
     When I "disable" auto close batch
     Then I should see auto close batch is "disabled"
 # Future work to see if the it redirects to enter actuals when disabled
 
-  Scenario: [T11448] Enable the Auto Close Batch
+  Scenario: [T11448] Enable Auto Close Batch
     And I should be seeing "Auto-Close Batch" Heading
     When I "enable" auto close batch
     Then I should see auto close batch is "enabled"
 # Future work to see if actual amounts matching to target amounts on Batch Details when enabled
+
+  Scenario: [T11458] Disable Minimum Ingredient Quantity
+    And I should be seeing "Minimum Ingredient Quantity" Heading
+    When I "disable" minimum ingredient quantity
+    Then I should see minimum ingredient quantity is "disabled"
+# Future work to see no minimum alert on create batch
+
+  Scenario: [T11459] Enable Minimum Ingredient Quantity
+    And I should be seeing "Minimum Ingredient Quantity" Heading
+    When I "enable" minimum ingredient quantity
+    Then I should see minimum ingredient quantity is "enabled"
+# Future work to see to see minimum alert on create batch

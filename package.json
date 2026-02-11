@@ -51,11 +51,11 @@
     "test:qa:local": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @local --grep-invert @ignore",
     "test:dev:local": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @local --grep-invert @ignore",
     "test:qa:local:HEAD": "npm run bddgen && cross-env ENV=qa HEADLESS=false npx playwright test --grep @local --grep-invert @ignore",
-    "test:dev:local:HEAD": "npm run bddgen && cross-env ENV=dev HEADLESS=false npx playwright test --grep @localOpen --grep-invert @ignore",
+    "test:dev:local:HEAD": "npm run bddgen && cross-env ENV=dev HEADLESS=false npx playwright test --grep @local --grep-invert @ignore",
     "test:dev:local:allBrowsers": "npm run bddgen && cross-env ENV=dev DEVICES=all npx playwright test --grep @local --grep-invert @ignore",
 
-    "test:dev:local:open": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @localOpen --grep-invert @ignore --ui",
-    "test:qa:local:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @localOpen --grep-invert @ignore --ui",
+    "test:dev:local:open": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @local --grep-invert @ignore --ui",
+    "test:qa:local:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @local --grep-invert @ignore --ui",
 
     "test:qa:iphone12": "npm run bddgen && cross-env ENV=qa DEVICES=iphone12 npx playwright test --grep @mobile --grep-invert @ignore",
     "test:qa:pixel5": "npm run bddgen && cross-env ENV=qa DEVICES=pixel5 npx playwright test --grep @mobile --grep-invert @ignore",

@@ -60,38 +60,73 @@ const findFeatureFiles = (dir: string): string[] => {
 
 // Parse feature file: extract scenarios with Gherkin steps and data tables
 const parseFeatureFile = (filePath: string): Feature | null => {
+    // Read the entire file and split into lines
     const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
-    let name = '';
-    let currentScenario: Scenario | null = null;
-    const scenarios: Scenario[] = [];
-    const backgroundSteps: string[] = [];
-    let inBackground = false;
+    
+    // Variables to track what we're currently parsing
+    let name = '';                              // Feature name
+    let currentScenario: Scenario | null = null; // Scenario being built
+    const scenarios: Scenario[] = [];            // All scenarios found
+    const backgroundSteps: string[] = [];        // Steps from Background section
+    let inBackground = false;                    // Are we currently inside Background?
 
+    // Loop through every line in the feature file
     for (let i = 0; i < lines.length; i++) {
-        const trimmed = lines[i].trim();
+        const trimmed = lines[i].trim(); // Remove leading/trailing whitespace
+
+        // 1. Found the Feature line - save the feature name
         if (trimmed.startsWith('Feature:')) {
             name = trimmed.replace('Feature:', '').trim();
-        } else if (trimmed.startsWith('Background:')) {
+        } 
+        
+        // 2. Found Background section - start collecting its steps
+        else if (trimmed.startsWith('Background:')) {
             inBackground = true;
-            // Don't add "Background:" keyword itself - just the steps
-        } else if (/^Scenario( Outline)?:/.test(trimmed)) {
-            inBackground = false;
+            // Note: We skip the "Background:" keyword itself, just collect the steps below it
+        } 
+        
+        // 3. Found a new Scenario - save previous scenario and start a new one
+        else if (/^Scenario( Outline)?:/.test(trimmed)) {
+            inBackground = false; // We're out of Background section now
+            
+            // Save the previous scenario if it exists
             if (currentScenario) scenarios.push(currentScenario);
+            
+            // Extract scenario name (remove "Scenario:" or "Scenario Outline:")
             const scenarioName = trimmed.replace(/Scenario( Outline)?:/, '').trim();
+            
+            // Check if scenario already has a Zephyr ID like [T12345]
             const match = scenarioName.match(ZEPHYR_ID_REGEX);
-            // Each scenario gets a copy of background steps prepended
-            currentScenario = { name: scenarioName, line: i, zephyrId: match?.[0].replace(/[\[\]]/g, '').trim(), steps: [...backgroundSteps] };
-        } else if ((/^(Given|When|Then|And|But)\s+/.test(trimmed) || trimmed.startsWith('|'))) {
+            
+            // Create new scenario with:
+            // - name: scenario name
+            // - line: line number in file (for updating later)
+            // - zephyrId: existing ID if found (e.g., "T12345")
+            // - steps: copy of background steps + will add scenario steps below
+            currentScenario = { 
+                name: scenarioName, 
+                line: i, 
+                zephyrId: match?.[0].replace(/[\[\]]/g, '').trim(), 
+                steps: [...backgroundSteps] // Each scenario gets its own copy of background steps
+            };
+        } 
+        
+        // 4. Found a Gherkin step (Given/When/Then/And/But) or data table (|)
+        else if ((/^(Given|When|Then|And|But)\s+/.test(trimmed) || trimmed.startsWith('|'))) {
             if (inBackground) {
-                // Collect background steps
+                // We're in Background section - save step to backgroundSteps array
                 backgroundSteps.push(trimmed);
             } else if (currentScenario) {
-                // Add scenario-specific steps
+                // We're in a Scenario - add step to current scenario's steps
                 currentScenario.steps.push(trimmed);
             }
         }
     }
+    
+    // Don't forget to save the last scenario!
     if (currentScenario) scenarios.push(currentScenario);
+    
+    // Return the parsed feature (or null if no valid feature found)
     return name && scenarios.length ? { path: filePath, name, scenarios } : null;
 };
 

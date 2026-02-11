@@ -88,3 +88,31 @@ Then('I should see auto close batch is {string}', async function ({ assertHelper
         await assertHelper.toBeUnchecked(autoCloseBatchSwitch);
     }
 })
+
+When('I {string} minimum ingredient quantity', async function ({ settingsPage, actionHelper, assertHelper }, toggle: string) {
+    const minimumIngredientQuantitySwitch = settingsPage.getElements().minimumIngredientQuantitySwitch;
+    const shouldEnable = toggle.toLowerCase() === "enable";
+    const isChecked = await assertHelper.isChecked(minimumIngredientQuantitySwitch);
+
+    // Only click if current state doesn't match desired state
+    if (shouldEnable !== isChecked) {
+        await actionHelper.click(minimumIngredientQuantitySwitch);
+    }
+
+    // Verify final state
+    if (shouldEnable) {
+        await assertHelper.toBeChecked(minimumIngredientQuantitySwitch);
+    } else {
+        await assertHelper.toBeUnchecked(minimumIngredientQuantitySwitch);
+    }
+})
+
+Then('I should see minimum ingredient quantity is {string}', async function ({ assertHelper, settingsPage }, status: string) {
+    const isEnabled = status.toLowerCase() === "enabled";
+    const minimumIngredientQuantitySwitch = settingsPage.getElements().minimumIngredientQuantitySwitch;
+    if (isEnabled) {
+        await assertHelper.toBeChecked(minimumIngredientQuantitySwitch);
+    } else {
+        await assertHelper.toBeUnchecked(minimumIngredientQuantitySwitch);
+    }
+})

@@ -25,9 +25,11 @@ export default class SettingsPage {
         secondaryUomInput: this.page.getByRole('combobox', { name: /Secondary UOM/i }), //combobox
         totalUomInput: this.page.getByRole('combobox', { name: /Batch \/ Total UOM/i }), //combobox
         timezoneInput: this.page.getByRole('combobox', { name: /Timezone/i }), //combobox
-        
         //Auto Close Batch
         autoCloseBatchSwitch: this.page.getByRole('switch'), //switch toggle
+
+        //Min Ingredient Quantity
+        minimumIngredientQuantitySwitch: this.page.locator('[data-testid="minimum-ingredient-quantity-switch"]'), //switch toggle
 
         //
         selectUom: (uom: string) => this.page.getByRole('option', { name: uom, exact: true }), //function to select uom option
@@ -46,6 +48,7 @@ export default class SettingsPage {
 
     async clickFormulaBatchTab() {
         await this.actionHelper.click(this.Elements.formulaAndBatchTab);
+        await this.actionHelper.waitForBffResponse('batch/booth', 'POST', 200)
     }
 
     //Selects the UOM from the dropdown.
