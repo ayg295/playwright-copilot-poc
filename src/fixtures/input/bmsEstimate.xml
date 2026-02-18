@@ -9,7 +9,7 @@
             <DocumentVerCode>EM</DocumentVerCode>
             <DocumentVerNum>0</DocumentVerNum>
         </DocumentVer>
-        <DocumentStatus>I</DocumentStatus>
+        <DocumentStatus>{{documentStatus}}</DocumentStatus>
         <CreateDateTime>{{createDateTime}}</CreateDateTime>
         <ReferenceInfo>
             <RepairOrderID>{{repairOrderId}}</RepairOrderID>

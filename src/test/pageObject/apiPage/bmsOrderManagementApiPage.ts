@@ -13,6 +13,7 @@ export type BmsInput = {
   paintHours: number | string;
   vinNum?: string;
   repairOrderId?: string;
+  documentStatus?: 'I' | 'C';
 };
 
 export default class BmsOrderManagementApiPage {
@@ -65,6 +66,7 @@ export default class BmsOrderManagementApiPage {
     const modelName = this.escapeXml(input.modelName);
     const paintHours = this.escapeXml(String(input.paintHours));
     const vinNum = this.escapeXml(String(input.vinNum || '4T1BF32K35U691110'));
+    const documentStatus = this.escapeXml(String(input.documentStatus ?? 'I'));
 
     // Format dates to match working example: "2025-11-01T09:51:52.6340166-05:00"
     const now = new Date();
@@ -91,7 +93,8 @@ export default class BmsOrderManagementApiPage {
       .replace('{{modelYear}}', modelYear)
       .replace('{{makeDesc}}', makeDesc)
       .replace('{{modelName}}', modelName)
-      .replace('{{paintHours}}', paintHours);
+      .replace('{{paintHours}}', paintHours)
+      .replace('{{documentStatus}}', documentStatus);
 
     return { xml, repairOrderId };
   }

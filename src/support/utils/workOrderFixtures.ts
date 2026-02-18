@@ -39,6 +39,7 @@ export type BmsWorkOrderContext = {
             deliveryDateTime?: string;
             paintHours?: string;
             vinNum?: string;
+            documentStatus?: 'I' | 'C';
         };
     };
     updated?: {
@@ -53,6 +54,16 @@ export type BmsWorkOrderContext = {
             deliveryDateTime?: string;
             paintHours?: string;
             vinNum?: string;
+            documentStatus?: 'I' | 'C';
+        };
+    };
+    closed?: {
+        requestXml?: string;
+        status?: number;
+        responseBody?: string;
+        expected?: {
+            repairOrderId?: string;
+            documentStatus?: 'C';
         };
     };
 };
@@ -68,10 +79,11 @@ export async function createBmsWorkOrderContext(
 ): Promise<BmsWorkOrderContext> {
     const shouldCreateOnce = testInfo.tags.includes('@bmsWorkOrder');
     const shouldUpdated = testInfo.tags.includes('@bmsWorkOrderUpdated');
+    const shouldClose = testInfo.tags.includes('@bmsWorkOrderClosed');
 
     const ctx: BmsWorkOrderContext = {};
 
-    if (shouldCreateOnce || shouldUpdated) {
+    if (shouldCreateOnce || shouldUpdated || shouldClose) {
         const RO_MAX_LEN = 6;
         const randomSuffix = String(Math.floor(100 + Math.random() * 900));
         const baseMs = Date.now();
@@ -89,6 +101,7 @@ export async function createBmsWorkOrderContext(
             deliveryDateTime: deliveryDateTimeInitial,
             paintHours: 3,
             vinNum: '4T1BF32K35U691110',
+            documentStatus: 'I',
         };
 
         const initial = await bmsOrderManagementApiPage.sendEstimate(initialInput);
@@ -106,6 +119,7 @@ export async function createBmsWorkOrderContext(
                 deliveryDateTime: initialInput.deliveryDateTime,
                 paintHours: String(initialInput.paintHours),
                 vinNum: String(initialInput.vinNum),
+                documentStatus: initialInput.documentStatus,
             },
         };
 
@@ -118,6 +132,7 @@ export async function createBmsWorkOrderContext(
                 deliveryDateTime: deliveryDateTimeUpdated,
                 paintHours: 16,
                 vinNum: '6Y71BF32I54U69167',
+                documentStatus: 'I',
             };
 
             const updated = await bmsOrderManagementApiPage.sendEstimate(updatedInput);
@@ -135,6 +150,27 @@ export async function createBmsWorkOrderContext(
                     deliveryDateTime: updatedInput.deliveryDateTime,
                     paintHours: String(updatedInput.paintHours),
                     vinNum: String(updatedInput.vinNum),
+                    documentStatus: updatedInput.documentStatus,
+                },
+            };
+        }
+        if (shouldClose) {
+            const closeInput: BmsInput = {
+                ...initialInput,
+                repairOrderId,
+                documentStatus: 'C',
+            };
+
+            const closed = await bmsOrderManagementApiPage.sendEstimate(closeInput);
+            console.log(chalk.magenta(`[BMS Fixture] Closed BMS work order: ${repairOrderId}`));
+
+            ctx.closed = {
+                requestXml: closed.requestXml,
+                status: closed.status,
+                responseBody: closed.bodyText,
+                expected: {
+                    repairOrderId,
+                    documentStatus: 'C',
                 },
             };
         }
@@ -192,7 +228,8 @@ export async function cleanupWorkOrder(
     const roNumber = workOrderContext.updatedRO || 
                     workOrderContext.roNumber ||
                     bmsWorkOrderContext.updated?.expected?.repairOrderId ||
-                    bmsWorkOrderContext.initial?.expected?.repairOrderId;
+                    bmsWorkOrderContext.initial?.expected?.repairOrderId ||
+                    bmsWorkOrderContext.closed?.expected?.repairOrderId;
 
     if (!roNumber) {
         console.log(chalk.red('[Fixture] Cleanup skipped - no RO found'));

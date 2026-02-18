@@ -17,3 +17,7 @@ When('I click on re-open jobs button', async function ({closedWorkOrderPage}) {
   await closedWorkOrderPage.clickOnReOpenJobsButton();
 });
 
+Then('I should not see re-open jobs button for that work order', async function ({ closedWorkOrderPage}) {
+  await closedWorkOrderPage.expectNoReOpenButton();
+});
+

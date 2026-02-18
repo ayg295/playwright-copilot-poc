@@ -302,3 +302,10 @@ Feature: Create and Edit Work Order Functionality - Mobile
     And I save the selected model value
     And I type "Austin" in the Make field and select from dropdown option
     Then The previous model value should not be present in the Model options
+
+  @bmsWorkOrderClosed @deleteWorkOrder
+  Scenario: [T11471] User try to reopen work order which is closed in BMS
+    Given I visit the paintiq home page
+    When  I click on closed jobs button
+    And   I open the card view layout and wait for order details
+    Then  I should not see re-open jobs button for that work order

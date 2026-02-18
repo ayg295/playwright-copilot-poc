@@ -283,18 +283,50 @@ export const test = base.extend<Fixtures>({
     },
 
     // BMS Work Order Context: Auto-creates/deletes based on @bmsWorkOrder/@bmsWorkOrderUpdated/@deleteWorkOrder tags
-    bmsWorkOrderContext: async ({ bmsOrderManagementApiPage, orderManagementApiPage }, use, testInfo) => {
+    bmsWorkOrderContext: [async ({ request, apiHelper }, use, testInfo) => {
+        const tags = Array.from(testInfo.tags ?? []);
+        const isBms =
+        tags.includes('@bmsWorkOrder') ||
+        tags.includes('@bmsWorkOrderUpdated') ||
+        tags.includes('@bmsWorkOrderClosed');
+
+        if (!isBms) {
+            await use({});
+            return;
+        }
+        const bmsOrderManagementApiPage = new BmsOrderManagementApiPage(request);
         const bmsWorkOrderContext = await createBmsWorkOrderContext(bmsOrderManagementApiPage, testInfo);
+
         await use(bmsWorkOrderContext);
-        await cleanupWorkOrder(orderManagementApiPage, {}, bmsWorkOrderContext, testInfo);
+
+        if (tags.includes('@deleteWorkOrder')) {
+            const orderManagementApiPage = new OrderManagementApiPage(request, apiHelper);
+            await cleanupWorkOrder(orderManagementApiPage, {}, bmsWorkOrderContext, testInfo);
+        }
     },
+  { auto: true },
+],
 
     // Work Order Context: Auto-creates/deletes based on @createWorkOrder/@deleteWorkOrder tags
-    workOrderContext: async ({ orderManagementApiPage }, use, testInfo) => {
-        const workOrderContext = await setupWorkOrderContext(orderManagementApiPage, testInfo);
+    workOrderContext: [async ({ request, apiHelper }, use, testInfo) => {
+        const tags = Array.from(testInfo.tags ?? []);
+        const shouldCreate = tags.includes('@createWorkOrder');
+        const shouldDelete = tags.includes('@deleteWorkOrder');
+
+        if (!shouldCreate && !shouldDelete) {
+            await use({});
+            return;
+        }
+
+        const orderManagementApiPage = new OrderManagementApiPage(request, apiHelper);
+        const workOrderContext = shouldCreate? await setupWorkOrderContext(orderManagementApiPage, testInfo): {};
         await use(workOrderContext);
-        await cleanupWorkOrder(orderManagementApiPage, workOrderContext, {}, testInfo);
+        if (shouldDelete) {
+            await cleanupWorkOrder(orderManagementApiPage, workOrderContext, {}, testInfo);
+        }
     },
+  { auto: true },
+],
 });
 
 // Export BDD step definition helpers

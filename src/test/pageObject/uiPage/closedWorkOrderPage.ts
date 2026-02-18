@@ -63,4 +63,8 @@ export default class ClosedWorkOrderPage {
     await this.actionHelper.waitForSelector(this.Elements.reOpenJobsButton);
     await this.actionHelper.click(this.Elements.reOpenJobsButton);
   }
+
+  async expectNoReOpenButton(){
+    await expect(this.Elements.reOpenJobsButton).toBeHidden();
+  }
 }
