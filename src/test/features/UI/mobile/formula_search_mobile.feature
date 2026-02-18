@@ -34,18 +34,15 @@ Feature: Formula Search Mobile
     And I click the variant picker key link
     Then the mobile variant picker key should be displayed
 
-  #Formula drawer workflow is changing
-  @ignore
-  Scenario: [T11279] I view the formula flyout
+  Scenario: [T11279] I view the formula drawer
     When I select formula number '101958100' from the result
-    Then the formula flyout should be displayed
-    Then I should see "Color Name: BARCELONA RED MET." on Formula flyout
-    And I close the flyout
- 
+    When I select the "Field-A" variant tile
+    Then the formula drawer should be displayed
+    And I should see "Color Name: BARCELONA RED MET.-F" on formula drawer
   #Compare not implemented for mobile yet
   @ignore
   Scenario: [T11446] I compare formulas
-    And I compare the formulas "BARCELONA RED MET." "BARCELONA RED MET.-1"
+    And I compare the formulas "BARCELONA RED MET." and "BARCELONA RED MET.-1"
     Then the compare formula modal should be displayed
     And I close the compare formula modal
 

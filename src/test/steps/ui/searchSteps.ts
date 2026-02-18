@@ -13,16 +13,20 @@ When('I select formula number {string} from the result', async function ({ searc
     await searchPage.selectDetailsByFormulaNumber(formula_number);
 });
 
-Then('the formula flyout should be displayed', async function ({ searchPage, assertHelper }) {
-    // The following assertion checks for the presence of the Formula Details flyout container
+When('I select the {string} variant tile', async function ({ searchPage }, variant_name) {
+    await searchPage.selectDetailsByVariantName(variant_name);
+});
+
+Then('the formula drawer should be displayed', async function ({ searchPage, assertHelper }) {
+    // The following assertion checks for the presence of the Formula Details drawer container
     await assertHelper.toBeVisible((searchPage.getElements()).ingredientList);
 });
 
-Then('I should see {string} on Formula flyout', async function ({ searchPage, assertHelper }, color_name) {
-    await assertHelper.toHaveText((searchPage.getElements()).colorNameTitle, color_name);
+Then('I should see {string} on formula drawer', async function ({ searchPage, assertHelper }, color_name) {
+    await assertHelper.toBeVisible(await searchPage.headingName(color_name));
 });
 
-When('I close the flyout', async function ({ searchPage, actionHelper }) {
+When('I close the drawer', async function ({ searchPage, actionHelper }) {
     await actionHelper.click((searchPage.getElements()).closeFlyoutButton);
 });
 
@@ -34,14 +38,10 @@ When('I compare the first two formulas', async function ({ searchPage }) {
     await searchPage.compareFirstTwoFormulas();
 });
 
-When('I compare the formulas {string} {string}', async function ({ searchPage }, color_name1, color_name2) {
-    await searchPage.selectCheckboxByColorName(color_name1);
-    await searchPage.selectCheckboxByColorName(color_name2);
+When('I compare the formulas {string} and {string}', async function ({ searchPage }, variant_name1, variant_name2) {
+    await searchPage.selectCheckboxByVariantName(variant_name1);
+    await searchPage.selectCheckboxByVariantName(variant_name2);
     await searchPage.selectCompare();
-});
-
-When('I select checkbox for {string} formula', async function ({ searchPage }, color_name) {
-    await searchPage.selectCheckboxByColorName(color_name);
 });
 
 When('I select compare formula', async function ({ searchPage }) {

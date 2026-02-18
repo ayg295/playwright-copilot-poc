@@ -22,7 +22,7 @@ export default class SearchPage {
         unattachRepairOrderButton: this.page.getByRole('button', { name: /Yes, Remove RO #/i }), //button
         closeFlyoutButton: this.page.locator('[type="button"][name="close"]'), //locator
         closeCompareButton: this.page.locator('[type="button"][aria-label="close"]'), //locator
-        compareButton: this.page.getByRole('button', { name: /Compare/i }), //button
+        compareButton: this.page.getByRole('button', { name: /Compare 2\/2/i }), //button
         searchButton: this.page.getByRole('button', { name: /Search/i }), //button
         mixABatchButton: this.page.locator('[aria-label="mix-a-batch"]'),
         detailViewButton: this.page.locator('[class="MuiBox-root mui-cx1x0w"]'),//'[class*=MuiSvgIcon-colorDisabled]',
@@ -58,7 +58,7 @@ export default class SearchPage {
         formulaVariantTiles: this.page.locator('[href*="variantPicker"]'), //The full set of variant tile results
         ingredientTable: this.page.locator('[class="gcp-ingredient-table"]'), //locator
         variantPicker: this.page.locator('[class*="variantPicker_variantPageContainer"]'), //locator
-        
+        numberBadge: this.page.getByTestId('number-badge-outer')
     };
 
     // container element for all variant tile results
@@ -66,9 +66,14 @@ export default class SearchPage {
         return this.page.locator('[class*="MuiBox-root"]').filter({ has: this.Elements.formulaVariantTiles });
     };
 
-    //A single variant tile result for specified formula number
+    // To select a variant tile based on its formula number
     async formulaVariantTile(formula_number) {
         return this.page.locator(`[href*="variantPicker/${formula_number}"]`)
+    };
+
+    // To select any heading based on its readable name
+    async headingName(heading_name) {
+        return this.page.getByRole('heading', { name: `${heading_name}` })
     };
 
     getElements() {
@@ -86,9 +91,12 @@ export default class SearchPage {
         await this.actionHelper.customWait(2)
     };
 
-    async selectCheckboxByColorName(color_name) {
-        const rowIndex = await this.actionHelper.getRowIndexOfAnyObj(this.Elements.colorName, color_name);
-        await this.actionHelper.check(this.Elements.compareCheckboxes, rowIndex);
+    async selectCheckboxByVariantName(variant_name) {
+        // We do not prefer xpath, but for now the containing variant card has no readable name
+        await this.actionHelper.check((await this.headingName(variant_name))
+            .locator('xpath=..')
+            .locator('xpath=..')
+            .getByRole('checkbox'));
     };
 
     async selectCompare() {
@@ -125,7 +133,7 @@ export default class SearchPage {
 
     async selectDetailsByFormulaNumber(formula_number) {
         (await this.formulaVariantTile(formula_number)).click()
-        await this.actionHelper.waitForSelector(this.Elements.variantPicker, 30000);
+        await this.actionHelper.waitForSelector(this.Elements.numberBadge, 30000);
         // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
         // await this.page.waitForResponse(response =>
         //   response.url().includes("/formulas/") &&
@@ -133,6 +141,11 @@ export default class SearchPage {
         //   response.status() === 200,
         //   { timeout: 15000 }
         // );
+    };
+
+    async selectDetailsByVariantName(variant_name) {
+        (await this.headingName(variant_name)).click()
+        await this.actionHelper.waitForSelector(this.Elements.ingredientList, 30000);
     };
 
     async formulaResultTable(data_table: DataTable) {
