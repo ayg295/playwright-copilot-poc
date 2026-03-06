@@ -4,12 +4,17 @@
         "target": "es2020",
         // Specify module code generation
         "module": "commonjs",
+        // Specify module resolution strategy
+        "moduleResolution": "node",
         // Skip type checking of declaration files
         "skipLibCheck": true,
         // Ensure file name casing consistency
         "forceConsistentCasingInFileNames": true,
         // Include standard library files
-        "lib": ["es2020", "dom"],
+        "lib": [
+            "es2020",
+            "dom"
+        ],
         // Do not emit output files
         "noEmit": true,
         // Allow importing JSON modules
@@ -17,10 +22,20 @@
         // Enable compatibility with CommonJS modules
         "esModuleInterop": true,
         // Include type definitions for Node.js and Playwright Test
-        "types": ["node", "@playwright/test"]
+        "types": [
+            "node",
+            "@playwright/test"
+        ]
     },
     // Include all TypeScript files in the project
-    "include": ["**/*.ts"],
+    "include": [
+        "src/**/*.ts",
+        "global.d.ts",
+        ".features-gen/**/*.ts"
+    ],
     // Exclude node_modules directory
-    "exclude": ["node_modules"]
+    "exclude": [
+        "node_modules",
+        "src/archive/**/*"
+    ]
 }

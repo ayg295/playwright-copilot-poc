@@ -7,5 +7,10 @@ src/archive
 src/test/features/API/api_management.feature
 .features-gen
 docs
+a11y-reports
 # Environment files with secrets
 src/env/.env.local
+playwright/.auth
+# pnpm
+.pnpm-store/
+pnpm-debug.log*
