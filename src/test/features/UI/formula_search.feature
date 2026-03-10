@@ -49,21 +49,21 @@ Feature: Formula Search
       | Ultra 9K® Waterborne Refinish System | BEIGE MICA MET.-2 | Toyota | VARIANT 1 |          1 |
 
   Scenario: [T11378] I view the variant picker
-    And I select formula number '101958100' from the result
+    And I select formula color 'BARCELONA RED MET.' from the result
     Then the variant picker should be displayed
 
   Scenario: [T11379] I view the variant picker key
-    And I select formula number '101958100' from the result
+    And I select formula color 'BARCELONA RED MET.' from the result
     And I click the variant picker key link
     Then the variant picker key should be displayed
 
   Scenario: [T11240] I view the formula drawer
-    Given I select formula number '101958100' from the result
-    When I select the "Field-A" variant tile
+    Given I select formula color 'BARCELONA RED MET.' from the result
+    When I select the "Field C" variant tile
     Then the formula drawer should be displayed
     And I should see "Color Name: BARCELONA RED MET.-F" on formula drawer
 
   Scenario: [T11445] I compare formulas
-    Given I select formula number '101958100' from the result
-    When I compare the formulas "Variant 2" and "Standard"
+    Given I select formula color 'BARCELONA RED MET.' from the result
+    When I compare the formulas "Variant 1" and "Standard"
     Then the compare formula modal should be displayed

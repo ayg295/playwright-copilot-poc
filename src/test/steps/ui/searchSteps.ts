@@ -2,7 +2,7 @@ import { Then, When } from "../../../support/utils/fixtures";
 
 
 Then('I search for {string}', async function ({ searchPage }, search_text) {
-    await searchPage.searchFormulaByText(search_text);
+    await searchPage.enterAndSearchByColorCode(search_text);
 });
 
 Then('the formula results should be displayed', async function ({ searchPage }, data) {
@@ -13,13 +13,17 @@ When('I select formula number {string} from the result', async function ({ searc
     await searchPage.selectDetailsByFormulaNumber(formula_number);
 });
 
+When('I select formula color {string} from the result', async function ({ searchPage }, color_name) {
+    await searchPage.selectGroupByColorName(color_name);
+});
+
 When('I select the {string} variant tile', async function ({ searchPage }, variant_name) {
     await searchPage.selectDetailsByVariantName(variant_name);
 });
 
 Then('the formula drawer should be displayed', async function ({ searchPage, assertHelper }) {
     // The following assertion checks for the presence of the Formula Details drawer container
-    await assertHelper.toBeVisible((searchPage.getElements()).ingredientList);
+    await assertHelper.toBeVisible(searchPage.mixABatchButton);
 });
 
 Then('I should see {string} on formula drawer', async function ({ searchPage, assertHelper }, color_name) {
@@ -27,11 +31,11 @@ Then('I should see {string} on formula drawer', async function ({ searchPage, as
 });
 
 When('I close the drawer', async function ({ searchPage, actionHelper }) {
-    await actionHelper.click((searchPage.getElements()).closeFlyoutButton);
+    await actionHelper.click(searchPage.closeFlyoutButton);
 });
 
 When('I close the compare formula modal', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((searchPage.getElements()).closeCompareButton);
+    await actionHelper.click(searchPage.closeCompareButton);
 });
 
 When('I compare the first two formulas', async function ({ searchPage }) {
@@ -53,8 +57,8 @@ Then('I click on {string} {string} for batch', async function ({ actionHelper, c
 });
 
 Then('the compare formula modal should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((searchPage.getElements()).ingredientList, 0, 30000);
-    await assertHelper.toBeVisible((searchPage.getElements()).ingredientList, 1);
+    await assertHelper.toBeVisible(searchPage.mixABatchButton, 0, 30000);
+    await assertHelper.toBeVisible(searchPage.mixABatchButton, 1);
 });
 
 When('I add the repair order {string} from the header', async function ({ searchPage }, repair_order) {
@@ -62,27 +66,27 @@ When('I add the repair order {string} from the header', async function ({ search
 });
 
 Then('I select Mix Batch button on first formula', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((searchPage.getElements()).mixABatchButton, 0);
+    await actionHelper.click(searchPage.mixABatchButton, 0);
 });
 
 Then('I select Formula Result {string}', async function ({ actionHelper, searchPage }, viewType) {
     if (viewType === 'Tile View') {
-        await actionHelper.click((searchPage.getElements()).tileViewButton);
+        await actionHelper.click(searchPage.tileViewButton);
     } else if (viewType === 'Detail View') {
-        await actionHelper.click((searchPage.getElements()).detailViewButton);
+        await actionHelper.click(searchPage.detailViewButton);
     }
 });
 
 Then('the tile view should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((searchPage.getElements()).formulaTile);
+    await assertHelper.toBeVisible(searchPage.formulaTile);
 });
 
 Then('I should see {string} in the repair order header', async function ({ assertHelper, searchPage }, order_text) {
-    await assertHelper.containsText((searchPage.getElements()).repairOrderTitle, order_text)
+    await assertHelper.containsText(searchPage.repairOrderTitle, order_text)
 });
 
 Then('I should see {string} in the mobile repair order header', async function ({ assertHelper, searchPage }, order_text) {
-    await assertHelper.containsText((searchPage.getElements()).repairOrderTitleMobile, order_text)
+    await assertHelper.containsText(searchPage.repairOrderTitleMobile, order_text)
 });
 
 Then('I remove the repair order', async function ({ searchPage }) {
@@ -90,7 +94,7 @@ Then('I remove the repair order', async function ({ searchPage }) {
 });
 
 When("I click Add to Favorites", async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((searchPage.getElements()).addFavoriteButton);
+    await actionHelper.click(searchPage.addFavoriteButton);
 });
 
 When('I add the favorite with the following details', async function ({ searchPage }, data) {
@@ -115,21 +119,21 @@ Then('there should be {int} formula tiles present in the results', async functio
 });
 
 Then('the search button should be disabled', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeDisabled((searchPage.getElements()).searchButton);
+    await assertHelper.toBeDisabled(searchPage.searchButton);
 });
 
 Then('the variant picker should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((searchPage.getElements()).variantPicker);
+    await assertHelper.toBeVisible(searchPage.numberBadge);
 });
 
 Then('the variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((searchPage.getElements()).variantKeyDialog);
+    await assertHelper.toBeVisible(searchPage.variantKeyDialog);
 });
 
 Then('the mobile variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible((searchPage.getElements()).variantKeyDialogMobile);
+    await assertHelper.toBeVisible(searchPage.variantKeyDialogMobile);
 });
 
 When('I click the variant picker key link', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click((searchPage.getElements()).variantKeyButton);
+    await actionHelper.click(searchPage.variantKeyButton);
 });

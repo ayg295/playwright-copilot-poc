@@ -1,4 +1,4 @@
-import { expect } from "playwright/test";
+import { expect } from "@playwright/test";
 import { Then, When } from "../../../support/utils/fixtures";
 
 When('I click on add new job submit button', async function ({ newJobDrawerPage }) {

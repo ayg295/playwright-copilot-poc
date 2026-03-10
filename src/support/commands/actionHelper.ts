@@ -193,16 +193,16 @@ export default class ActionHelper {
     }
 
     /** Returns row index of cell matching value. */
-    async getRowIndexOfAnyObj(selector: Locator, obj: string, timeout = 20000): Promise<number> {
-        const count = await selector.count();
-        for (let i = 0; i < count; i++) {
-            const cellText = await selector.nth(i).innerText({ timeout });
-            if (cellText === obj) {
-                console.log('[AUT]', `Found matching cell at row ${i}: ${obj}`);
-                return i;
-            }
+    async getRowIndexOfAnyObj(selector: Locator, obj: string): Promise<number> {
+        await selector.first().waitFor({ state: 'visible' });
+        const index = await selector.evaluateAll((cells, targetText) => {
+            return cells.findIndex(cell => (cell as HTMLElement).innerText.trim() === targetText);
+        }, obj);
+        if (index === -1) {
+            throw new Error(`[AUT] Object '${obj}' not found in the table.`);
         }
-        throw new Error(`Object '${obj}' not found in the table.`);
+        console.log(`[AUT] Found matching cell at row ${index}: ${obj}`);
+        return index;
     }
 
     /** Verifies object is NOT present in column. */

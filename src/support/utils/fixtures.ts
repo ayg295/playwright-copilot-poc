@@ -236,8 +236,8 @@ export const test = base.extend<Fixtures>({
         await use(newJobDrawerPage);
     },
 
-    searchPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const searchPage = new SearchPage(page, actionHelper, assertHelper);
+    searchPage: async ({ context, page, actionHelper }, use) => {
+        const searchPage = new SearchPage(page, actionHelper);
         (searchPage as any).context = context;
         await use(searchPage);
     },
