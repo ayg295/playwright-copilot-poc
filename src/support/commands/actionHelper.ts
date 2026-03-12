@@ -196,7 +196,11 @@ export default class ActionHelper {
     async getRowIndexOfAnyObj(selector: Locator, obj: string): Promise<number> {
         await selector.first().waitFor({ state: 'visible' });
         const index = await selector.evaluateAll((cells, targetText) => {
-            return cells.findIndex(cell => (cell as HTMLElement).innerText.trim() === targetText);
+            return cells.findIndex(cell => {
+                // .textContent handles hidden text; replace(/\u00a0/g, ' ') handles &nbsp;
+                const cleanCellText = (cell.textContent || '').replace(/\u00a0/g, ' ').trim();
+                return cleanCellText === targetText;
+            });
         }, obj);
         if (index === -1) {
             throw new Error(`[AUT] Object '${obj}' not found in the table.`);

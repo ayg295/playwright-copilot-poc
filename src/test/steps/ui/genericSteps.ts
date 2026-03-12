@@ -1,46 +1,47 @@
+import { expect } from "@playwright/test";
 import { Given, Then, When } from "../../../support/utils/fixtures";
 
-Then('I am on {string} page', async function ({ assertHelper, actionHelper }, page_name) {
-  await assertHelper.toHaveTitle(page_name);
-  await actionHelper.waitforLoadPage();
+Then('I am on {string} page', async function ({ page }, page_name) {
+  await page.waitForLoadState('load');
+  await expect(page).toHaveTitle(page_name);
 });
 
-Then('the url contains {string}', async function ({ assertHelper }, url: string) {
-  await assertHelper.toContainURL(url)
+Then('the url contains {string}', async function ({ page }, url: string) {
+  await page.waitForLoadState('load');
+  expect(page.url()).toContain(url)
 })
 
-Then('I should be seeing {string} Heading', async function ({ page, assertHelper, actionHelper }, message) {
-  await actionHelper.waitforLoadPage()
-  await assertHelper.toHaveText(page.getByRole('heading', { name: message }), message)
+Then('I should be seeing {string} Heading', async function ({ page }, message) {
+  await page.waitForLoadState('load');
+  await expect(page.getByRole('heading', { name: message })).toHaveText(message);
 })
 
-Given('I force wait for {int} ms', async function ({ actionHelper }, int: number) {
-  await actionHelper.customWait(int)
-  await actionHelper.waitforLoadPage()
+Given('I wait for {int} seconds', async function ({ page }, seconds: number) {
+  await page.waitForTimeout(seconds * 1000);
 })
 
-Given('I wait for the page to be loaded', async function ({ actionHelper }) {
-  await actionHelper.waitforLoadPage()
+Given('I wait for the page to be loaded', async function ({ page }) {
+  await page.waitForLoadState('load');
 })
 
-Then('I refresh browser', async function ({ actionHelper }) {
-  await actionHelper.reloadPage()
-  await actionHelper.waitforLoadPage()
+Then('I refresh browser', async function ({ page }) {
+  await page.reload();
+  await page.waitForLoadState('load');
 })
 
-Then('I press {string} key', async function ({ actionHelper }, press: string) {
-  await actionHelper.pressKeyboard(press)
-  await actionHelper.waitforLoadPage()
+Then('I press {string} key', async function ({ page }, key: string) {
+  await page.keyboard.press(key);
+  await page.waitForLoadState('load');
 })
 
 Then('I close any new tabs', async function ({ actionHelper }) {
   await actionHelper.closeExtraTabs();
 })
 
-Then('I navigate to {string}', async function ({ actionHelper }, url) {
+When('I navigate to {string}', async function ({ page }, url) {
   const toUrl = process.env[url];
-  await actionHelper.navigateTo(toUrl);
-  await actionHelper.waitforLoadPage();
+  await page.goto(toUrl);
+  await page.waitForLoadState('load');
 })
 
 When('I download the file using locator {string}', async function ({ actionHelper }, locator) {
@@ -58,4 +59,13 @@ Then('I should be seeing following results Columns', async function ({ assertHel
 When('I click the {string} icon on the sidebar', async function ({ sharedPage }, icon_name) {
   await sharedPage.clickSidebarIcon(icon_name);
   //ex:sidebarFavoritesButton
+})
+
+Then('I verify {string} button to be exist {string}', async function ({ page }, button: string, status: string) {
+  const isExist = status.toLowerCase() === "true";
+  if (isExist) {
+    await expect(page.getByRole('button', { name: button })).toBeVisible();
+  } else {
+    await expect(page.getByRole('button', { name: button })).not.toBeVisible();
+  }
 })

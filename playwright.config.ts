@@ -98,6 +98,7 @@ export default defineConfig({
   ],
   globalSetup: require.resolve('./src/support/utils/globalSetup.ts'), // Global setup script for login and storage state
   use: {
+    baseURL: process.env.BASEURL,
     headless,
     screenshot: 'on',
     trace: 'on',

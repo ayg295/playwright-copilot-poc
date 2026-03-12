@@ -1,6 +1,13 @@
 @noSSlogin
 Feature: Login Functionality - Chrome Browser
 
+  Scenario: [T11216] Shared User Menu Options and Logout
+    Given I click the "Search" icon on the sidebar
+    When I click on Cody Painter user icon on right corner side
+    Then I should see user menu options are My Profile, Support, Language, Logout
+    #When I click on logout button
+    #Then I am on 'Painter Hub' page
+
   Scenario: [T11242] User enters valid credentials
     Given I am on the Painters Hub login page
     When I enter the username "CodyUser" and password "CodyPass"

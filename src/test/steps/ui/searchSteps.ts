@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { Then, When } from "../../../support/utils/fixtures";
 
 
@@ -21,21 +22,20 @@ When('I select the {string} variant tile', async function ({ searchPage }, varia
     await searchPage.selectDetailsByVariantName(variant_name);
 });
 
-Then('the formula drawer should be displayed', async function ({ searchPage, assertHelper }) {
-    // The following assertion checks for the presence of the Formula Details drawer container
-    await assertHelper.toBeVisible(searchPage.mixABatchButton);
+Then('the formula drawer should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.mixABatchButton).toBeVisible();
 });
 
-Then('I should see {string} on formula drawer', async function ({ searchPage, assertHelper }, color_name) {
-    await assertHelper.toBeVisible(await searchPage.headingName(color_name));
+Then('I should see {string} on formula drawer', async function ({ searchPage }, color_name) {
+    await expect(searchPage.headingName(color_name)).toBeVisible();
 });
 
-When('I close the drawer', async function ({ searchPage, actionHelper }) {
-    await actionHelper.click(searchPage.closeFlyoutButton);
+When('I close the drawer', async function ({ searchPage }) {
+    await searchPage.closeFlyoutButton.click();
 });
 
-When('I close the compare formula modal', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click(searchPage.closeCompareButton);
+When('I close the compare formula modal', async function ({ searchPage }) {
+    await searchPage.closeCompareButton.click();
 });
 
 When('I compare the first two formulas', async function ({ searchPage }) {
@@ -52,62 +52,59 @@ When('I select compare formula', async function ({ searchPage }) {
     await searchPage.selectCompare();
 });
 
-Then('I click on {string} {string} for batch', async function ({ actionHelper, createBatchPage }, button, role) {
-    await actionHelper.click(role, createBatchPage.getElements()[button]);
-});
 
-Then('the compare formula modal should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible(searchPage.mixABatchButton, 0, 30000);
-    await assertHelper.toBeVisible(searchPage.mixABatchButton, 1);
+Then('the compare formula modal should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.mixABatchButton.nth(0)).toBeVisible();
+    await expect(searchPage.mixABatchButton.nth(1)).toBeVisible();
 });
 
 When('I add the repair order {string} from the header', async function ({ searchPage }, repair_order) {
     await searchPage.addRepairOrder(repair_order);
 });
 
-Then('I select Mix Batch button on first formula', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click(searchPage.mixABatchButton, 0);
+Then('I select Mix Batch button on first formula', async function ({ searchPage }) {
+    await searchPage.mixABatchButton.nth(0).click();
 });
 
-Then('I select Formula Result {string}', async function ({ actionHelper, searchPage }, viewType) {
+Then('I select Formula Result {string}', async function ({ searchPage }, viewType) {
     if (viewType === 'Tile View') {
-        await actionHelper.click(searchPage.tileViewButton);
+        await searchPage.tileViewButton.click();
     } else if (viewType === 'Detail View') {
-        await actionHelper.click(searchPage.detailViewButton);
+        await searchPage.detailViewButton.click();
     }
 });
 
-Then('the tile view should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible(searchPage.formulaTile);
+Then('the tile view should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.formulaTile.first()).toBeVisible();
 });
 
-Then('I should see {string} in the repair order header', async function ({ assertHelper, searchPage }, order_text) {
-    await assertHelper.containsText(searchPage.repairOrderTitle, order_text)
+Then('I should see {string} in the repair order header', async function ({ searchPage }, order_text) {
+    await expect(searchPage.repairOrderTitle).toContainText(order_text);
 });
 
-Then('I should see {string} in the mobile repair order header', async function ({ assertHelper, searchPage }, order_text) {
-    await assertHelper.containsText(searchPage.repairOrderTitleMobile, order_text)
+Then('I should see {string} in the mobile repair order header', async function ({ searchPage }, order_text) {
+    await expect(searchPage.repairOrderTitleMobile).toContainText(order_text);
 });
 
 Then('I remove the repair order', async function ({ searchPage }) {
     await searchPage.removeRepairOrder();
 });
 
-When("I click Add to Favorites", async function ({ actionHelper, searchPage }) {
-    await actionHelper.click(searchPage.addFavoriteButton);
+When("I click Add to Favorites", async function ({ searchPage }) {
+    await searchPage.addFavoriteButton.click();
 });
 
 When('I add the favorite with the following details', async function ({ searchPage }, data) {
     await searchPage.addFavorite(data);
 });
 
-Then('the favorite should be successfully added', async function ({ assertHelper, page }) {
-    await assertHelper.isVisible(page.getByText('Saved to Favorites!'));
+Then('the favorite should be successfully added', async function ({ page }) {
+    await expect(page.getByText('Saved to Favorites!')).toBeVisible();
 });
 
-When('I click the See All Favorites button', async function ({ assertHelper, actionHelper, searchPage, page }) {
-    await assertHelper.isVisible(page.getByRole('button', { name: 'SEE ALL FAVORITES' }));
-    await actionHelper.click(page.getByRole('button', { name: 'SEE ALL FAVORITES' }));
+When('I click the See All Favorites button', async function ({ page }) {
+    await expect(page.getByRole('button', { name: 'SEE ALL FAVORITES' })).toBeVisible();
+    await page.getByRole('button', { name: 'SEE ALL FAVORITES' }).click();
 });
 
 When('I select filter {string} with value {string}', async function ({ searchPage }, filter, value) {
@@ -118,22 +115,22 @@ Then('there should be {int} formula tiles present in the results', async functio
     await searchPage.validateTileCount(expected_count);
 });
 
-Then('the search button should be disabled', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeDisabled(searchPage.searchButton);
+Then('the search button should be disabled', async function ({ searchPage }) {
+    await expect(searchPage.searchButton).toBeDisabled();
 });
 
-Then('the variant picker should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible(searchPage.numberBadge);
+Then('the variant picker should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.numberBadge.first()).toBeVisible();
 });
 
-Then('the variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible(searchPage.variantKeyDialog);
+Then('the variant picker key should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.variantKeyDialog).toBeVisible();
 });
 
-Then('the mobile variant picker key should be displayed', async function ({ assertHelper, searchPage }) {
-    await assertHelper.toBeVisible(searchPage.variantKeyDialogMobile);
+Then('the mobile variant picker key should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.variantKeyDialogMobile).toBeVisible();
 });
 
-When('I click the variant picker key link', async function ({ actionHelper, searchPage }) {
-    await actionHelper.click(searchPage.variantKeyButton);
+When('I click the variant picker key link', async function ({ searchPage }) {
+    await searchPage.variantKeyButton.click();
 });

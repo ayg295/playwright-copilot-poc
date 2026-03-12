@@ -7,9 +7,9 @@
  * - Can update test scripts for existing test cases
  *
  * Usage:
- *   npm run zephyr:sync              # Create test cases in Zephyr
- *   npm run zephyr:sync:dry          # Dry-run (no API calls)
- *   npm run zephyr:update-scripts    # Update BDD scripts for existing test cases
+ *   "zephyr:sync": "pnpm exec ts-node src/support/utils/zephyr-sync.ts",  # Create test cases in Zephyr
+ *   "zephyr:sync:dry": "pnpm exec ts-node src/support/utils/zephyr-sync.ts --dry-run", # Dry-run (no API calls)
+ *   "zephyr:update-scripts": "pnpm exec ts-node src/support/utils/zephyr-sync.ts --update-scripts",  # Update BDD scripts for existing test cases
  *
  * To strip all [T#####] IDs from feature files (PowerShell):
  *   Get-ChildItem -Path "src\test\features" -Recurse -Filter "*.feature" | ForEach-Object { (Get-Content $_.FullName -Raw) -replace '\[T\d+\]\s*', '' | Set-Content $_.FullName -NoNewline }
@@ -62,7 +62,7 @@ const findFeatureFiles = (dir: string): string[] => {
 const parseFeatureFile = (filePath: string): Feature | null => {
     // Read the entire file and split into lines
     const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
-    
+
     // Variables to track what we're currently parsing
     let name = '';                              // Feature name
     let currentScenario: Scenario | null = null; // Scenario being built
@@ -77,40 +77,40 @@ const parseFeatureFile = (filePath: string): Feature | null => {
         // 1. Found the Feature line - save the feature name
         if (trimmed.startsWith('Feature:')) {
             name = trimmed.replace('Feature:', '').trim();
-        } 
-        
+        }
+
         // 2. Found Background section - start collecting its steps
         else if (trimmed.startsWith('Background:')) {
             inBackground = true;
             // Note: We skip the "Background:" keyword itself, just collect the steps below it
-        } 
-        
+        }
+
         // 3. Found a new Scenario - save previous scenario and start a new one
         else if (/^Scenario( Outline)?:/.test(trimmed)) {
             inBackground = false; // We're out of Background section now
-            
+
             // Save the previous scenario if it exists
             if (currentScenario) scenarios.push(currentScenario);
-            
+
             // Extract scenario name (remove "Scenario:" or "Scenario Outline:")
             const scenarioName = trimmed.replace(/Scenario( Outline)?:/, '').trim();
-            
+
             // Check if scenario already has a Zephyr ID like [T12345]
             const match = scenarioName.match(ZEPHYR_ID_REGEX);
-            
+
             // Create new scenario with:
             // - name: scenario name
             // - line: line number in file (for updating later)
             // - zephyrId: existing ID if found (e.g., "T12345")
             // - steps: copy of background steps + will add scenario steps below
-            currentScenario = { 
-                name: scenarioName, 
-                line: i, 
-                zephyrId: match?.[0].replace(/[\[\]]/g, '').trim(), 
+            currentScenario = {
+                name: scenarioName,
+                line: i,
+                zephyrId: match?.[0].replace(/[\[\]]/g, '').trim(),
                 steps: [...backgroundSteps] // Each scenario gets its own copy of background steps
             };
-        } 
-        
+        }
+
         // 4. Found a Gherkin step (Given/When/Then/And/But) or data table (|)
         else if ((/^(Given|When|Then|And|But)\s+/.test(trimmed) || trimmed.startsWith('|'))) {
             if (inBackground) {
@@ -122,10 +122,10 @@ const parseFeatureFile = (filePath: string): Feature | null => {
             }
         }
     }
-    
+
     // Don't forget to save the last scenario!
     if (currentScenario) scenarios.push(currentScenario);
-    
+
     // Return the parsed feature (or null if no valid feature found)
     return name && scenarios.length ? { path: filePath, name, scenarios } : null;
 };

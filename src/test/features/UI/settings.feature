@@ -26,7 +26,7 @@ Feature: User Settings
 #===================================================================================
 
   Scenario: [T11337] User can view application booths in formula and batch tab under settings
-    Then I see application booths section
+    Then I should see application booths section
 
   Scenario: [T11338] User can see add application booth dialog when clicking add booth button
     When I click on add booth button in application booths section
@@ -44,22 +44,30 @@ Feature: User Settings
     And I should be seeing "Auto-Close Batch" Heading
     When I "disable" auto close batch
     Then I should see auto close batch is "disabled"
-# Future work to see if the it redirects to enter actuals when disabled
 
   Scenario: [T11448] Enable Auto Close Batch
     And I should be seeing "Auto-Close Batch" Heading
     When I "enable" auto close batch
     Then I should see auto close batch is "enabled"
-# Future work to see if actual amounts matching to target amounts on Batch Details when enabled
 
   Scenario: [T11458] Disable Minimum Ingredient Quantity
     And I should be seeing "Minimum Ingredient Quantity" Heading
     When I "disable" minimum ingredient quantity
     Then I should see minimum ingredient quantity is "disabled"
-# Future work to see no minimum alert on create batch
 
   Scenario: [T11459] Enable Minimum Ingredient Quantity
     And I should be seeing "Minimum Ingredient Quantity" Heading
     When I "enable" minimum ingredient quantity
     Then I should see minimum ingredient quantity is "enabled"
-# Future work to see to see minimum alert on create batch
+
+  Scenario: [T11539] Change Minimum Ingredient Quantity when enabled
+    And I should be seeing "Minimum Ingredient Quantity" Heading
+    When I "enable" minimum ingredient quantity
+    Then I should see minimum ingredient quantity is "enabled"
+    And I change and verify the minimum ingredient quantity amount to be for "10"
+
+  Scenario: [T11540] Amount field is disabled when Minimum Ingredient Quantity option is disabled
+    And I should be seeing "Minimum Ingredient Quantity" Heading
+    When I "disable" minimum ingredient quantity
+    Then I should see minimum ingredient quantity is "disabled"
+    Then minimum ingredient quantity field is disabled

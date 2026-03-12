@@ -9,6 +9,10 @@ Given('I login with {string} into mso', async function ({ loginPage }, username:
     };
 })
 
+Then('I should see user menu options are My Profile, Support, Language, Logout', async function ({ loginPage }) {
+  await loginPage.verifyUserMenuOptions();
+});
+
 Given('I visit the paintiq home page', async function ({ loginPage }) {
     await loginPage.goToPaintIQHomePage();
 });

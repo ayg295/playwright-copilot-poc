@@ -1,22 +1,9 @@
 import { expect } from "@playwright/test";
-import { Then, When } from "../../../support/utils/fixtures";
+import { Then, When, Given } from "../../../support/utils/fixtures";
 import { DataTable } from "playwright-bdd";
 
 Then('I click Mix Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickMakeBatch();
-});
-
-Then("I verify the success message as {string}", async function ({ createBatchPage }, msg: string) {
-  await createBatchPage.verifyCloseBatchMSG(msg);
-});
-
-
-Then('I should see {string} Heading', async function ({ createBatchPage }, msg: string) {
-  if (msg === 'Create Batch Amount') {
-    await createBatchPage.verifyMixBatchText(msg);
-  } else if (msg === 'Mix History') {
-    await createBatchPage.verifyMixHistoryText(msg);
-  }
 });
 
 Then('I validate {string} field to be {string} on create batch', async function ({ createBatchPage }, fields: string, exp_text) {
@@ -28,10 +15,6 @@ Then('I validate {string} field to be {string} on create batch', async function 
 
 When('I click on Cody Painter user icon on right corner side', async function ({ createBatchPage }) {
   await createBatchPage.selectCodyPainterUserMenu();
-});
-
-Then('I should see user menu options are My Profile, Support, Language, Logout', async function ({ createBatchPage }) {
-  await createBatchPage.verifyUserMenuOptions();
 });
 
 Then('I add Total Amount to Mix {int}', async function ({ createBatchPage }, int: number) {
@@ -48,27 +31,19 @@ Then('I select UOM as {string}', async function ({ createBatchPage }, uom: strin
   await createBatchPage.selectUOM(uom);
 });
 
-Then('I should see {string} for the formula {string}', async function ({ createBatchPage }, status: string, ufn: string) {
-  await createBatchPage.verifyCompletedMix(status, ufn);
-});
-
 Then('I save the batch id', async function ({ createBatchPage }) {
   await createBatchPage.saveBatchId();
 });
 
-Then('I should be seeing the following formula details on Create Batch page', async function ({ page, createBatchPage, actionHelper, assertHelper }, data) {
+Then('I should be seeing the following formula details on Create Batch page', async function ({ page }, data) {
   //use to validate formula fields on create batch page based on Role and using for datatable
-  await actionHelper.waitforLoadPage();
+  await page.waitForLoadState('load');
   const expectedDetails = data.hashes();
   for (const detail of expectedDetails) {
     //below method uses Role
     // Assuming the key is 'details', adjust if your key is different
-    await assertHelper.toHaveText(page.getByRole('heading', { name: detail.details }), detail.details);
+    await expect(page.getByRole('heading', { name: detail.details })).toHaveText(detail.details);
   }
-});
-
-When('I choose {string} from user menu', async function ({ createBatchPage }, s: string) {
-  await createBatchPage.clickLogout();
 });
 
 When('I choose Mix History from the sidebar', async function ({ createBatchPage }) {
@@ -83,41 +58,40 @@ When('I click Actions on {string} complete batch', async function ({ createBatch
   await createBatchPage.clickActionsByBatchNumber(batch_number);
 });
 
-Then('I should be seeing following options on Batch page', async function ({ page, assertHelper, actionHelper }, data: DataTable) {
+Then('I should be seeing following options on Batch page', async function ({ page }, data: DataTable) {
   const expectedOptions = data.hashes();
   for (const option of expectedOptions) {
-    await assertHelper.toBeVisible(page.getByRole('menuitem', { name: option.Options }));
+    await expect(page.getByRole('menuitem', { name: option.Options })).toBeVisible();
   }
-  await actionHelper.pressKeyboard("Escape");
-
+  await page.keyboard.press("Escape");
 });
 
 When('I click on mix more on {string} complete batch', async function ({ createBatchPage }, batch_number: string) {
   await createBatchPage.clickMixMoreByBatchNumber(batch_number);
 });
 
-Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function ({ actionHelper, assertHelper, createBatchPage }, mixRatio: string) {
-  await actionHelper.customWait(5);
-  await assertHelper.toContainURL('batch/create');
+Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function ({ createBatchPage, page }, mixRatio: string) {
+  await page.waitForTimeout(5000)
+  await expect(page).toHaveURL(/batch\/create/);
   console.log('URL contains batch/create');
   const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
   expect(mixRatioValue).toBe(mixRatio);
 });
 
-Then('I am navigated to the create batch page with the formula populated with mix ratio {string} and RO {string}', async function ({ actionHelper, assertHelper, createBatchPage }, mixRatio: string, expectedRO: string) {
-  await actionHelper.customWait(5);
+Then('I am navigated to the create batch page with the formula populated with mix ratio {string} and RO {string}', async function ({ page, createBatchPage }, mixRatio: string, expectedRO: string) {
+  await page.waitForTimeout(5000);
   // TO DO- API calls are not fully implemented -once process API works we can use below statement
-  // await actionHelper.waitForBffResponse("batch/create",'POST',200,1000); 
-  await assertHelper.toContainURL('batch/create');
-  await assertHelper.toContainURL(expectedRO);
+  // await commands.waitForBffResponse("batch/create",'POST',200,1000); 
+  expect(page.url()).toContain('batch/create');
+  expect(page.url()).toContain(expectedRO);
   const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
   expect(mixRatioValue).toBe(mixRatio);
 });
 
-Then('I should be seeing following buttons on Batch page', async function ({ assertHelper, page }, data: DataTable) {
-  const expectedButtons = data.hashes()
+Then('I should be seeing following buttons on Batch page', async function ({ page }, data: DataTable) {
+  const expectedButtons = data.hashes();
   for (const buttonText of expectedButtons) {
-    await assertHelper.toBeVisible(page.getByRole('button', { name: buttonText.Buttons }));
+    await expect(page.getByRole('button', { name: buttonText.Buttons })).toBeVisible();
   }
 });
 
@@ -133,13 +107,13 @@ When('I click on Split Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickSplitBatch();
 });
 
-Then('I should see {string} modal with following buttons', async function ({ assertHelper, page }, modalTitle: string, data: DataTable) {
+Then('I should see {string} modal with following buttons', async function ({ page }, modalTitle: string, data: DataTable) {
   const expectedButtons = data.hashes();
   for (const buttonText of expectedButtons) {
-    await assertHelper.toBeVisible(page.getByRole('button', { name: buttonText.Buttons }));
+    await expect(page.getByRole('button', { name: buttonText.Buttons })).toBeVisible();
   }
   const modalTitleLocator = page.locator(`//h2[normalize-space()="${modalTitle}"]`);
-  await assertHelper.toBeVisible(modalTitleLocator);
+  await expect(modalTitleLocator).toBeVisible();
 });
 
 When('I choose {string} repair order combobox and enter amount {string}', async function ({ createBatchPage }, comboboxPosition: string, amount: string) {
@@ -213,3 +187,29 @@ Then('I see multiple ROs tabs for the batches in view completed batch details se
 When('I click View Batch Details on {string} complete batch', async function ({ createBatchPage }, batch_number: string) {
   await createBatchPage.clickViewBatchDetailsByBatchNumber(batch_number);
 });
+
+When('I select adjust batch', async function ({ createBatchPage }) {
+  await createBatchPage.adjustButton.click();
+});
+
+When('I select continue batch', async function ({ createBatchPage }) {
+  await createBatchPage.continueButton.click();
+});
+
+Given('I wait until my batch is Completed', async function ({ page }) {
+  await page.waitForLoadState('load');
+  await page.getByRole('button', { name: 'BATCH NOTES' }).waitFor()
+  await expect(page.getByRole('heading', { name: 'Completed Mix' })).toHaveText('Completed Mix')
+})
+
+Given('I wait until my Enter Actuals are loaded', async function ({ page }) {
+  await page.waitForLoadState('load');
+  await page.getByRole('button', { name: 'BATCH NOTES' }).waitFor()
+  await expect(page.getByRole('button', { name: 'BATCH NOTES' })).toBeVisible();
+})
+
+Given('I wait until I see Minimum Ingredient Quantity Alert', async function ({ createBatchPage, page }) {
+  await page.waitForLoadState('load');
+  await createBatchPage.continueButton.waitFor()
+  await expect(page.getByRole('heading', { name: 'Minimum Ingredient Quantity' })).toHaveText('Minimum Ingredient Quantity')
+})

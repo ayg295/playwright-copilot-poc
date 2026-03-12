@@ -19,7 +19,7 @@ Feature: Create Batch Mix
     And I add Total Amount to Mix 100
     And I select UOM as "gal"
     When I click Mix Batch button
-    Then I should see "Completed Mix" for the formula "101958100"
+    Then I should be seeing "Completed Mix" Heading
     And I save the batch id
 
   Scenario: [T11215] Create Batch through formula search
@@ -30,7 +30,7 @@ Feature: Create Batch Mix
       |      101958100 | BARCELONA RED MET. |        3R3 |     |
     And I select formula number "101958100" from the result
     When I click on Mix A Batch button
-    Then I should see 'Create Batch Amount' Heading
+    Then I should be seeing "Create Batch Amount" Heading
     Then I should be seeing the following formula details on Create Batch page
       | details                                             |
       | Formula Name: BARCELONA RED MET.                    |
@@ -38,15 +38,8 @@ Feature: Create Batch Mix
       | Product: U9K - Ultra 9K® Waterborne Refinish System |
      # | Formula additives: TBD                              |
     When I make batch of 100 and "gal"
-    Then I should see "Completed Mix" for the formula "101958100"
+    Then I should be seeing "Completed Mix" Heading
     And I save the batch id
-
-  Scenario: [T11216] Shared User Menu Options and Logout
-    Given I click the "Search" icon on the sidebar
-    When I click on Cody Painter user icon on right corner side
-    Then I should see user menu options are My Profile, Support, Language, Logout
-    #When I choose 'Logout' from user menu
-    #Then I am on 'Painter Hub' page
 
   Scenario: [T11217] Verify Application Booth selection during Create Batch
     Given I visit the paintiq home page

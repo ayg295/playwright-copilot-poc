@@ -132,7 +132,7 @@ export const test = base.extend<Fixtures>({
                     extraHTTPHeaders = {
                         'Authorization': `Bearer ${token}`,
                         'Content-Type': 'application/json',
-                    };            
+                    };
                 }
             } catch (error) {
                 console.log('[AUT]', 'Could not extract token from storage state:', error);
@@ -181,17 +181,16 @@ export const test = base.extend<Fixtures>({
      * Fixture: createBatchPage
      * 
      * Fixture Key: "createBatchPage" - use this name in step definitions { createBatchPage }
-     * Dependencies: { context,page, actionHelper, assertHelper } - other fixtures this one needs
+     * Dependencies: {page, actionHelper, assertHelper } - other fixtures this one needs
      * Local Variable: const createBatchPage - temporary variable (name doesn't matter)
      * use(): passes value to test; code before use() = setup, code after = teardown
      * 
      * When('...', async ({ createBatchPage }) => {    
      */
 
-    createBatchPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const createBatchPage = new CreateBatchPage(page, actionHelper, assertHelper);
-        (createBatchPage as any).context = context;
-        await use(createBatchPage);
+
+    createBatchPage: async ({ page, actionHelper }, use) => {
+        await use(new CreateBatchPage(page, actionHelper));
     },
 
     closedWorkOrderPage: async ({ context, page, actionHelper, assertHelper }, use) => {
@@ -236,16 +235,12 @@ export const test = base.extend<Fixtures>({
         await use(newJobDrawerPage);
     },
 
-    searchPage: async ({ context, page, actionHelper }, use) => {
-        const searchPage = new SearchPage(page, actionHelper);
-        (searchPage as any).context = context;
-        await use(searchPage);
+    searchPage: async ({ page, actionHelper }, use) => {
+        await use(new SearchPage(page, actionHelper));
     },
 
-    settingsPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const settingsPage = new SettingsPage(page, actionHelper, assertHelper);
-        (settingsPage as any).context = context;
-        await use(settingsPage);
+    settingsPage: async ({ page, actionHelper }, use) => {
+        await use(new SettingsPage(page, actionHelper));
     },
 
     sharedPage: async ({ context, page, actionHelper, assertHelper }, use) => {
@@ -286,9 +281,9 @@ export const test = base.extend<Fixtures>({
     bmsWorkOrderContext: [async ({ request, apiHelper }, use, testInfo) => {
         const tags = Array.from(testInfo.tags ?? []);
         const isBms =
-        tags.includes('@bmsWorkOrder') ||
-        tags.includes('@bmsWorkOrderUpdated') ||
-        tags.includes('@bmsWorkOrderClosed');
+            tags.includes('@bmsWorkOrder') ||
+            tags.includes('@bmsWorkOrderUpdated') ||
+            tags.includes('@bmsWorkOrderClosed');
 
         if (!isBms) {
             await use({});
@@ -304,8 +299,8 @@ export const test = base.extend<Fixtures>({
             await cleanupWorkOrder(orderManagementApiPage, {}, bmsWorkOrderContext, testInfo);
         }
     },
-  { auto: true },
-],
+    { auto: true },
+    ],
 
     // Work Order Context: Auto-creates/deletes based on @createWorkOrder/@deleteWorkOrder tags
     workOrderContext: [async ({ request, apiHelper }, use, testInfo) => {
@@ -319,14 +314,14 @@ export const test = base.extend<Fixtures>({
         }
 
         const orderManagementApiPage = new OrderManagementApiPage(request, apiHelper);
-        const workOrderContext = shouldCreate? await setupWorkOrderContext(orderManagementApiPage, testInfo): {};
+        const workOrderContext = shouldCreate ? await setupWorkOrderContext(orderManagementApiPage, testInfo) : {};
         await use(workOrderContext);
         if (shouldDelete) {
             await cleanupWorkOrder(orderManagementApiPage, workOrderContext, {}, testInfo);
         }
     },
-  { auto: true },
-],
+    { auto: true },
+    ],
 });
 
 // Export BDD step definition helpers

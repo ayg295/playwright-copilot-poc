@@ -81,7 +81,6 @@ export default class SearchPage {
         return this.page.getByRole('heading', { name: heading_name });
     }
 
-
     /**
      * Computed Locator (Hybrid Pattern)
      * Uses a 'get' to dynamically evaluate the grid state at the moment of access.
@@ -148,7 +147,7 @@ export default class SearchPage {
 
     async selectDetailsByFormulaNumber(formula_number: string) {
         await this.formulaVariantTile(formula_number).click();
-        await this.numberBadge.first().waitFor({ timeout: 30000 });
+        await this.numberBadge.first().waitFor();
         // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
         // await this.page.waitForResponse(response =>
         //   response.url().includes("/formulas/") &&
@@ -160,13 +159,13 @@ export default class SearchPage {
 
     async selectGroupByColorName(color_name: string) {
         await this.formulaVariantTileColorName(color_name).click()
-        await this.numberBadge.first().waitFor({ timeout: 30000 });
+        await this.numberBadge.first().waitFor();
     }
 
     async selectDetailsByVariantName(variant_name: string) {
         await this.headingName(variant_name).click();
         //await this.page.waitForTimeout(5000);
-        await this.mixABatchButton.first().waitFor({ timeout: 30000 });
+        await this.mixABatchButton.first().waitFor();
     }
 
     // ==================== REPAIR ORDER ====================
@@ -177,7 +176,7 @@ export default class SearchPage {
         const firstOption = this.page.locator('[role="option"]').first();
 
         try {
-            await expect(firstOption).toBeVisible({ timeout: 5000 });
+            await expect(firstOption).toBeVisible();
         } catch (e) {
             await this.page.reload();
             throw new Error(`[RepairOrder] No options appeared for: "${repair_order}" after 5s.`);

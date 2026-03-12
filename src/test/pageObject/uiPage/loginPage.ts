@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { expect, Page } from "@playwright/test";
 import chalk from "chalk";
 import ActionHelper from "../../../support/commands/actionHelper";
 import AssertHelper from "../../../support/commands/assertHelper";
@@ -41,6 +41,7 @@ export default class LoginPage {
     backToLoginScreenLink: this.page.getByText("Back to login screen"),
     emailCodeTextbox: this.page.locator('#gigya-textbox-email-otp-auth'),
     userMenuDistributor: this.page.locator('[aria-controls="primary-user-account-menu"]'),
+    logout: this.page.locator('//p[normalize-space()="Logout"]')
   }
 
 
@@ -56,9 +57,9 @@ export default class LoginPage {
   }
 
   async goToPaintIQHomePage() {
-    await this.actionHelper.navigateTo(process.env.BASEURL);
-    await this.actionHelper.waitForSelector(this.page.locator('span.gcp-sidebar-item[aria-label="Dashboard"]'));
-    await this.actionHelper.waitforLoadPage();
+    await this.page.goto('');
+    await this.page.locator('span.gcp-sidebar-item[aria-label="Dashboard"]').waitFor();
+    await this.page.waitForLoadState('load');
   }
 
   async checkUserFieldExist() {
@@ -319,5 +320,15 @@ export default class LoginPage {
 
   async verifyNewWindowTitle(expected_title) {
     await this.actionHelper.verifyNewWindowTitleAndCloseWindow(expected_title, this.Elements.employeeLoginButton);
+  }
+
+  async verifyUserMenuOptions() {
+    const expectedOptions = ['My Profile', 'Support', 'Language', 'Logout'];
+    const actualOptions = await this.page.locator('ul[role="menu"] li p').allTextContents();
+    expect(actualOptions).toEqual(expectedOptions);
+  }
+
+  async clickLogout() {
+    await this.Elements.logout.click();
   }
 }
