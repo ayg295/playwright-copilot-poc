@@ -30,6 +30,11 @@ import NewJobDrawerPage from '../../test/pageObject/uiPage/newJobDrawerPage';
 import SearchPage from '../../test/pageObject/uiPage/searchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
+// Inventory UI Page Objects
+import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
+import InvOrdersPage from '../../test/pageObject/uiPage/invOrdersPage';
+import InvLoginPage from '../../test/pageObject/uiPage/invLoginPage';        
+import InvHomePage from '../../test/pageObject/uiPage/invHomePage';
 
 // Import API Page Objects
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
@@ -60,6 +65,11 @@ type Fixtures = {
     searchPage: SearchPage;
     settingsPage: SettingsPage;
     sharedPage: SharedPage;
+    //inventory Page Object
+    invGenericPage: InvGenericPage;
+    invOrdersPage: InvOrdersPage;
+    invLoginPage: InvLoginPage;
+    invHomePage: InvHomePage;
 
     // API Page Objects
     genericApiPage: GenericApiPage;
@@ -247,6 +257,19 @@ export const test = base.extend<Fixtures>({
         const sharedPage = new SharedPage(page, actionHelper, assertHelper);
         (sharedPage as any).context = context;
         await use(sharedPage);
+    },
+
+    invGenericPage: async ({ context, page }, use) => {
+        await use(new InvGenericPage(page));
+    },
+    invLoginPage: async ({ context, page }, use) => {
+        await use(new InvLoginPage(page));
+    },
+    invHomePage: async ({ context, page }, use) => {
+        await use(new InvHomePage(page));
+    },
+    invOrdersPage: async ({ context, page, invGenericPage }, use) => {
+        await use(new InvOrdersPage(page, invGenericPage));
     },
 
     // ==================== API Page Object Fixtures ====================

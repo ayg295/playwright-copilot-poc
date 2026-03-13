@@ -41,6 +41,9 @@
         "test:qa:formula": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @formula --grep-invert @ignore",
         "test:dev:formula": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @formula --grep-invert @ignore",
 
+        "test:qa:invOrders": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @invOrders --grep-invert @ignore",
+        "test:dev:invOrders": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @invOrders --grep-invert @ignore",
+
         "test:dev:api": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @api --grep-invert @ignore",
         "test:qa:api": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @api --grep-invert @ignore",
 
