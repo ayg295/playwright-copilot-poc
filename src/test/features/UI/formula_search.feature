@@ -5,11 +5,12 @@ Feature: Formula Search
 # I search and see formula results
 # I check the tile view
 # I add a repair order on search results
+# I filter the formula results
 # I view the variant picker
 # I view the variant picker key
-# I view the formula flyout
+# I sort the variants
+# I view the formula drawer
 # I compare formulas
-# I filter the formula results
 #===================================================================================
 
   Background:
@@ -57,13 +58,20 @@ Feature: Formula Search
     And I click the variant picker key link
     Then the variant picker key should be displayed
 
+  Scenario: [T12892] I sort the variants
+    Given I select formula color 'BARCELONA RED MET.' from the result
+    When I select "Recent" from the sort by filter
+    Then the variants should be in the order, "FIELD C", "STANDARD", "VARIANT 1", "FIELD D"
+    When I switch to the "Flop" tab
+    Then the variants should be in the order, "FIELD C", "STANDARD", "VARIANT 1", "FIELD D"
+
   Scenario: [T11240] I view the formula drawer
     Given I select formula color 'BARCELONA RED MET.' from the result
-    When I select the "Field C" variant tile
+    When I select the "FIELD C" variant tile
     Then the formula drawer should be displayed
     And I should see "Color Name: BARCELONA RED MET.-F" on formula drawer
 
   Scenario: [T11445] I compare formulas
     Given I select formula color 'BARCELONA RED MET.' from the result
-    When I compare the formulas "Variant 1" and "Standard"
+    When I compare the formulas "FIELD C" and "STANDARD"
     Then the compare formula modal should be displayed

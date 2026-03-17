@@ -134,3 +134,22 @@ Then('the mobile variant picker key should be displayed', async function ({ sear
 When('I click the variant picker key link', async function ({ searchPage }) {
     await searchPage.variantKeyButton.click();
 });
+
+Then('the variants should be in the order, {string}, {string}, {string}, {string}', async function ({ searchPage }, variant_name1, variant_name2, variant_name3, variant_name4) {
+    await searchPage.validateVariantOrder(variant_name1, variant_name2, variant_name3, variant_name4);
+});
+
+When('I select {string} from the sort by filter', async function ({ searchPage }, sort_option) {
+    await searchPage.selectSort(sort_option);
+});
+
+When('I switch to the {string} tab', async function ({ actionHelper, searchPage }, tab_name) {
+    if (tab_name === 'Flop') {
+        await searchPage.flopTab.click();
+    } else if (tab_name === 'Face') {
+        await searchPage.faceTab.click();
+    } else {
+        throw new Error(`Unknown tab name: ${tab_name}. Expected 'Flop' or 'Face'.`);
+    }
+    await actionHelper.customWait(0.5);
+});

@@ -24,12 +24,14 @@ export default class SearchPage {
     readonly tileViewButton = this.page.locator('[class*="mui-1ctvry3"]');
     readonly unattachRepairOrderButton = this.page.getByRole('button', { name: /Yes, Remove RO #/i });
     readonly variantKeyButton = this.page.getByRole('button', { name: /KEY/i });
+    readonly flopTab = this.page.getByRole('tab', { name: /FLOP/i });
+    readonly faceTab = this.page.getByRole('tab', { name: /FACE/i });
 
     // Inputs & Filters
     readonly formulaSearchInput = this.page.getByPlaceholder('Color Code (e.g. 3R3)').or(this.page.getByRole('textbox', { name: 'Enter search terms' }));
     readonly makeFilter = this.page.getByTestId('make-select');
     readonly modelFilter = this.page.getByTestId('model-select');
-    readonly repairOrderInput = this.page.locator('[role="combobox"][type="text"]');
+    readonly repairOrderInput = this.page.getByRole('combobox', { name: 'Repair Order' });
     readonly yearsFilter = this.page.getByTestId('year-select');
 
     // Checkboxes
@@ -80,6 +82,13 @@ export default class SearchPage {
     headingName(heading_name: string) {
         return this.page.getByRole('heading', { name: heading_name });
     }
+    // Returns the string value of the 'class' attribute of the parent element containing variant tiles
+    async headingContainerClass(heading_name: string) { 
+        return await this.headingName(heading_name)
+            .locator('..') 
+            .first() 
+            .getAttribute('class'); 
+    }
 
     /**
      * Computed Locator (Hybrid Pattern)
@@ -112,6 +121,14 @@ export default class SearchPage {
         }
         await locator.click();
         await this.selectFilterValue(value).click();
+    }
+
+    async selectSort(sort_option: string) {
+        await this.page.getByText('Sort by:')
+            .locator('xpath=..')
+            .getByRole('combobox')
+            .click()
+        await this.page.getByRole('option', { name: sort_option }).click();
     }
 
     // ==================== COMPARE & SELECT ====================
@@ -236,5 +253,15 @@ export default class SearchPage {
         if ((await tileElements.count()) != expected_count) {
             throw new Error(`Number of formula tile results did not match expected value "${expected_count}"`);
         }
+    }
+
+    async validateVariantOrder(...variants: string[]) { 
+        // Get the container class using the first variant 
+        const containerClass = await this.headingContainerClass(variants[0]); 
+        const containers = this.page.locator(`[class="${containerClass}"]`); 
+        for (let i = 0; i < variants.length; i++) {   
+            const heading = containers.nth(i).getByRole('heading'); 
+            await expect(heading).toHaveText(variants[i]); 
+        } 
     }
 }
