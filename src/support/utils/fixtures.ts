@@ -30,6 +30,7 @@ import NewJobDrawerPage from '../../test/pageObject/uiPage/newJobDrawerPage';
 import SearchPage from '../../test/pageObject/uiPage/searchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
+import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 // Inventory UI Page Objects
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
 import InvOrdersPage from '../../test/pageObject/uiPage/invOrdersPage';
@@ -65,6 +66,7 @@ type Fixtures = {
     searchPage: SearchPage;
     settingsPage: SettingsPage;
     sharedPage: SharedPage;
+    reportsPage: ReportsPage;
     //inventory Page Object
     invGenericPage: InvGenericPage;
     invOrdersPage: InvOrdersPage;
@@ -243,6 +245,10 @@ export const test = base.extend<Fixtures>({
         const newJobDrawerPage = new NewJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage);
         (newJobDrawerPage as any).context = context;
         await use(newJobDrawerPage);
+    },
+
+    reportsPage: async ({ page, actionHelper }, use) => {
+        await use(new ReportsPage(page, actionHelper));
     },
 
     searchPage: async ({ page, actionHelper }, use) => {

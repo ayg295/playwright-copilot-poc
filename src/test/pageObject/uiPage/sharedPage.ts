@@ -11,7 +11,8 @@ export default class SharedPage {
         sidebarFavoritesButton: this.page.locator('[href="/favorites"]'), //locator
         sidebarSearchButton: this.page.locator('[href="/formulas/search"]'), //locator
         sidebarSettingsButton: this.page.locator('[href="/settings"]'), //locator
-        sidebarMixHistoryButton: this.page.locator('[href="/batch/mix-history"]') //locator
+        sidebarMixHistoryButton: this.page.locator('[href="/batch/mix-history"]'), //locator
+        sidebarReportsButton: this.page.locator('[href="/reports"]') //locator
     }
 
     getElements() {

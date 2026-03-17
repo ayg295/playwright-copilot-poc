@@ -41,22 +41,22 @@ Feature: User Settings
     Then I see "A2" added in application booths list
 
   Scenario: [T11447] Disable Auto Close Batch
-    And I should be seeing "Auto-Close Batch" Heading
+    And I should see a "Auto-Close Batch" heading
     When I "disable" auto close batch
     Then I should see auto close batch is "disabled"
 
   Scenario: [T11448] Enable Auto Close Batch
-    And I should be seeing "Auto-Close Batch" Heading
+    And I should see a "Auto-Close Batch" heading
     When I "enable" auto close batch
     Then I should see auto close batch is "enabled"
 
   Scenario: [T11458] Disable Minimum Ingredient Quantity
-    And I should be seeing "Minimum Ingredient Quantity" Heading
+    And I should see a "Minimum Ingredient Quantity" heading
     When I "disable" minimum ingredient quantity
     Then I should see minimum ingredient quantity is "disabled"
 
   Scenario: [T11459] Enable Minimum Ingredient Quantity
-    And I should be seeing "Minimum Ingredient Quantity" Heading
+    And I should see a "Minimum Ingredient Quantity" heading
     When I "enable" minimum ingredient quantity
     Then I should see minimum ingredient quantity is "enabled"
 
