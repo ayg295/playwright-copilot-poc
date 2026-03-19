@@ -12,13 +12,9 @@ Then('the url contains {string}', async function ({ page }, url: string) {
 })
 
 Then('I should see a {string} heading', async function ({ page }, message) {
+  await page.waitForLoadState('load');
   await expect(page.getByRole('heading', { name: message })).toHaveText(message)
 });
-
-Then('I should be seeing {string} Heading', async function ({ page }, message) {
-  await page.waitForLoadState('load');
-  await expect(page.getByRole('heading', { name: message })).toHaveText(message);
-})
 
 Given('I wait for {int} seconds', async function ({ page }, seconds: number) {
   await page.waitForTimeout(seconds * 1000);
@@ -66,7 +62,7 @@ When('I click the {string} icon on the sidebar', async function ({ sharedPage },
 })
 
 When('I click the {string} link on the sidebar', async function ({ page }, name) {
- await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
+  await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
 })
 
 Then('I verify {string} button to be exist {string}', async function ({ page }, button: string, status: string) {

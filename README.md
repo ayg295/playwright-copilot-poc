@@ -15,7 +15,6 @@ This project is a [Playwright](https://playwright.dev/) -based testing framework
 - ✅ **Mobile Testing** - Device emulation for mobile scenarios
 - ✅ **Accessibility Testing** - Built-in a11y validation
 
-
 ## 📁 Project Structure
 
 ```
@@ -50,8 +49,9 @@ paintiq-qa-automation/
 ```bash
 git clone <repository-url>
 cd paintiq-qa-automation
-npm install
-npx playwright install
+pnpm install
+pnpm exec playwright install
+pnpm exec playwright-bdd
 ```
 
 ## ⚙️ Configuration
@@ -59,6 +59,7 @@ npx playwright install
 ### Environment Setup
 
 Set environment via `ENV` variable (defaults to `qa`):
+
 ```bash
 ENV=qa              # QA environment (headless)
 ENV=dev             # Dev environment
@@ -80,44 +81,76 @@ HEADLESS=false      # Show browser (default: true/hidden)
 Template variables like `https://{env}-service.com` automatically become `https://qa-service.com` or `https://dev-service.com` based on `ENV`.
 
 ## 🧪 Running Tests
+
 ```bash
 # Run all tests
-npm run test:qa:complete          # QA environment (headless)
-npm run test:dev:complete         # Dev environment (headless)
-npm run test:qa:complete:open     # QA with UI mode (interactive)
+pnpm run qa:all          # QA environment (headless)
+pnpm run dev:all         # Dev environment (headless)
+pnpm run qa:all:head     # QA with UI mode (interactive)
+pnpm run qa:mobile:local:head # QA with UI mode (mobile interactive)
 
 # Run by feature
-npm run test:qa:login            # Login tests
-npm run test:qa:dashboard        # Dashboard tests
-npm run test:qa:order            # Order tests
-npm run test:qa:batch            # Batch tests
-npm run test:qa:formula          # Formula tests
-npm run test:qa:api              # API tests
-npm run test:qa:e2e              # End-to-end tests
-npm run test:qa:mobile           # Mobile tests
+pnpm run qa:login            # Login tests
+pnpm run qa:dashboard        # Dashboard tests
+pnpm run qa:order            # Order tests
+pnpm run qa:batch            # Batch tests
+pnpm run qa:formula          # Formula tests
+pnpm run qa:api              # API tests
+pnpm run qa:e2e              # End-to-end tests
 
-# Run single test (tag with @single in .feature file)
-npm run test:qa:single           # Headless mode
-npm run test:qa:single:open      # UI mode
+# Run local test (tag with @local in .feature file)
+pnpm run qa:local           # Headless mode
+pnpm run qa:local:head      # UI mode
 
 # Custom tags
-npm run bddgen && npx playwright test --grep @yourTag
-npm run bddgen && npx playwright test --grep @yourTag --ui #Playwright Interactive UI
+pnpm run dev:default --grep @yourTag
+pnpm run dev:default --grep @yourTag --ui #Playwright Interactive UI
 
 ```
 
 ### Available Tags
-`@noSSlogin` `@dashboard` `@order` `@batch` `@formula` `@api_mso` `@e2e` `@mobile` `@smoke` `@single`
+
+`@noSSlogin` `@dashboard` `@order` `@batch` `@formula` `@api_mso` `@e2e` `@mobile` `@smoke` `@local`
 
 ## 🚀 Quick Start
+
 ```bash
 # Run your first test (bddgen is included in all test scripts)
-npm run test:qa:single:open
+pnpm run qa:local:head
 ```
 
 ## 🔐 Storage State & Authentication
 
 Uses Playwright storage state for session persistence. Tests reuse authentication (faster), except `@noSSlogin` tests which start fresh.
+
+### Multi-User Authentication Support
+
+The framework supports multiple user sessions with automatic management:
+
+- **Storage Location**: `playwright/.auth/{user}.json`
+- **Supported Users**: CodyUser (default), DistributorUser
+- **Automatic Session Management**: Sessions are created/refreshed automatically via `globalSetup.ts`
+- **Session Expiry**: Automatically detects and refreshes expired sessions (5-minute buffer)
+
+### Using Different Users in Tests
+
+**Option 1: Tag-Based User Switching (Recommended)**
+
+```gherkin
+@user:DistributorUser
+Feature: Distributor-specific tests
+  Scenario: Test as distributor user
+    Given I am logged in as a distributor
+```
+
+> **Note:** If no @user: tag or USER env variable is set, defaults to CodyUser
+
+### Session Behavior
+
+- **Regular Tests**: Reuse stored authentication (faster execution)
+- **@noSSlogin Tests**: Start with fresh session (no storage state)
+- **Auto-Refresh**: Expired sessions automatically regenerate on test start
+- **CI/CD**: Always creates fresh sessions (ignores local storage state)
 
 ## 📝 Writing Tests
 
@@ -136,38 +169,59 @@ Feature: Dashboard Functionality
 ### Example Step Definition (`src/test/steps/ui/dashboardSteps.ts`)
 
 ```typescript
-import { Given, Then } from '../../../support/utils/fixtures';
-import { expect } from '@playwright/test';
+import { Given, Then } from "../../../support/utils/fixtures";
+import { expect } from "@playwright/test";
 
-Given('I visit the paintiq home page', async ({ loginPage }) => {
+Given("I visit the paintiq home page", async ({ loginPage }) => {
   await loginPage.goToPaintIQHomePage();
 });
 
-Then('I should see Collision core logo', async ({ dashboardPage }) => {
-  expect(await dashboardPage.isLogoVisible()).toBeTruthy();
+Then("I should see Collision core logo", async ({ dashboardPage }) => {
+  expect(await dashboardPage.logo).toBeVisible();
 });
 ```
 
 ### Example Page Object (`src/test/pageObject/uiPage/dashboardPage.ts`)
 
 ```typescript
-import { Page } from '@playwright/test';
-import ActionHelper from '../../../support/commands/actionHelper';
-import AssertHelper from '../../../support/commands/assertHelper';
+import { Page, Locator } from "@playwright/test";
+import Commands from "../../../support/commands/commands";
 
+/**
+ * DashboardPage - Page Object Model with readonly pattern
+ */
 export default class DashboardPage {
+  // Logos & Images
+  readonly logo = this.page.locator('[data-testid="logo"]');
+
+  // Buttons
+  readonly addButton = this.page.locator('[data-testid="add-btn"]');
+  readonly searchButton = this.page.locator('[data-testid="search-btn"]');
+
   constructor(
-    private page: Page,
-    private actionHelper: ActionHelper,
-    private assertHelper: AssertHelper
+    private readonly page: Page,
+    private commands: Commands,
   ) {}
 
-  private Elements = {
-    logo: this.page.locator('[data-testid="logo"]')
-  };
+  // "Getter-Style" Dynamic Selector (The Hybrid)
+  // We use a method here because TS getters don't allow parameters.
+  dashboardMenuItemTitle(value: string) {
+    return this.page.locator(
+      `span.gcp-sidebar-item--title:has-text("${value}")`,
+    );
+  }
+  /**
+   * Computed Locator (Hybrid Pattern)
+   * Uses a 'get' to dynamically evaluate the grid state at the moment of access.
+   */
+  get dashboardResultsGrid(): Locator {
+    return this.page
+      .locator('[class*="MuiBox-root"]')
+      .filter({ has: this.dashboardVariantTiles });
+  }
 
-  async isLogoVisible() {
-    return await this.assertHelper.isVisible(this.Elements.logo);
+  async clickAddButton() {
+    await this.addButton.click();
   }
 }
 ```
@@ -175,27 +229,39 @@ export default class DashboardPage {
 ### Register in Fixtures (`src/support/utils/fixtures.ts`)
 
 ```typescript
-dashboardPage: async ({ page, actionHelper, assertHelper }, use) => {
-  await use(new DashboardPage(page, actionHelper, assertHelper));
-}
+dashboardPage: async ({ page, commands }, use) => {
+  await use(new DashboardPage(page, commands));
+};
 ```
 
 ### Adding a New Test Script (`package.json`)
 
 ```json
 "scripts": {
-  "test:qa:yourFeature": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @yourTag",
-  "test:dev:yourFeature": "npm run bddgen && cross-env ENV=dev npx playwright test --grep @yourTag",
-  "test:qa:yourFeature:open": "npm run bddgen && cross-env ENV=qa npx playwright test --grep @yourTag --ui"
+  "qa:yourFeature": "pnpm run qa:default --grep @yourTag",
+  "dev:yourFeature": "pnpm run dev:default --grep @yourTag",
+  "qa:yourFeature:head": "pnpm run qa:default --grep @yourTag --ui",
+  "qa:mobile": "cross-env DEVICES=iphone12 pnpm run qa:default --grep @mobile"
 }
 ```
 
-- `:open` suffix → Playwright interactive UI mode (`--ui`)
-- Pattern: `npm run bddgen && cross-env ENV={env} npx playwright test --grep @{tag}`
+- `:head` suffix → Playwright interactive UI mode (`--ui`)
+- Pattern: `pnpm run bddgen && cross-env ENV={env} pnpm exec playwright test --grep @{tag}`
 
 ## 📋 Best Practices
 
-- **Page Object Model** - Keep selectors in page objects, use descriptive method names
+**Page Object Model**
+
+- Keep selectors in page objects, use descriptive method names
+- **Use `readonly` properties for static selectors**
+  - ✅ Immutability: Prevents accidental locator reassignment
+  - ✅ Compile-time Safety: TypeScript catches modification attempts
+  - ✅ Centralized Definitions: All static selectors in one place at class top
+  - ✅ Maintainability: Easy to audit and update all static page elements
+- **Use getters for dynamic selectors**
+  - ✅ Flexibility: Allows parameterized or computed selectors (e.g., by text, index, etc.)
+  - ✅ Readability: Dynamic selectors are clearly separated from static ones
+  - ✅ Best Practice: Playwright Locators are lazy by design, so both approaches are efficient
 - **Custom Fixtures** - Always inject via fixtures, never create new instances in steps
 - **Test Tags** - Use `@smoke` for critical paths, `@noSSlogin` for auth tests
 - **Reusable Steps** - Write generic, parameterized step definitions, avoid hardcoding
@@ -211,18 +277,18 @@ dashboardPage: async ({ page, actionHelper, assertHelper }, use) => {
 
 ```typescript
 export const test = base.extend<Fixtures>({
-  actionHelper: async ({ page }, use) => {
-    await use(new ActionHelper(page));
+  commands: async ({ page }, use) => {
+    await use(new Commands(page));
   },
-  loginPage: async ({ page, actionHelper, assertHelper }, use) => {
-    await use(new LoginPage(page, actionHelper, assertHelper));
-  }
+  loginPage: async ({ page, commands }, use) => {
+    await use(new LoginPage(page, commands));
+  },
 });
 ```
 
 ### Helper Classes
-- **ActionHelper**: `click()`, `type()`, `waitForSelector()`, `goto()`, `checkAll()`, `waitForBffResponse()`, `startTimer()`, `endTimer()`
-- **AssertHelper**: `isVisible()`, `containsText()`, `toHaveText()`, `isContainURL()`, `isEnabled()`
+
+- **Commands**: `checkAll()`, `waitForBffResponse()`, other complex wrappers methods
 - **ApiHelper**: Request/response validation, authentication, JSON schema validation
 - **AccessibilityHelper**: `runScan()`, `saveViolationsToFile()`, `generateHtmlReport()`, `scanAndSave()`
 
@@ -230,23 +296,25 @@ export const test = base.extend<Fixtures>({
 
 ```typescript
 const testDir = defineBddConfig({
-  features: './src/test/features/**/*.feature',
-  steps: ['./src/support/utils/fixtures.ts', './src/test/steps/**/*.ts'],
-  importTestFrom: './src/support/utils/fixtures.ts'
+  features: "./src/test/features/**/*.feature",
+  steps: ["./src/support/utils/fixtures.ts", "./src/test/steps/**/*.ts"],
+  importTestFrom: "./src/support/utils/fixtures.ts",
 });
 ```
 
 ### Parallel Execution
 
-Tests run in parallel by default (`fullyParallel: true`) with 4 workers. Adjust in `playwright.config.ts`:
+Tests run in parallel by default (`fullyParallel: true`) with 4 workers. Adjust in `playwright.config.ts` or pass in via `WORKERS` environment variable:
+
 ```typescript
 fullyParallel: true,  // Enable parallel execution
-workers: 4,           // Number of parallel workers
+workers,              // Number of parallel workers
 ```
 
 ### Device Selection
 
 Set browser or mobile device via `DEVICES` environment variable:
+
 ```bash
 # Single browser (default: chromium)
 DEVICES=chromium              # Chrome
@@ -263,18 +331,19 @@ DEVICES=chromium,firefox      # Chrome + Firefox
 DEVICES=all                   # All browsers (Chrome, Firefox, Edge, Safari)
 ```
 
-- Pattern: `cross-env ENV={env} DEVICES={device} npx playwright test --grep @{tag}`
+- Pattern: `cross-env ENV={env} DEVICES={device} pnpm exec playwright test --grep @{tag}`
 
-### Template Environment 
+### Template Environment
 
 **Supported patterns:**
-| Pattern | dev | qa | prod |
-|---------|-----|-----|------|
-| `{env}` | `dev` | `qa` | `` (empty) |
-| `{env}-` | `dev-` | `qa-` | `` (empty) |
-| `{env}.` | `dev.` | `qa.` | `` (empty) |
+| Pattern |  dev  |  qa  |   prod    |
+|---------|-------|------|-----------|
+| `{env}` | `dev` | `qa` | ``(empty) |
+| `{env}-`| `dev-`| `qa-`|`` (empty) |
+| `{env}.`| `dev.`| `qa.`| `` (empty)|
 
 **Examples:**
+
 ```
 URL=www.{env}.something.com
   - ENV=dev  → www.dev.something.com
@@ -293,15 +362,17 @@ API=https://{env}-service.com
 
 ```bash
 # View HTML report
-npx playwright show-report
+pnpm exec playwright show-report
 
 # View trace for failed tests
-npx playwright show-trace test-results/<test-name>/trace.zip
+pnpm exec playwright show-trace test-results/<test-name>/trace.zip
 ```
 
 ## 📚 Additional Resources
 
 - [Playwright Documentation](https://playwright.dev/docs/intro)
+- [Assertions](https://playwright.dev/docs/test-assertions)
+- [Actionability](https://playwright.dev/docs/actionability#introduction)
 - [Playwright-BDD Documentation](https://vitalets.github.io/playwright-bdd/)
 - [TypeScript Documentation](https://www.typescriptlang.org/docs/)
 - [Gherkin Syntax Reference](https://cucumber.io/docs/gherkin/reference/)
@@ -311,6 +382,14 @@ npx playwright show-trace test-results/<test-name>/trace.zip
 
 1. Create a new branch from `main`
 2. Make your changes
-3. Run tests: `npm run test:qa:smoke`
-4. Create a pull request
-5. Ensure CI/CD passes
+3. Run `pnpm run lint`
+4. Run tests locally
+5. Create a pull request
+6. **Automated checks run** (TypeScript validation via `.github/workflows/copilot-review.yml`)
+7. **Review checklist posted** automatically on PR
+8. Request Copilot review: `@copilot review this PR according to .github/copilot-pr-review-guide.md`
+
+### PR Review Guidelines
+
+- [`.github/copilot-pr-review-guide.md`](.github/copilot-pr-review-guide.md) - Full code review checklist
+- [`.github/copilot-instructions.md`](.github/copilot-instructions.md) - Copilot context for this repo

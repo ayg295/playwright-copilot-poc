@@ -1,3 +1,4 @@
+@desktop @settings
 Feature: Auto Close and Min Ingredient Quantity
 #======== Settings =================================================================
 # User is redirected to Complete Batch screen
@@ -26,22 +27,22 @@ Feature: Auto Close and Min Ingredient Quantity
     Scenario: [T12855] User is redirected to Complete Batch screen
       When I make batch of 10 and "gal"
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
 
     Scenario: [T12856] Violation Alert and User is redirected to Complete Batch screen
       When I make batch of 10 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
-      Then I should be seeing "Minimum Ingredient Quantity" Heading
+      Then I should see a "Minimum Ingredient Quantity" heading
       Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
       When I select continue batch
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
       Then the url contains "colorName=BARCELONA+RED+MET."
 
     Scenario: [T12857] User should get Minimum Ingredient Quantity Alert when making too small batch
       When I make batch of 1 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
-      Then I should be seeing "Minimum Ingredient Quantity" Heading
+      Then I should see a "Minimum Ingredient Quantity" heading
       Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
       Then I verify "CONTINUE" button to be exist "true"
       Then I verify "ADJUST" button to be exist "true"
@@ -49,7 +50,7 @@ Feature: Auto Close and Min Ingredient Quantity
     Scenario: [T12858] User can adjust batch amount and continue batch creation when initial started with too small batch
       When I make batch of 1 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
-      Then I should be seeing "Minimum Ingredient Quantity" Heading
+      Then I should see a "Minimum Ingredient Quantity" heading
       Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
       Then I verify "CONTINUE" button to be exist "true"
       Then I verify "ADJUST" button to be exist "true"
@@ -57,18 +58,18 @@ Feature: Auto Close and Min Ingredient Quantity
       Then the url contains "/batch/create/"
       When I make batch of 1 and "gal"
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
 
     Scenario: [T12859] User can continue batch creation with Minimum Ingredient Quantity Alert when making too small batch
       When I make batch of 10 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
-      Then I should be seeing "Minimum Ingredient Quantity" Heading
+      Then I should see a "Minimum Ingredient Quantity" heading
       Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
       Then I verify "CONTINUE" button to be exist "true"
       Then I verify "ADJUST" button to be exist "true"
       When I select continue batch
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
 
     Scenario: [T12860] No Violation Alert when Minimum Ingredient Quantity is 0 amount and User is redirected to Complete Batch screen
       And I navigate to "formula_batch"
@@ -77,7 +78,7 @@ Feature: Auto Close and Min Ingredient Quantity
       And I navigate to "batch_create"
       When I make batch of 100 and "g"
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
       Then the url contains "colorName=BARCELONA+RED+MET."
 
   Rule: Auto Close Batch and Minimum Ingredient Quantity options are disabled
@@ -115,23 +116,23 @@ Feature: Auto Close and Min Ingredient Quantity
       And I navigate to "batch_create"
       When I make batch of 1000 and "g"
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
       Then the url contains "colorName=BARCELONA+RED+MET."
 
     Scenario: [T12864] No Violation Alert when Minimum Ingredient Quantity is 10 but disabled and User is redirected to Complete Batch screen
       When I make batch of 10 and "g"
       And I wait until my batch is Completed
-      Then I should be seeing "Completed Mix" Heading
+      Then I should see a "Completed Mix" heading
       Then the url contains "colorName=BARCELONA+RED+MET."
 
   Rule: Auto Close Batch is disabled and Minimum Ingredient Quantity options is enabled
 
     Scenario: [T12865] Violation Alert and User is redirected to Mix Batch screen
       Given I navigate to "formula_batch"
-      And I should be seeing "Auto-Close Batch" Heading
+      And I should see a "Auto-Close Batch" heading
       When I "disable" auto close batch
       Then I should see auto close batch is "disabled"
-      And I should be seeing "Minimum Ingredient Quantity" Heading
+      And I should see a "Minimum Ingredient Quantity" heading
       When I "enable" minimum ingredient quantity
       And I change and verify the minimum ingredient quantity amount to be for "100"
       Then I should see minimum ingredient quantity is "enabled"

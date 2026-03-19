@@ -1,4 +1,4 @@
-@complete @formula @mobile
+@desktop @formula
 Feature: Formula Favorites
 #======== Favorites ==================================================================
 # Add to favorites

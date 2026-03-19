@@ -1,4 +1,4 @@
-# @api @batch_service
+# @api @batchapi @serviceapi
 # Feature:BatchService CRUD operation
 # #======== PaintIQ BatchService ==================================================================
 # # GET BatchService

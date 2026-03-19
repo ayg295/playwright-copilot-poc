@@ -1,0 +1,111 @@
+name: PR Code Quality
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+jobs:
+  # Automated code quality checks - will fail PR if violations found
+  code-quality:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Set workspace owner
+        uses: sherwin-williams-co/sw-set-workspace-owner@main
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4.0.0
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript Type Check
+        run: pnpm exec tsc --noEmit
+
+  # Post checklist for human reviewers
+  review-checklist:
+    name: Post Review Checklist
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    permissions:
+      pull-requests: write
+      contents: read
+
+    steps:
+      - name: Post Review Checklist
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            // Check if checklist was already posted
+            const comments = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: prNumber,
+            });
+
+            const checklistPosted = comments.data.some(
+              comment => comment.body.includes('## PR Review Checklist') && 
+                         comment.user.login === 'github-actions[bot]'
+            );
+
+            if (!checklistPosted) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body: [
+                  '## PR Review Checklist',
+                  '',
+                  'Please review this PR against the standards in [`.github/copilot-pr-review-guide.md`](.github/copilot-pr-review-guide.md)',
+                  '',
+                  '### Code Quality',
+                  '- [ ] **TypeScript Type Safety** - No `any` types unless absolutely necessary',
+                  '- [ ] **DRY Principle** - No duplicated code, common actions in page objects',
+                  '- [ ] **YAGNI** - No over-engineering or unused code',
+                  '',
+                  '### Page Object Model',
+                  '- [ ] `readonly` for static elements, getters for dynamic elements',
+                  '- [ ] Role-based selectors preferred over CSS/XPath',
+                  '- [ ] Actions encapsulated in page object methods',
+                  '',
+                  '### Step Definitions',
+                  '- [ ] Steps are thin - delegate to page objects',
+                  '- [ ] No business logic in step files',
+                  '- [ ] Proper parameter types',
+                  '',
+                  '### Playwright Best Practices',
+                  '- [ ] No arbitrary `waitForTimeout` calls',
+                  '- [ ] Web-first assertions with auto-retry',
+                  '- [ ] `data-testid` or role-based locators',
+                  '',
+                  '### Code Style',
+                  '- [ ] No console.log statements',
+                  '- [ ] No unused imports/variables',
+                  '- [ ] Consistent naming conventions',
+                  '',
+                  '---',
+                  '',
+                  'Full guide: [`.github/copilot-pr-review-guide.md`](.github/copilot-pr-review-guide.md)',
+                  '',
+                  '> **Tip:** Manually add a comment with `@copilot` to request an AI review. This will create new PR and copilot will make changes to the files based on the review guide. You can then review the changes and merge if they look good.',
+                  '> Example: `@copilot review this PR according to .github/copilot-pr-review-guide.md`'
+                ].join('\n')
+              });
+            }

@@ -1,4 +1,4 @@
-@order
+@order @desktop
 Feature: Edit Work Order Functionality - Chrome Browser
 
   @createWorkOrder @deleteWorkOrder

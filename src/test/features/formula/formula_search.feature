@@ -1,4 +1,4 @@
-@complete @formula
+@desktop @formula
 Feature: Formula Search
 #======== Search ==================================================================
 # I cannot search an empty value

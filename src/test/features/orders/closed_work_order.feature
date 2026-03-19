@@ -1,4 +1,4 @@
-@order
+@order @desktop
 Feature: Closed work order functionality - Chrome Browser
 
   Scenario: [T11218] For closed jobs, the details page is read-only and displays a RE-OPEN JOB button

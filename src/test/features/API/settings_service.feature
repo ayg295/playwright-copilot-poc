@@ -1,3 +1,4 @@
+@api @settingsapi @serviceapi
 Feature: Settings Service API
 
   Background:

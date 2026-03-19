@@ -5,61 +5,62 @@
     "description": "Automated QA testing for Paint IQ using Playwright-BDD.",
     "main": "index.js",
     "scripts": {
-        "clean": "rimraf .features-gen",
-        "bddgen:clean": "pnpm run clean && pnpm run bddgen",
+        "lint": "pnpm exec tsc --noEmit",
         "bddgen": "pnpm exec bddgen",
 
-        "test:dev:complete": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep-invert @ignore",
-        "test:qa:complete": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep-invert @ignore",
+        "dev:default": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep-invert @ignore",
+        "qa:default": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep-invert @ignore",
 
-        "test:dev:complete:open": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep-invert @ignore --ui",
-        "test:qa:complete:open": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep-invert @ignore --ui",
+        "dev:head": "pnpm run dev:default --ui",
+        "qa:head": "pnpm run qa:default --ui",
         
-        "test:dev:complete:ui": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @ui --grep-invert @ignore",
-        "test:qa:complete:ui": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @ui --grep-invert @ignore",
-        "test:qa:complete:ui:open": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @ui --grep-invert @ignore --ui",
+        "dev:api": "pnpm run dev:default --grep @api",
+        "qa:api": "pnpm run qa:default --grep @api",
 
-        "test:qa:e2e": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @e2e --grep-invert @ignore",
-        "test:dev:e2e": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @e2e --grep-invert @ignore",
+        "qa:desktop": "pnpm run qa:default --grep @desktop",
+        "dev:desktop": "pnpm run dev:default --grep @desktop",
 
-        "test:dev:login": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @noSSlogin --grep-invert @ignore",
-        "test:qa:login": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @noSSlogin --grep-invert @ignore",
+        "dev:pixel5": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile",
+        "dev:iphone12": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile",
 
-        "test:dev:dashboard": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @dashboard --grep-invert @ignore",
-        "test:qa:dashboard": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @dashboard --grep-invert @ignore",
+        "dev:pixel5:head": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile --ui",
+        "dev:iphone12:head": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile --ui",
 
-        "test:dev:order": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @order --grep-invert @ignore",
-        "test:qa:order": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @order --grep-invert @ignore",
+        "qa:e2e": "pnpm run qa:default --grep @e2e",
+        "dev:e2e": "pnpm run dev:default --grep @e2e",
 
-        "test:dev:mergeorder": "pnpm run bddgen && cross-env ENV=dev WORKERS=1 pnpm exec playwright test --grep @mergeorder --grep-invert \"@ignore|@mobile\"",
-        "test:qa:mergeorder": "pnpm run bddgen && cross-env ENV=qa WORKERS=1 pnpm exec playwright test --grep @mergeorder --grep-invert \"@ignore|@mobile\"",
-        "test:dev:mergeorder:mobile": "pnpm run bddgen && cross-env ENV=dev DEVICES=iphone12 WORKERS=1 playwright test --grep \"(?=.*@mobile)(?=.*@mergeorder)\" --grep-invert @ignore",
+        "dev:login": "pnpm run dev:default --grep @noSSlogin",
+        "qa:login": "pnpm run qa:default --grep @noSSlogin",
 
-        "test:qa:batch": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @batch --grep-invert @ignore",
-        "test:dev:batch": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @batch --grep-invert @ignore",
+        "dev:dashboard": "pnpm run dev:default --grep @dashboard",
+        "qa:dashboard": "pnpm run qa:default --grep @dashboard",
 
-        "test:qa:formula": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @formula --grep-invert @ignore",
-        "test:dev:formula": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @formula --grep-invert @ignore",
+        "dev:order": "pnpm run dev:default --grep @order",
+        "qa:order": "pnpm run qa:default --grep @order",
 
-        "test:qa:invOrders": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @invOrders --grep-invert @ignore",
-        "test:dev:invOrders": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @invOrders --grep-invert @ignore",
+        "dev:mergeorder": "cross-env WORKERS=1 pnpm run dev:default --grep @mergeorder --grep-invert @mobile",
+        "qa:mergeorder": "cross-env WORKERS=1 pnpm run qa:default --grep @mergeorder --grep-invert @mobile",
+       
+        "dev:mergeorder:mobile": "cross-env WORKERS=1 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
+        "qa:mergeorder:mobile": "cross-env WORKERS=1 pnpm run qa:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
 
-        "test:dev:api": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @api --grep-invert @ignore",
-        "test:qa:api": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @api --grep-invert @ignore",
+        "qa:batch": "pnpm run qa:default --grep @batch",
+        "dev:batch": "pnpm run dev:default --grep @batch",
 
-        "test:qa:local": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @local --grep-invert @ignore",
-        "test:dev:local": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @local --grep-invert @ignore",
-        "test:qa:local:HEAD": "pnpm run bddgen && cross-env ENV=qa HEADLESS=false pnpm exec playwright test --grep @local --grep-invert @ignore",
-        "test:dev:local:HEAD": "pnpm run bddgen && cross-env ENV=dev HEADLESS=false pnpm exec playwright test --grep @local --grep-invert @ignore",
-        "test:dev:local:allBrowsers": "pnpm run bddgen && cross-env ENV=dev DEVICES=all pnpm exec playwright test --grep @local --grep-invert @ignore",
+        "qa:formula": "pnpm run qa:default --grep @formula",
+        "dev:formula": "pnpm run dev:default --grep @formula",
 
-        "test:dev:local:open": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep @local --grep-invert @ignore --ui",
-        "test:qa:local:open": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep @local --grep-invert @ignore --ui",
+        "qa:invOrders": "pnpm run qa:default --grep @invOrders",
+        "dev:invOrders": "pnpm run dev:default --grep @invOrders",
 
-        "test:qa:iphone12": "pnpm run bddgen && cross-env ENV=qa DEVICES=iphone12 pnpm exec playwright test --grep @mobile --grep-invert @ignore",
-        "test:qa:pixel5": "pnpm run bddgen && cross-env ENV=qa DEVICES=pixel5 pnpm exec playwright test --grep @mobile --grep-invert @ignore",
+        "qa:local": "pnpm run qa:default --grep @local",
+        "dev:local": "pnpm run dev:default --grep @local",
+        "dev:local:allBrowsers": "cross-env DEVICES=all pnpm run dev:default --grep @local",
+
+        "dev:local:head": "pnpm run dev:default --grep @local --ui",
+        "qa:local:head": "pnpm run qa:default --grep @local --ui",
         
-        "test:qa:mobile:local": "pnpm run bddgen && cross-env ENV=qa HEADLESS=false DEVICES=iphone12 pnpm exec playwright test --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore"
+        "qa:mobile:local:head": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui"
     },
     "keywords": [],
     "license": "ISC",

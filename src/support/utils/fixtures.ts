@@ -16,10 +16,12 @@ import { request as baseRequest } from '@playwright/test';
 import ActionHelper from '../commands/actionHelper';
 import AssertHelper from '../commands/assertHelper';
 import ApiHelper from '../commands/apiHelper';
+import AccessibilityHelper from '../commands/accessibilityHelper';
 import chalk from 'chalk';
 import fs from 'fs';
 
 // Import UI Page Objects
+import CreateBatchPage from '../../test/pageObject/uiPage/createBatchPage';
 import ClosedWorkOrderPage from '../../test/pageObject/uiPage/closedWorkOrderPage';
 import DashboardPage from '../../test/pageObject/uiPage/dashboardPage';
 import EditJobDrawerPage from '../../test/pageObject/uiPage/editJobDrawerPage';
@@ -27,7 +29,7 @@ import FavoritesPage from '../../test/pageObject/uiPage/favoritesPage';
 import JobDrawerBasePage from '../../test/pageObject/uiPage/jobDrawerBasePage';
 import LoginPage from '../../test/pageObject/uiPage/loginPage';
 import NewJobDrawerPage from '../../test/pageObject/uiPage/newJobDrawerPage';
-import SearchPage from '../../test/pageObject/uiPage/searchPage';
+import SearchPage from '../../test/pageObject/uiPage/formulaSearchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
 import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
@@ -39,8 +41,6 @@ import InvHomePage from '../../test/pageObject/uiPage/invHomePage';
 
 // Import API Page Objects
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
-import CreateBatchPage from '../../test/pageObject/uiPage/createBatchPage';
-import AccessibilityHelper from '../commands/accessibilityHelper';
 import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';

@@ -1,6 +1,6 @@
 import { Page, expect } from "@playwright/test";
 import chalk from "chalk";
-import genericPage from "./invGenericPage";
+import invGenericPage from "./invGenericPage";
 
 export default class InvOrdersPage {
 
@@ -15,7 +15,7 @@ export default class InvOrdersPage {
     readonly inactiveProductNote = this.page.getByText('This product is no longer active in your catalog. Update its status to add it back to your order.');
     readonly removedProductNote = this.page.getByText('This product has been removed and will not be included in the order.');
    
-    constructor(private readonly page: Page, private genericPage: genericPage) {
+    constructor(private readonly page: Page, private genericPage: invGenericPage) {
   }
 
   productFromSuggestionList(product_name: string) {

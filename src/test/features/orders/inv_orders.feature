@@ -1,4 +1,4 @@
-@invOrders
+@invOrders @desktop
 Feature: Ordering Functionality 
   
   Scenario: [T4742] Save an order as a draft

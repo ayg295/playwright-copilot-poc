@@ -1,4 +1,4 @@
-@mergeorder
+@mergeorder @desktop
 Feature: Review & Merge Functionality - Chrome Browser
 
   @createWorkOrder @deleteWorkOrder
