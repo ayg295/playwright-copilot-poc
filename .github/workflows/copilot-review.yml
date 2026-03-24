@@ -73,7 +73,7 @@ jobs:
                 body: [
                   '## PR Review Checklist',
                   '',
-                  'Please review this PR against the standards in [`.github/copilot-pr-review-guide.md`](.github/copilot-pr-review-guide.md)',
+                  'Please review this PR against the standards in [`.github/copilot-instructions.md`](.github/copilot-instructions.md)',
                   '',
                   '### Code Quality',
                   '- [ ] **TypeScript Type Safety** - No `any` types unless absolutely necessary',
@@ -81,7 +81,7 @@ jobs:
                   '- [ ] **YAGNI** - No over-engineering or unused code',
                   '',
                   '### Page Object Model',
-                  '- [ ] `readonly` for static elements, getters for dynamic elements',
+                  '- [ ] **STRICT:** Use `readonly` for all constant locators. NO getters/methods for static elements.',
                   '- [ ] Role-based selectors preferred over CSS/XPath',
                   '- [ ] Actions encapsulated in page object methods',
                   '',
@@ -102,10 +102,10 @@ jobs:
                   '',
                   '---',
                   '',
-                  'Full guide: [`.github/copilot-pr-review-guide.md`](.github/copilot-pr-review-guide.md)',
+                  'Full guide: [`.github/copilot-instructions.md`](.github/copilot-instructions.md)',
                   '',
                   '> **Tip:** Manually add a comment with `@copilot` to request an AI review. This will create new PR and copilot will make changes to the files based on the review guide. You can then review the changes and merge if they look good.',
-                  '> Example: `@copilot review this PR according to .github/copilot-pr-review-guide.md`'
+                  '> Example: `@copilot review this PR according to .github/copilot-instructions.md`'
                 ].join('\n')
               });
             }
