@@ -57,7 +57,7 @@ jobs:
       - name: Run PaintIQ API test on ${{ github.event.inputs.environment }}
         run: |
           export NODE_TLS_REJECT_UNAUTHORIZED=0 
-            pnpm run test:${{ github.event.inputs.environment || 'dev' }}:api
+            pnpm run ${{ github.event.inputs.environment || 'dev' }}:api
 
       - name: Copy Landing Page
         if: always()

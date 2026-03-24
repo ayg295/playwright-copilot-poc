@@ -57,7 +57,7 @@ jobs:
       - name: Run PaintIQ Formula test on ${{ github.event.inputs.environment }}
         run: |
           export NODE_TLS_REJECT_UNAUTHORIZED=0
-          pnpm run test:${{ github.event.inputs.environment || 'qa' }}:formula
+          pnpm run ${{ github.event.inputs.environment || 'qa' }}:formula
 
       - name: Copy Landing Page
         if: always()

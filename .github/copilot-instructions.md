@@ -1,3 +1,7 @@
+---
+applyTo: "**/*.{ts,tsx}"
+---
+
 # Copilot PR Code Review Guide
 
 ## Framework & Technology Stack

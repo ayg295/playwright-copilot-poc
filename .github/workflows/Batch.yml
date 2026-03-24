@@ -57,7 +57,7 @@ jobs:
       - name: Run PaintIQ Batch test on ${{ github.event.inputs.environment }}
         run: |
           export NODE_TLS_REJECT_UNAUTHORIZED=0 
-            pnpm run test:${{ github.event.inputs.environment || 'qa' }}:batch
+            pnpm run ${{ github.event.inputs.environment || 'qa' }}:batch
 
       - name: Copy Landing Page
         if: always()

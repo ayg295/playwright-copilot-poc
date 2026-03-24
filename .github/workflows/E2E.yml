@@ -57,7 +57,7 @@ jobs:
       - name: Run PaintIQ End To End test on ${{ github.event.inputs.environment }}
         run: |
           export NODE_TLS_REJECT_UNAUTHORIZED=0 
-            pnpm run test:${{ github.event.inputs.environment || 'qa' }}:e2e
+            pnpm run ${{ github.event.inputs.environment || 'qa' }}:e2e
 
       - name: Copy Landing Page
         if: always()
