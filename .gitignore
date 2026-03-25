@@ -14,3 +14,4 @@ playwright/.auth
 # pnpm
 .pnpm-store/
 pnpm-debug.log*
+.env

@@ -68,10 +68,12 @@ export default class CreateBatchPage {
 
   // ==================== NAVIGATION & CLICKS ====================
 
-  async clickActionsByBatchNumber(batch_number: string) {
-    await this.batchColumn.first().waitFor();
-    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batch_number);
-    await this.actionsButton.nth(rowIndex).click();
+  async clickActionsByBatchNumber(batchNumber: string) {
+    const row = this.page
+      .locator('.MuiDataGrid-row')
+      .filter({ has: this.page.locator(`[data-field='batchNumber']:text-is("${batchNumber}")`) })
+      
+    await row.locator('[data-field="actions"] button').click();
   }
 
   async clickAddAnotherROButton() {

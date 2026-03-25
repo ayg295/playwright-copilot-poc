@@ -1,10 +1,9 @@
 import { Page, expect } from "@playwright/test";
-import AssertHelper from "../../../support/commands/assertHelper"; 
-import ActionHelper from "../../../support/commands/actionHelper"; 
+
 
 export default class ReportsPage {
 
-  constructor(private page: Page, private actionHelper: ActionHelper) { }
+  constructor(private page: Page) { }
 
 
     

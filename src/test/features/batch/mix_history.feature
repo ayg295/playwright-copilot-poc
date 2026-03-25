@@ -10,6 +10,7 @@ Feature: Mix History
     Given I visit the paintiq home page
     When I choose Mix History from the sidebar
     Then I should see a "Mix History" heading
+    Then I should see a "Mix History" heading
 
   Scenario: [T11250] I verify the actions menu for a completed batch
     When I click Actions on "929239" complete batch
@@ -104,3 +105,23 @@ Feature: Mix History
     When I click on application booth edit field
     And I see multiple booths
     And I select application booth as "A2"
+#==================================================================================
+
+Scenario: Add a Batch Note on Mix History page
+  Given I visit the paintiq home page
+  When I choose Mix History from the sidebar
+  Then I should be on the Completed Batches tab
+  And there is at least one completed batch
+  When I click the action button on a completed batch
+  #Replace that step with one that specifies the order if an ID comes back in play
+  And I click 'View Batch Notes' from the actions button dropdown
+  Then I should see the Batch Notes flyout
+  When I enter 1000 characters into the note input field 
+  Then I should see 1000 characters in the note input field
+  When I enter 999 characters into the note input field 
+  Then I should see 999 characters in the note input field
+  When I enter 1001 characters into the note input field 
+  Then I should see 1000 characters in the note input field
+  When I enter "This is a test note" into the note input field
+  And I click the 'Save' button
+  Then I should see "This is a test note" in the note field

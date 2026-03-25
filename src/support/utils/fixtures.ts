@@ -32,6 +32,7 @@ import NewJobDrawerPage from '../../test/pageObject/uiPage/newJobDrawerPage';
 import SearchPage from '../../test/pageObject/uiPage/formulaSearchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
+import MixHistoryPage from '../../test/pageObject/uiPage/mixHistoryPage';
 import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 // Inventory UI Page Objects
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
@@ -66,6 +67,7 @@ type Fixtures = {
     searchPage: SearchPage;
     settingsPage: SettingsPage;
     sharedPage: SharedPage;
+    mixHistoryPage: MixHistoryPage;
     reportsPage: ReportsPage;
     //inventory Page Object
     invGenericPage: InvGenericPage;
@@ -247,8 +249,8 @@ export const test = base.extend<Fixtures>({
         await use(newJobDrawerPage);
     },
 
-    reportsPage: async ({ page, actionHelper }, use) => {
-        await use(new ReportsPage(page, actionHelper));
+    reportsPage: async ({ page }, use) => {
+        await use(new ReportsPage(page));
     },
 
     searchPage: async ({ page, actionHelper }, use) => {
@@ -263,6 +265,11 @@ export const test = base.extend<Fixtures>({
         const sharedPage = new SharedPage(page, actionHelper, assertHelper);
         (sharedPage as any).context = context;
         await use(sharedPage);
+    },
+    mixHistoryPage: async ({ context, page, actionHelper, assertHelper }, use) => {
+        const mixHistoryPage = new MixHistoryPage(page);
+        (mixHistoryPage as any).context = context;
+        await use(mixHistoryPage);
     },
 
     invGenericPage: async ({ context, page }, use) => {
