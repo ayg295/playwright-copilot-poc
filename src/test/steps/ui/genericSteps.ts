@@ -61,6 +61,10 @@ When('I click the {string} icon on the sidebar', async function ({ sharedPage },
   //ex:sidebarFavoritesButton
 })
 
+When('I click the {string} tab', async function ({ page }, tabName: string) {
+  await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();  
+})
+
 When('I click the {string} link on the navbar', async function ({ page }, name) {
   await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
 })

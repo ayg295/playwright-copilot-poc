@@ -1,11 +1,8 @@
-import { Page, expect } from "@playwright/test";
-
+import { Page } from "@playwright/test";
 
 export default class ReportsPage {
 
   constructor(private page: Page) { }
-
-
     
     readonly vocGenerateReportsButton = this.page.getByRole('button', {name:/Generate Report/i}).first()
     readonly hapsGenerateReportsButton = this.page.getByRole('button', {name:/Generate Report/i}).nth(1)

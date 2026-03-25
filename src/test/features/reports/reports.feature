@@ -10,7 +10,7 @@ Feature: Reports
 
   Background:
     Given I visit the paintiq home page
-    When I click the "Reports" link on the sidebar
+    When I click the "Reports" link on the navbar
     Then I should be on the Reports page
   
   Scenario: Verify Reports Page Displays Correctly (GCP-17103)

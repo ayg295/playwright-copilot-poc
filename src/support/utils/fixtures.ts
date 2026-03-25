@@ -266,7 +266,7 @@ export const test = base.extend<Fixtures>({
         (sharedPage as any).context = context;
         await use(sharedPage);
     },
-    mixHistoryPage: async ({ context, page, actionHelper, assertHelper }, use) => {
+    mixHistoryPage: async ({ context, page }, use) => {
         const mixHistoryPage = new MixHistoryPage(page);
         (mixHistoryPage as any).context = context;
         await use(mixHistoryPage);

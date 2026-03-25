@@ -58,6 +58,14 @@ export default class MixHistoryPage {
     return this.page.locator('.MuiDataGrid-row');
   }
 
+  getCancelledBatchRows() {
+    return this.page.locator('.MuiDataGrid-row');
+  }
+
+  getNoCancelledBatchesMessage() {
+    return this.page.getByText(/no cancelled batches/i);
+  }
+
   getActionButtonOption(option: string) {
     return this.page.getByRole('menuitem', { name: new RegExp(option, 'i') });
   }
