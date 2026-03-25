@@ -37,16 +37,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4.0.0 # Pinning to v4.0.0 semver for security
+        with:
+          version: 10
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: 'pnpm'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4.0.0 # Pinning to v4.0.0 semver for security
-        with:
-          version: 10
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -105,7 +105,7 @@ jobs:
           -d @card.json
 
   deploy-coverage:
-    if: always()
+    if: github.ref == 'refs/heads/main' && always()
     needs: e2e
 
     permissions:
