@@ -1,22 +1,22 @@
 import { Given, Then, When } from "../../../support/utils/fixtures";
 
-When('I select {string} as my organization', async function({ invHomePage }, org_name){
-    await invHomePage.clickOnOrgFromHomePage(org_name);
+When('I select {string} as my organization', async function({ invHomePage }, orgName: string) {
+    await invHomePage.clickOnOrgFromHomePage(orgName);
 });
 
-Then('I select {string} main menu from the left navigation menu', async function({invGenericPage}, main_menu){
-    await invGenericPage.clickOnMainMenu(main_menu);
-    if(main_menu.toLowerCase() === "orders"){
+Then('I select {string} main menu from the left navigation menu', async function({invGenericPage}, mainMenu: string) {
+    await invGenericPage.clickOnMainMenu(mainMenu);
+    if(mainMenu.toLowerCase() === "orders"){
         await invGenericPage.breadcrumbWithTextVisibility("View Orders");
-        this.mainMenu = main_menu;
+        this.mainMenu = mainMenu;
     }
 });
 
-Then('I select {string} sub menu from the left navigation menu', async function({invGenericPage}, sub_menu) {
-    await invGenericPage.clickOnSubMenu(sub_menu)
-    console.log(`Selected ${sub_menu} from main menu: ${this.mainMenu}`);
+Then('I select {string} sub menu from the left navigation menu', async function({invGenericPage}, subMenu: string) {
+    await invGenericPage.clickOnSubMenu(subMenu)
+    console.log(`Selected ${subMenu} from main menu: ${this.mainMenu}`);
 });
 
-When('I click on {string} button', async function({invGenericPage}, button_text){
-    await invGenericPage.clickOnButtonWithText(button_text);
+When('I click on {string} button', async function({invGenericPage}, buttonText: string) {
+    await invGenericPage.clickOnButtonWithText(buttonText);
 });

@@ -125,23 +125,44 @@ async function createBatch() {}
 
 #### **3. Method Parameters**
 
-- [ ] Use `snake_case` for method/function parameters
+- [ ] Use `camelCase` for method/function parameters (per [ts.dev style guide](https://ts.dev/style/#identifiers))
 
 ```typescript
-async enterUserDetails(data_table: DataTable) {
+async enterUserDetails(dataTable: DataTable) {
   // ...
 }
 
-async selectValueFromDropdown(dropdown_selection: string) {
+async selectValueFromDropdown(dropdownSelection: string) {
   // ...
 }
 
-async filterFavorites(filter_text: string) {
+async filterFavorites(filterText: string) {
   // ...
 }
 ```
 
-#### **4. Local Constants**
+#### **4. Step Definition Parameters**
+
+- [ ] Use `camelCase` for step definition parameters (same as method parameters)
+- [ ] Parameters from Cucumber expressions (`{string}`, `{int}`, etc.) follow the same convention
+
+```typescript
+// ❌ Bad - snake_case parameters
+When('I click Actions on {string} complete batch', async function ({ createBatchPage }, batch_number: string) {
+  await createBatchPage.clickActionsByBatchNumber(batch_number);
+});
+
+// ✅ Good - camelCase parameters
+When('I click Actions on {string} complete batch', async function ({ createBatchPage }, batchNumber: string) {
+  await createBatchPage.clickActionsByBatchNumber(batchNumber);
+});
+
+When('I create a batch with amount {int}', async function ({ mixHistoryPage }, amount: number) {
+  await mixHistoryPage.createBatch(amount);
+});
+```
+
+#### **5. Local Constants**
 
 - [ ] Use `camelCase` for local constants scoped inside methods/functions
 
@@ -150,7 +171,7 @@ const element = page.getByRole("button", { name: /save/i });
 const actualText = await element.textContent();
 ```
 
-#### **5. Classes**
+#### **6. Classes**
 
 - [ ] Use `PascalCase` for class names
 
@@ -159,7 +180,7 @@ class UserProfile {}
 class MixHistoryPage {}
 ```
 
-#### **6. Web Elements (Page Object Elements Section)**
+#### **7. Web Elements (Page Object Elements Section)**
 
 - [ ] Use `camelCase` for web element keys/fields
 
@@ -171,7 +192,7 @@ class MixHistoryPage {}
   readonly closeModalButton = this.page.getByRole("button", { name: /close/i }),
 ```
 
-#### **7. Locators for Web Elements**
+#### **8. Locators for Web Elements**
 
 - [ ] Avoid absolute XPath
 - [ ] Use stable, unique selectors expected to remain consistent (role, testId, label, or resilient CSS)
@@ -185,7 +206,7 @@ page.getByRole("heading", { name: /mix history/i });
 page.getByTestId("mix-history-title");
 ```
 
-#### **8. Interfaces**
+#### **9. Interfaces**
 
 - [ ] Use `PascalCase` (prefix with `I` is optional but common)
 
@@ -194,7 +215,7 @@ interface IUser {}
 interface BatchData {}
 ```
 
-#### **9. Types**
+#### **10. Types**
 
 - [ ] Use `PascalCase`
 
@@ -203,7 +224,7 @@ type UserID = string | number;
 type UserRole = "admin" | "user";
 ```
 
-#### **10. Enums**
+#### **11. Enums**
 
 - [ ] Use `PascalCase` for enum names and members
 
@@ -215,7 +236,7 @@ enum Status {
 }
 ```
 
-#### **11. Global Constants**
+#### **12. Global Constants**
 
 - [ ] Use `UPPER_CASE` with underscores
 
@@ -225,7 +246,7 @@ const DEFAULT_TIMEOUT = 5000;
 const API_BASE_URL = "https://api.example.com";
 ```
 
-#### **12. Regression YAML Variables and GitHub Secrets**
+#### **13. Regression YAML Variables and GitHub Secrets**
 
 - [ ] In regression workflow YAML, use `PascalCase` env variable names
 - [ ] In GitHub Secrets, use `UPPER_SNAKE_CASE`
@@ -237,7 +258,7 @@ env:
   NapaOrganizationId: ${{ secrets.NAPA_ORG_ID }}
 ```
 
-#### **13. File Names and Step Definition Names**
+#### **14. File Names and Step Definition Names**
 
 - [ ] Use `camelCase` for file names
 - [ ] Use `camelCase` followed by `Steps` for step definition files
@@ -250,7 +271,7 @@ env:
 ❌ user-page.ts
 ```
 
-#### **14. Feature Files**
+#### **15. Feature Files**
 
 - [ ] Use `snake_case` for feature file names
 
@@ -260,7 +281,7 @@ env:
 ❌ user-profile.feature
 ```
 
-#### **15. General Tips**
+#### **16. General Tips**
 
 - [ ] Be consistent across your codebase
 - [ ] Avoid abbreviations unless they are well-known
@@ -291,7 +312,7 @@ getSubmitButton() { return this.page.getByRole('button', { name: /submit/i }); }
 readonly saveButton = this.page.getByRole('button', { name: /save/i });
 
 // ✅ CORRECT (Method for dynamic data only)
-rowByText(row_text: string) { return this.page.getByRole('row', { name: row_text }); }
+rowByText(rowText: string) { return this.page.getByRole('row', { name: rowText }); }
 
 // ✅ Good - Using method for data-driven selector (requires runtime parameter)
 batchRow(batchId: string) {

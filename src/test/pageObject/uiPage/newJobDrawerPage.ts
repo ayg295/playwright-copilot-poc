@@ -89,8 +89,8 @@ export default class NewJobDrawerPage {
     await this.actionHelper.click(this.Elements.closeJobDrawerButton);
   }
 
-  async verifyAddNewJobHeaderText(expected_text: string) {
-    await this.assertHelper.toHaveText(this.Elements.addNewJobText, expected_text);
+  async verifyAddNewJobHeaderText(expectedText: string) {
+    await this.assertHelper.toHaveText(this.Elements.addNewJobText, expectedText);
   }
 
   async fillJobDetails(jobDetail: { [key: string]: string }) {
@@ -103,22 +103,22 @@ export default class NewJobDrawerPage {
     await this.basePage.enterYear(jobDetail['Year']);
   }
 
-  async assertRONumberWarningMessage(expected_text: string) {
-    await this.assertHelper.toHaveText(this.Elements.roNumberWarningMessage, expected_text);
+  async assertRONumberWarningMessage(expectedText: string) {
+    await this.assertHelper.toHaveText(this.Elements.roNumberWarningMessage, expectedText);
   }
 
-  async assertYearWarningMessage(expected_text: string) {
-    await this.assertHelper.toHaveText(this.Elements.yearWarningMessage, expected_text);
+  async assertYearWarningMessage(expectedText: string) {
+    await this.assertHelper.toHaveText(this.Elements.yearWarningMessage, expectedText);
   }
 
-  async isAddNewJobSubmitButtonEnabledOrDisabled(enabled_or_disabled: string) {
-    enabled_or_disabled = enabled_or_disabled.trim().toLowerCase();
-    if (enabled_or_disabled === 'enabled') {
+  async isAddNewJobSubmitButtonEnabledOrDisabled(enabledOrDisabled: string) {
+    const state = enabledOrDisabled.trim().toLowerCase();
+    if (state === 'enabled') {
       return await this.assertHelper.isEnabled(this.Elements.addNewJobSubmitButton);
-    } else if (enabled_or_disabled === 'disabled') {
+    } else if (state === 'disabled') {
       return await this.Elements.addNewJobSubmitButton.isDisabled();
     } else {
-      throw new Error(`Invalid argument: "${enabled_or_disabled}". Expected "Enabled" or "Disabled".`)
+      throw new Error(`Invalid argument: "${enabledOrDisabled}". Expected "Enabled" or "Disabled".`)
     }
   }
 
@@ -134,8 +134,8 @@ export default class NewJobDrawerPage {
     await this.actionHelper.click(this.Elements.addNewJobCloseButton);
   }
 
-  async isRoAlreadyExistsErrorMessagePresent(ro_already_exists: string) {
-    return await this.assertHelper.isVisible(this.page.getByText(ro_already_exists));
+  async isRoAlreadyExistsErrorMessagePresent(roAlreadyExists: string) {
+    return await this.assertHelper.isVisible(this.page.getByText(roAlreadyExists));
   }
 
   async enterRONumber(roNumber: string) {
@@ -181,20 +181,20 @@ export default class NewJobDrawerPage {
     expect(isRequired).not.toBeNull();
   }
 
-  async isPaintHoursWarningMessagePresent(paintHours_warning: string) {
-    return await this.assertHelper.isVisible(this.page.getByText(paintHours_warning));
+  async isPaintHoursWarningMessagePresent(paintHoursWarning: string) {
+    return await this.assertHelper.isVisible(this.page.getByText(paintHoursWarning));
   }
 
-  async isDeliveryDateWarningMessagePresent(deliverydate_warning: string) {
-    return await this.assertHelper.isVisible(this.page.getByText(deliverydate_warning));
+  async isDeliveryDateWarningMessagePresent(deliveryDateWarning: string) {
+    return await this.assertHelper.isVisible(this.page.getByText(deliveryDateWarning));
   }
 
-  async isVinWarningMessagePresent(vin_warning: string) {
-    return await this.assertHelper.isVisible(this.page.getByText(vin_warning));
+  async isVinWarningMessagePresent(vinWarning: string) {
+    return await this.assertHelper.isVisible(this.page.getByText(vinWarning));
   }
 
-  async isYearWarningMessagePresent(year_warning: string) {
-    return await this.assertHelper.isVisible(this.page.getByText(year_warning));
+  async isYearWarningMessagePresent(yearWarning: string) {
+    return await this.assertHelper.isVisible(this.page.getByText(yearWarning));
   }
 
   async typeInModelField(value: string) {

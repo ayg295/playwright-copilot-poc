@@ -76,8 +76,8 @@ export default class DashboardPage {
     //To-Do//await this.page.waitForURL(/https:\/\/pcg-automotive-paintershub-jx-staging\.np-collisioncore\.shwaks\.com\//, { waitUntil: 'domcontentloaded', timeout: 60000 });
   }
 
-  async assertPainterHubApplicationName(application_name) {
-    await this.assertHelper.toHaveText(this.Elements.painterHubParagraph, application_name);
+  async assertPainterHubApplicationName(applicationName: string) {
+    await this.assertHelper.toHaveText(this.Elements.painterHubParagraph, applicationName);
   }
 
   getElements() {
@@ -125,15 +125,15 @@ export default class DashboardPage {
     }
   }
 
-  async validateNumberOfWorkOrderForTableAndCardView(expected_work_order_count: number, work_order_view: string) {
+  async validateNumberOfWorkOrderForTableAndCardView(expectedWorkOrderCount: number, workOrderView: string) {
     await this.actionHelper.waitforLoadPage();
     const workOrderCountText = await this.actionHelper.getText(this.Elements.defaultWorkOrderCountField);
     const workOrderCount = parseInt(workOrderCountText, 10);
     if (isNaN(workOrderCount)) {
       throw new Error(`Could not parse a valid work order count from "${workOrderCountText}".`);
     }
-    if (workOrderCount !== expected_work_order_count) {
-      throw new Error(`Expected work order count "${expected_work_order_count}" but found "${workOrderCount}" in ${work_order_view} view`);
+    if (workOrderCount !== expectedWorkOrderCount) {
+      throw new Error(`Expected work order count "${expectedWorkOrderCount}" but found "${workOrderCount}" in ${workOrderView} view`);
     }
   }
 
@@ -153,10 +153,10 @@ export default class DashboardPage {
     await this.actionHelper.customWait(1);
   }
 
-  async assertNoOpenJobsMessage(expected_message: string) {
+  async assertNoOpenJobsMessage(expectedMessage: string) {
     const actualMessage = await this.actionHelper.getText(this.Elements.noOpenJobsToDisplay_message);
-    if (actualMessage.trim() !== expected_message) {
-      throw new Error(`Expected message "${expected_message}", but found "${actualMessage.trim()}"`);
+    if (actualMessage.trim() !== expectedMessage) {
+      throw new Error(`Expected message "${expectedMessage}", but found "${actualMessage.trim()}"`);
     }
   }
 
@@ -275,12 +275,12 @@ export default class DashboardPage {
     await this.actionHelper.click(this.Elements.viewJobButton);
   }
 
-  async assertOrderDetailsText(expected_text: string) {
+  async assertOrderDetailsText(expectedText: string) {
     await this.actionHelper.waitForSelector(this.Elements.orderDetailsText);
     const orderDetailsText = await this.actionHelper.getText(this.Elements.orderDetailsText);
     const orderDetailsTextClean = orderDetailsText?.trim();
-    if (!orderDetailsTextClean?.startsWith(expected_text)) {
-      throw new Error(`Text should start with "${expected_text}" but found "${orderDetailsTextClean}"`);
+    if (!orderDetailsTextClean?.startsWith(expectedText)) {
+      throw new Error(`Text should start with "${expectedText}" but found "${orderDetailsTextClean}"`);
     }
   }
 

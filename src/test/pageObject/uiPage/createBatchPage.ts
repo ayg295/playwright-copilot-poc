@@ -89,11 +89,11 @@ export default class CreateBatchPage {
     await this.confirmButtonInModal.click();
   }
 
-  async clickEditBatchDetailsByBatchNumber(batch_number: string) {
+  async clickEditBatchDetailsByBatchNumber(batchNumber: string) {
     await this.openBatchesTab.click();
     await this.batchColumn.first().waitFor();
     // Find the row containing the batch number
-    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batch_number);
+    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batchNumber);
     // Click the dots menu in the row
     await this.editBatchDetailsDots.nth(rowIndex).click();
     await this.editBatchDetailsButton.nth(rowIndex).click();
@@ -129,10 +129,10 @@ export default class CreateBatchPage {
     await this.mixBatchButtonOnMixBatch.waitFor();
   }
 
-  async clickMixBatchByBatchNumber(batch_number: string) {
+  async clickMixBatchByBatchNumber(batchNumber: string) {
     await this.openBatchesTab.click();
     await this.batchColumn.first().waitFor();
-    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batch_number);
+    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batchNumber);
     await this.mixBatchButtonOnMixBatch.nth(rowIndex).click();
   }
 
@@ -140,9 +140,9 @@ export default class CreateBatchPage {
     await this.mixHistorySidebar.click();
   }
 
-  async clickMixMoreByBatchNumber(batch_number: string) {
+  async clickMixMoreByBatchNumber(batchNumber: string) {
     await this.batchColumn.first().waitFor();
-    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batch_number);
+    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batchNumber);
     await this.mixMoreButton.nth(rowIndex).click();
   }
 
@@ -150,9 +150,9 @@ export default class CreateBatchPage {
     await this.splitBatchButton.click();
   }
 
-  async clickViewBatchDetailsByBatchNumber(batch_number: string) {
+  async clickViewBatchDetailsByBatchNumber(batchNumber: string) {
     await this.batchColumn.first().waitFor();
-    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batch_number);
+    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batchNumber);
     await this.viewBatchDetailsButton.nth(rowIndex).click();
   }
 
@@ -225,9 +225,9 @@ export default class CreateBatchPage {
     await expect(this.confirmButtonInModal).toBeDisabled();
   }
 
-  async verifyMixBatchFields(field, exp_text) {
+  async verifyMixBatchFields(field: string, expText: string) {
     await expect(this[field]).toBeVisible();
-    await expect(this[field]).toHaveText(exp_text);
+    await expect(this[field]).toHaveText(expText);
   }
 
   async verifyMixBatchInputFields(field) {

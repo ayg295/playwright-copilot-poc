@@ -67,19 +67,19 @@ export default class SearchPage {
     selectFilterValue(value: string) {
         return this.page.locator(`[role="option"][data-value="${value}"]`);
     }
-    formulaVariantTile(formula_number: string) {
-        return this.page.locator(`[href*="variantPicker/${formula_number}"]`);
+    formulaVariantTile(formulaNumber: string) {
+        return this.page.locator(`[href*="variantPicker/${formulaNumber}"]`);
     }
-    formulaVariantTileColorName(color_name: string) {
-        return this.page.getByText(color_name).first()
+    formulaVariantTileColorName(colorName: string) {
+        return this.page.getByText(colorName).first()
     }
     /** Selects heading by its readable name */
-    headingName(heading_name: string) {
-        return this.page.getByRole('heading', { name: heading_name });
+    headingName(headingName: string) {
+        return this.page.getByRole('heading', { name: headingName });
     }
     // Returns the string value of the 'class' attribute of the parent element containing variant tiles
-    async headingContainerClass(heading_name: string) { 
-        return await this.headingName(heading_name)
+    async headingContainerClass(headingName: string) { 
+        return await this.headingName(headingName)
             .locator('..') 
             .first() 
             .getAttribute('class'); 
@@ -101,9 +101,9 @@ export default class SearchPage {
 
     // ==================== SEARCH & FILTER ====================
 
-    async enterAndSearchByColorCode(search_text: string) {
+    async enterAndSearchByColorCode(searchText: string) {
         await this.searchButton.waitFor();
-        await this.formulaSearchInput.first().fill(search_text);
+        await this.formulaSearchInput.first().fill(searchText);
         await this.searchButton.click();
         await this.page.waitForTimeout(2000);
     }
@@ -113,19 +113,19 @@ export default class SearchPage {
         await this.selectFilterValue(value).click();
     }
 
-    async selectSort(sort_option: string) {
+    async selectSort(sortOption: string) {
         await this.page.getByText('Sort by:')
             .locator('xpath=..')
             .getByRole('combobox')
             .click()
-        await this.page.getByRole('option', { name: sort_option }).click();
+        await this.page.getByRole('option', { name: sortOption }).click();
     }
 
     // ==================== COMPARE & SELECT ====================
 
-    async selectCheckboxByVariantName(variant_name: string) {
+    async selectCheckboxByVariantName(variantName: string) {
         // We do not prefer xpath, but for now the containing variant card has no readable name
-        const variantHeading = this.headingName(variant_name);
+        const variantHeading = this.headingName(variantName);
         const checkbox = variantHeading
             .locator('xpath=..')
             .locator('xpath=..')
@@ -141,8 +141,8 @@ export default class SearchPage {
 
     // ==================== FORMULA DETAILS ====================
 
-    async selectDetailsByFormulaNumber(formula_number: string) {
-        await this.formulaVariantTile(formula_number).click();
+    async selectDetailsByFormulaNumber(formulaNumber: string) {
+        await this.formulaVariantTile(formulaNumber).click();
         await this.numberBadge.first().waitFor();
         // TO-DO Optional Wait for the BFF Formula Details API call (GET) to complete,
         // await this.page.waitForResponse(response =>
@@ -153,29 +153,29 @@ export default class SearchPage {
         // );
     }
 
-    async selectGroupByColorName(color_name: string) {
-        await this.formulaVariantTileColorName(color_name).click()
+    async selectGroupByColorName(colorName: string) {
+        await this.formulaVariantTileColorName(colorName).click()
         await this.numberBadge.first().waitFor();
     }
 
-    async selectDetailsByVariantName(variant_name: string) {
-        await this.headingName(variant_name).click();
+    async selectDetailsByVariantName(variantName: string) {
+        await this.headingName(variantName).click();
         //await this.page.waitForTimeout(5000);
         await this.mixABatchButton.first().waitFor();
     }
 
     // ==================== REPAIR ORDER ====================
 
-    async addRepairOrder(repair_order: string) {
+    async addRepairOrder(repairOrder: string) {
         await this.addRepairOrderButton.click();
-        await this.repairOrderInput.fill(repair_order);
+        await this.repairOrderInput.fill(repairOrder);
         const firstOption = this.page.locator('[role="option"]').first();
 
         try {
             await expect(firstOption).toBeVisible();
         } catch (e) {
             await this.page.reload();
-            throw new Error(`[RepairOrder] No options appeared for: "${repair_order}" after 5s.`);
+            throw new Error(`[RepairOrder] No options appeared for: "${repairOrder}" after 5s.`);
         }
         await firstOption.click();
         await this.attachRepairOrderButton.click();
@@ -188,9 +188,9 @@ export default class SearchPage {
 
     // ==================== FAVORITES ====================
 
-    async addFavorite(data_table: DataTable) {
+    async addFavorite(dataTable: DataTable) {
         await this.page.waitForLoadState('load');
-        const data = data_table.hashes()[0];
+        const data = dataTable.hashes()[0];
         await this.page.locator('[type="text"][name="name"]').fill(data["Favorite Name"]);
         await this.page.locator(data["Category"]).click();
         await this.page.locator(data["Mix Ratio"]).click();
@@ -199,11 +199,11 @@ export default class SearchPage {
 
     // ==================== VALIDATION ====================
 
-    async validateFormulaResultTable(data_table: DataTable) {
+    async validateFormulaResultTable(dataTable: DataTable) {
         await this.page.waitForLoadState('load');
         await expect(this.formulaResultsGrid.first()).toBeVisible();
 
-        const data = data_table.hashes();
+        const data = dataTable.hashes();
         await expect(this.productQuality).toHaveCount(data.length);
 
         for (let i = 0; i < data.length; i++) {

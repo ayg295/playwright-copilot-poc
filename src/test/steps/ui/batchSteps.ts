@@ -54,8 +54,8 @@ When('I click on Mix A Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickMixABatch();
 });
 
-When('I click Actions on {string} complete batch', async function ({ createBatchPage }, batch_number: string) {
-  await createBatchPage.clickActionsByBatchNumber(batch_number);
+When('I click Actions on {string} complete batch', async function ({ createBatchPage }, batchNumber: string) {
+  await createBatchPage.clickActionsByBatchNumber(batchNumber);
 });
 
 Then('I should be seeing following options on Batch page', async function ({ page }, data: DataTable) {
@@ -66,8 +66,8 @@ Then('I should be seeing following options on Batch page', async function ({ pag
   await page.keyboard.press("Escape");
 });
 
-When('I click on mix more on {string} complete batch', async function ({ createBatchPage }, batch_number: string) {
-  await createBatchPage.clickMixMoreByBatchNumber(batch_number);
+When('I click on mix more on {string} complete batch', async function ({ createBatchPage }, batchNumber: string) {
+  await createBatchPage.clickMixMoreByBatchNumber(batchNumber);
 });
 
 Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function ({ createBatchPage, page }, mixRatio: string) {
@@ -95,12 +95,12 @@ Then('I should be seeing following buttons on Batch page', async function ({ pag
   }
 });
 
-When('I click on mix batch on {string} open batches', async function ({ createBatchPage }, batch_number: string) {
-  await createBatchPage.clickMixBatchByBatchNumber(batch_number);
+When('I click on mix batch on {string} open batches', async function ({ createBatchPage }, batchNumber: string) {
+  await createBatchPage.clickMixBatchByBatchNumber(batchNumber);
 });
 
-When('I click on edit batch details on {string} open batches', async function ({ createBatchPage }, batch_number: string) {
-  await createBatchPage.clickEditBatchDetailsByBatchNumber(batch_number);
+When('I click on edit batch details on {string} open batches', async function ({ createBatchPage }, batchNumber: string) {
+  await createBatchPage.clickEditBatchDetailsByBatchNumber(batchNumber);
 });
 
 When('I click on Split Batch button', async function ({ createBatchPage }) {
@@ -184,8 +184,8 @@ Then('I see multiple ROs tabs for the batches in view completed batch details se
   await createBatchPage.verifyMultipleROTabsInViewCompletedBatchDetails();
 });
 
-When('I click View Batch Details on {string} complete batch', async function ({ createBatchPage }, batch_number: string) {
-  await createBatchPage.clickViewBatchDetailsByBatchNumber(batch_number);
+When('I click View Batch Details on {string} complete batch', async function ({ createBatchPage }, batchNumber: string) {
+  await createBatchPage.clickViewBatchDetailsByBatchNumber(batchNumber);
 });
 
 When('I select adjust batch', async function ({ createBatchPage }) {

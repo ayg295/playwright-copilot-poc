@@ -47,7 +47,7 @@ import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderMan
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
 import type { Locator } from '@playwright/test';
 
-type DownloadTargetResolver = (download_target: string) => Locator;
+type DownloadTargetResolver = (downloadTarget: string) => Locator;
 type DownloadState = {
     lastDownloadedFilePath: string | null;
 };
@@ -271,18 +271,18 @@ export const test = base.extend<Fixtures>({
     },
 
     downloadTargetResolver: async ({ reportsPage }, use) => {
-        const resolver: DownloadTargetResolver = (download_target: string): Locator => {
+        const resolver: DownloadTargetResolver = (downloadTarget: string): Locator => {
             const providers = [
                 reportsPage.resolveDownloadTrigger.bind(reportsPage),
             ];
 
             for (const provider of providers) {
-                const locator = provider(download_target);
+                const locator = provider(downloadTarget);
                 if (locator) return locator;
             }
 
             throw new Error(
-                `Unknown download target "${download_target}". Supported: voc generate report, haps generate report`
+                `Unknown download target "${downloadTarget}". Supported: voc generate report, haps generate report`
             );
         };
 

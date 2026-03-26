@@ -69,7 +69,7 @@ export default class LoginPage {
     return await this.assertHelper.isContainURL(process.env.DarwinRedirectLogin)
   }
 
-  async paintIQLogin(username: string, max_retries = 3) {
+  async paintIQLogin(username: string, maxRetries = 3) {
     let attempt = 0;
     const userName = process.env[username];
     const { CodyPass, CodyPass1 } = process.env;
@@ -78,7 +78,7 @@ export default class LoginPage {
       throw new Error(`Environment variable for username "${username}" not found. Skipping login attempts.`);
     }
 
-    while (attempt < max_retries) {
+    while (attempt < maxRetries) {
       try {
         console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
         // Fill in login form
@@ -92,8 +92,8 @@ export default class LoginPage {
       } catch (error) {
         console.error(chalk.red(`Login attempt ${attempt + 1} failed:`, error.message));
         attempt++;
-        if (attempt >= max_retries) {
-          throw new Error(`Login failed after ${max_retries} attempts`);
+        if (attempt >= maxRetries) {
+          throw new Error(`Login failed after ${maxRetries} attempts`);
         }
       }
     }
@@ -136,8 +136,8 @@ export default class LoginPage {
     return await this.assertHelper.isVisible(this.Elements.userMenu);
   }
 
-  async authenticateWithCredentials(username: string, password: string, max_retries = 3): Promise<'success' | 'invalid_credentials'> {
-    for (let attempt = 1; attempt <= max_retries; attempt++) {
+  async authenticateWithCredentials(username: string, password: string, maxRetries = 3): Promise<'success' | 'invalid_credentials'> {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         console.log(chalk.green(`Attempt ${attempt}: Trying to log in...`));
         await this.enterMsoCredentials(username, password);
@@ -171,7 +171,7 @@ export default class LoginPage {
       // Optional: wait before retrying
       await this.actionHelper.customWait(1);
     }
-    throw new Error(`Login failed after ${max_retries} attempts`);
+    throw new Error(`Login failed after ${maxRetries} attempts`);
   }
 
   async isInvalidCredentialsErrorVisible(): Promise<boolean> {
@@ -258,8 +258,8 @@ export default class LoginPage {
     await this.selectChangeLoginMethod();
   }
 
-  async clickOnEmailCodeOrPassword(method_type: string) {
-    switch (method_type) {
+  async clickOnEmailCodeOrPassword(methodType: string) {
+    switch (methodType) {
       case 'email code':
         await this.actionHelper.click(this.Elements.selectCodeButton);
         break;
@@ -268,18 +268,18 @@ export default class LoginPage {
         await this.actionHelper.customWait(0.5);
         break;
       default:
-        throw new Error(`Unknown methodType: ${method_type}`);
+        throw new Error(`Unknown methodType: ${methodType}`);
     }
   }
 
-  async isAuthTextboxDisplayed(text_box_type: string) {
-    switch (text_box_type) {
+  async isAuthTextboxDisplayed(textBoxType: string) {
+    switch (textBoxType) {
       case 'email code':
         return await this.assertHelper.isVisible(this.Elements.emailCodeTextbox);
       case 'password':
         return await this.assertHelper.isVisible(this.Elements.passwordTextbox);
       default:
-        throw new Error(`Unknown textBoxType: ${text_box_type}`);
+        throw new Error(`Unknown textBoxType: ${textBoxType}`);
     }
   }
 
@@ -317,8 +317,8 @@ export default class LoginPage {
     await this.actionHelper.click(this.Elements.employeeLoginButton);
   }
 
-  async verifyNewWindowTitle(expected_title) {
-    await this.actionHelper.verifyNewWindowTitleAndCloseWindow(expected_title, this.Elements.employeeLoginButton);
+  async verifyNewWindowTitle(expectedTitle: string) {
+    await this.actionHelper.verifyNewWindowTitleAndCloseWindow(expectedTitle, this.Elements.employeeLoginButton);
   }
 
   async verifyUserMenuOptions() {

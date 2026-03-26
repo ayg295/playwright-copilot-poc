@@ -65,11 +65,11 @@ export default class SettingsPage {
     // ==================== UOM SETTINGS ====================
 
     /** Selects the UOM from the dropdown.
-     * @param uom_type The UOM input type (primary, secondary, total)
+     * @param uomType The UOM input type (primary, secondary, total)
      * @param uom The unit of measure to select (e.g., 'g', 'gal', 'Kg', etc.)
      */
-    async setUom(uom_type: string, uom: string) {
-        await this[`${uom_type}Input`].click();
+    async setUom(uomType: string, uom: string) {
+        await this[`${uomType}Input`].click();
         await this.uomOption(uom).click();
     }
 

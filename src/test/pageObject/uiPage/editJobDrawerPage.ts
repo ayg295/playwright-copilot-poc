@@ -68,14 +68,14 @@ export default class EditJobDrawerPage {
     await this.basePage.enterYear(jobDetail['Year']);
   }
 
-  async isUpdateButtonEnabledOrDisabled(enabled_or_disabled: string) {
-    enabled_or_disabled = enabled_or_disabled.trim().toLowerCase();
-    if (enabled_or_disabled === 'enabled') {
+  async isUpdateButtonEnabledOrDisabled(enabledOrDisabled: string) {
+    const state = enabledOrDisabled.trim().toLowerCase();
+    if (state === 'enabled') {
       return await this.assertHelper.isEnabled(this.Elements.updateButton);
-    } else if (enabled_or_disabled === 'disabled') {
+    } else if (state === 'disabled') {
       return await this.Elements.updateButton.isDisabled();
     } else {
-      throw new Error(`Invalid argument: "${enabled_or_disabled}". Expected "Enabled" or "Disabled".`)
+      throw new Error(`Invalid argument: "${enabledOrDisabled}". Expected "Enabled" or "Disabled".`)
     }
   }
 
@@ -84,21 +84,21 @@ export default class EditJobDrawerPage {
     await this.actionHelper.click(this.Elements.updateButton);
   }
 
-  async validateEditJobAutoPopulatedValues(expected_value: { [key: string]: string }) {
+  async validateEditJobAutoPopulatedValues(expectedValue: { [key: string]: string }) {
     const colorCode = await this.actionHelper.getInputValue(this.basePage.Elements.colorCodeTextbox);
-    expect(colorCode).toBe(expected_value['ColorCode']);
+    expect(colorCode).toBe(expectedValue['ColorCode']);
 
     const make = await this.actionHelper.getInputValue(this.basePage.Elements.makeTextbox);
-    expect(make).toBe(expected_value['Make']);
+    expect(make).toBe(expectedValue['Make']);
 
     const model = await this.actionHelper.getInputValue(this.basePage.Elements.modelTextbox);
-    expect(model).toBe(expected_value['Model']);
+    expect(model).toBe(expectedValue['Model']);
 
     const year = await this.actionHelper.getInputValue(this.basePage.Elements.yearTextbox);
-    expect(year).toBe(expected_value['Year']);
+    expect(year).toBe(expectedValue['Year']);
 
     const assignee = await this.actionHelper.getText(this.basePage.Elements.assignPainterDropdown);
-    expect(assignee?.trim()).toBe(expected_value['Assignee']);
+    expect(assignee?.trim()).toBe(expectedValue['Assignee']);
   }
 
   async assertUpdateAndCancelButton() {
@@ -116,8 +116,8 @@ export default class EditJobDrawerPage {
     await this.actionHelper.click(this.Elements.replaceROButton);
   }
 
-  async isReplaceRONotificationMessageDisplayed(replace_ro_notification_message: string) {
-    const normalizedExpected = replace_ro_notification_message.replace(/\s+/g, ' ').trim();
+  async isReplaceRONotificationMessageDisplayed(replaceRoNotificationMessage: string) {
+    const normalizedExpected = replaceRoNotificationMessage.replace(/\s+/g, ' ').trim();
     const locator = await this.page.locator(`//p[contains(normalize-space(), "${normalizedExpected}")]`);
     if (!(await locator.isVisible())) return false;
     let actual = await locator.innerText();
@@ -126,8 +126,8 @@ export default class EditJobDrawerPage {
     return actual.includes(expected);
   }
 
-  async isReplaceROWarningMessageDisplayed(replace_ro_warning_message: string) {
-    return await this.assertHelper.isVisible(this.page.getByText(replace_ro_warning_message));
+  async isReplaceROWarningMessageDisplayed(replaceRoWarningMessage: string) {
+    return await this.assertHelper.isVisible(this.page.getByText(replaceRoWarningMessage));
   }
 
   async selectRoFromDropdown(roNumber: string) {
@@ -140,17 +140,17 @@ export default class EditJobDrawerPage {
     await optionLocator.first().click(); 
   }
 
-  async assertROExistsReviewAndMergeMessage(expected_ro_exist_review_merge_text){
-    await this.assertHelper.toHaveText(this.Elements.roExistsReviewAndMergeText, expected_ro_exist_review_merge_text);
+  async assertROExistsReviewAndMergeMessage(expectedRoExistReviewMergeText: string) {
+    await this.assertHelper.toHaveText(this.Elements.roExistsReviewAndMergeText, expectedRoExistReviewMergeText);
   }
 
-  async assertReviewAndMergeRoHeaderText(expected_review_merge_ros_text){
+  async assertReviewAndMergeRoHeaderText(expectedReviewMergeRosText: string) {
     await this.actionHelper.waitForSelector(this.Elements.reviewAndMergeROsText);
-    await this.assertHelper.toHaveText(this.Elements.reviewAndMergeROsText, expected_review_merge_ros_text);
+    await this.assertHelper.toHaveText(this.Elements.reviewAndMergeROsText, expectedReviewMergeRosText);
   }
 
-  async assertReviewAndMergeDetailedText(expected_review_merge_detailed_text){
-    await this.assertHelper.toHaveText(this.Elements.reviewAndMergeDetailedText, expected_review_merge_detailed_text);
+  async assertReviewAndMergeDetailedText(expectedReviewMergeDetailedText: string) {
+    await this.assertHelper.toHaveText(this.Elements.reviewAndMergeDetailedText, expectedReviewMergeDetailedText);
   }
 
   async clickOnEnteredROCheckbox(){
@@ -158,8 +158,8 @@ export default class EditJobDrawerPage {
     await this.actionHelper.click(this.Elements.enteredROCheckbox);
   }
 
-  async assertManualJobDeletedAfterMergeText(expected_manual_job_deleted_after_merge_text){
-    await this.assertHelper.toHaveText(this.Elements.manualJobDeletedAfterMergeText, expected_manual_job_deleted_after_merge_text);
+  async assertManualJobDeletedAfterMergeText(expectedManualJobDeletedAfterMergeText: string) {
+    await this.assertHelper.toHaveText(this.Elements.manualJobDeletedAfterMergeText, expectedManualJobDeletedAfterMergeText);
   }
 
   async clickOnConfirmButton(){

@@ -30,12 +30,12 @@ Then('I should see {string} header', async function ({ newJobDrawerPage }, expec
   await newJobDrawerPage.verifyAddNewJobHeaderText(expectedHeaderText);
 });
 
-Then('I should see warnings for RONumber {string}', async function ({ newJobDrawerPage }, roNumber_warning: string) {
-  await newJobDrawerPage.assertRONumberWarningMessage(roNumber_warning);
+Then('I should see warnings for RONumber {string}', async function ({ newJobDrawerPage }, roNumberWarning: string) {
+  await newJobDrawerPage.assertRONumberWarningMessage(roNumberWarning);
 });
 
-Then('I should see warnings for year {string}', async function ({ newJobDrawerPage }, year_warning: string) {
-  await newJobDrawerPage.assertYearWarningMessage(year_warning);
+Then('I should see warnings for year {string}', async function ({ newJobDrawerPage }, yearWarning: string) {
+  await newJobDrawerPage.assertYearWarningMessage(yearWarning);
 });
 
 Then('I should see add new job submit button is {string}', async function ({ newJobDrawerPage }, enabledOrDisabled: string) {
@@ -43,9 +43,9 @@ Then('I should see add new job submit button is {string}', async function ({ new
   expect(isEnabledOrDisabled).toBeTruthy();
 });
 
-Then('I {string} see RO already exists warning {string}', async function ({ newJobDrawerPage }, shouldOrShouldNot: string, roExist_warning: string) {
+Then('I {string} see RO already exists warning {string}', async function ({ newJobDrawerPage }, shouldOrShouldNot: string, roExistWarning: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const presentOrNot = await newJobDrawerPage.isRoAlreadyExistsErrorMessagePresent(roExist_warning);
+  const presentOrNot = await newJobDrawerPage.isRoAlreadyExistsErrorMessagePresent(roExistWarning);
 
   if (shouldOrShouldNot === 'should') {
     expect(presentOrNot).toBeTruthy();

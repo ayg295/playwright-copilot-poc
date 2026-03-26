@@ -32,8 +32,8 @@ export default class ReportsPage {
       return this.page.getByText('Please select a date range within one year', { exact: true })
     }
 
-    resolveDownloadTrigger(download_target: string): Locator | null {
-      const normalizedTarget = download_target.trim().toLowerCase()
+    resolveDownloadTrigger(downloadTarget: string): Locator | null {
+      const normalizedTarget = downloadTarget.trim().toLowerCase()
 
       switch (normalizedTarget) {
         case 'voc generate report':

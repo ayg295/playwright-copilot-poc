@@ -9,30 +9,30 @@ export default class InvHomePage {
   }
 
   //For Dynamic locators, using method as TS getters are not allowing parameters.
-  organization(org_name: string) {
-    return this.page.getByText(org_name, { exact: true });
+  organization(orgName: string) {
+    return this.page.getByText(orgName, { exact: true });
   }
   pagePaths() {
     return this.page.locator('li');
   }
-  orgPageHeader(org_name: string) {
-    return this.page.locator('li').filter({ hasText: org_name });
+  orgPageHeader(orgName: string) {
+    return this.page.locator('li').filter({ hasText: orgName });
   }
 
   async goToInventoryHomePage() {
     await this.page.goto(`${process.env.BASEURL}/selectorganization`);
   }
 
-  async clickOnOrgFromHomePage(org_name: string) {
+  async clickOnOrgFromHomePage(orgName: string) {
     await this.page.waitForLoadState('load');
-    await this.organization(org_name).click();
+    await this.organization(orgName).click();
     await expect(this.page).not.toHaveURL(/.*selectOrganization/);
     await this.page.waitForLoadState('networkidle');
   }
 
-  async confirmTheOrgPage(org_name: string) {
+  async confirmTheOrgPage(orgName: string) {
     await this.page.waitForLoadState('load');
-    await expect(this.orgPageHeader(org_name)).toBeVisible();
+    await expect(this.orgPageHeader(orgName)).toBeVisible();
   }
 
 }

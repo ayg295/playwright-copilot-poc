@@ -27,8 +27,8 @@ export default class FavoritesPage {
         favoritesGrid: this.page.locator('[role="grid"]'), //locator
     }
 
-    async filterFavorites(filter_text) {
-        await this.actionHelper.type(this.Elements.filterInput, filter_text);
+    async filterFavorites(filterText: string) {
+        await this.actionHelper.type(this.Elements.filterInput, filterText);
     };
 
     async filterCategory(category) {
@@ -41,9 +41,9 @@ export default class FavoritesPage {
         await this.actionHelper.click(this.page.locator(`[role="option"][data-value="${category}"]`));
     }
 
-    async validateFavoriteTableRow(data_table: DataTable) {
+    async validateFavoriteTableRow(dataTable: DataTable) {
         await this.actionHelper.waitforLoadPage()
-        const data = data_table.hashes();
+        const data = dataTable.hashes();
         for (let i = 0; i < data.length; i++) {
             //Get text for favorite name, quality, formula number, created date
             const favoriteName = await this.actionHelper.getInnerText(this.Elements.favoriteName, i)

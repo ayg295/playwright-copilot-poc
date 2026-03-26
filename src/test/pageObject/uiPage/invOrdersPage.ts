@@ -21,63 +21,63 @@ export default class InvOrdersPage {
     constructor(private readonly page: Page, private genericPage: invGenericPage) {
   }
 
-  productFromSuggestionList(product_name: string) {
-      return this.page.locator(`div[role="button"]:has(b:has-text("${product_name}"))`);
+  productFromSuggestionList(productName: string) {
+      return this.page.locator(`div[role="button"]:has(b:has-text("${productName}"))`);
   }
-  orderNumber(order_number: string) {
-      return this.page.locator(`a:has(p:text-is("${order_number}"))`);
+  orderNumber(orderNumber: string) {
+      return this.page.locator(`a:has(p:text-is("${orderNumber}"))`);
   }
    
-  async addProductToOrder(product_name: string) {
+  async addProductToOrder(productName: string) {
     await this.page.waitForLoadState('load');
-    await this.genericPage.fillInputInTextBox(this.createOrderSearchBar, product_name);
+    await this.genericPage.fillInputInTextBox(this.createOrderSearchBar, productName);
     try{
-      await this.productFromSuggestionList(product_name).waitFor({ state: 'visible', timeout: 5000 });
-      await this.productFromSuggestionList(product_name).click()
+      await this.productFromSuggestionList(productName).waitFor({ state: 'visible', timeout: 5000 });
+      await this.productFromSuggestionList(productName).click()
     }
     catch(error){
         // Intentionally empty: for products without suggestion
     }
-    await expect(this.page.locator('div.MuiPaper-elevation', {has: this.page.locator('p', { hasText: product_name })}).first()).toBeVisible();
+    await expect(this.page.locator('div.MuiPaper-elevation', {has: this.page.locator('p', { hasText: productName })}).first()).toBeVisible();
   }
 
-  async clickOnOrder(order_number: string) {
-     await this.orderNumber(order_number).click();
+  async clickOnOrder(orderNumber: string) {
+     await this.orderNumber(orderNumber).click();
   }
 
-  async checkOrderStatus(order_status: string) {
+  async checkOrderStatus(orderStatus: string) {
     await this.orderSavedNotification.waitFor();
     const orderNumber = (await this.orderSavedNotification.textContent()).split(" ")[2];
     console.log(chalk.blue(`Extracted order number: ${orderNumber}`));
-    await expect(this.page.locator(`a:has(p:text-is("PO#${orderNumber}")) span:text-is("${order_status}")`)).toBeVisible();
+    await expect(this.page.locator(`a:has(p:text-is("PO#${orderNumber}")) span:text-is("${orderStatus}")`)).toBeVisible();
   }
 
-  async submitOrderAs(submit_option: string) {
-    if(submit_option.toLowerCase() === "save draft") {
+  async submitOrderAs(submitOption: string) {
+    if(submitOption.toLowerCase() === "save draft") {
         await this.saveAsDraftButton.click();
-    } else if(submit_option.toLowerCase() === "submit order") {
+    } else if(submitOption.toLowerCase() === "submit order") {
         await this.submitOrderButton.click();
     } else {
-        throw new Error(`Invalid submit option: ${submit_option}. Expected "save draft" or "submit order".`);
+        throw new Error(`Invalid submit option: ${submitOption}. Expected "save draft" or "submit order".`);
     }
   }
   
-  async popupVisibility(popup_name: string) {
-    if(popup_name.toLowerCase() === "unsaved changes") {
+  async popupVisibility(popupName: string) {
+    if(popupName.toLowerCase() === "unsaved changes") {
        await expect(this.unsavedChangesPopup).toBeVisible();
-    } else if(popup_name.toLowerCase() === "important notice") {
+    } else if(popupName.toLowerCase() === "important notice") {
         await expect(this.impNoticePopup).toBeVisible();
     } else {
-        throw new Error(`Invalid popup name: ${popup_name}. Expected "Unsaved Changes" or "Important Notice".`);
+        throw new Error(`Invalid popup name: ${popupName}. Expected "Unsaved Changes" or "Important Notice".`);
     } 
   }
 
-  async clickDialogButton(button_name: string) {
-    await this.page.getByRole('button', { name: button_name, exact: true }).click();
+  async clickDialogButton(buttonName: string) {
+    await this.page.getByRole('button', { name: buttonName, exact: true }).click();
   }
 
-  async checkOrderPageHeader(expected_page: string) {
-    await expect(this.page.locator(`div[data-testid="shadow-box"] p:has-text("${expected_page}")`)).toBeVisible();
+  async checkOrderPageHeader(expectedPage: string) {
+    await expect(this.page.locator(`div[data-testid="shadow-box"] p:has-text("${expectedPage}")`)).toBeVisible();
    }  
 
   async checkForRemovedOrInactiveProduct(productStatus: string) {

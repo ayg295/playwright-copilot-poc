@@ -19,7 +19,7 @@ export default class SharedPage {
         return this.Elements;
     }
 
-    async clickSidebarIcon(icon_name: string) {
-        await this.actionHelper.click((await this.getElements())[`sidebar${icon_name.replace(/\s/g, "")}Button`]);
+    async clickSidebarIcon(iconName: string) {
+        await this.actionHelper.click((await this.getElements())[`sidebar${iconName.replace(/\s/g, "")}Button`]);
     }
 }
