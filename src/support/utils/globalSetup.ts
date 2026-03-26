@@ -58,13 +58,13 @@ async function paintIQLogin(page: Page): Promise<void> {
   await goToPaintIQLoginPage(page);
 
   // Enter email and submit
-  await page.getByRole('textbox', { name: 'Email' }).fill(process.env.CodyUser, { timeout: 30000 });
+  await page.getByRole('textbox', { name: 'Email' }).fill(process.env.DistributorUser, { timeout: 30000 });
   await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
   await page.locator('[value="Password"]').click();
 
   // Determine password based on environment
   const isNonProd = ['qa', 'dev'].some(env => process.env.ENV?.includes(env));
-  const password = isNonProd ? process.env.CodyPass : process.env.ProdPass;
+  const password = isNonProd ? process.env.DistributorPass : process.env.ProdPass;
 
   if (!password) {
     throw new Error(`Password not set for ${isNonProd ? 'QA/DEV' : 'Production'} environment`);
@@ -73,9 +73,12 @@ async function paintIQLogin(page: Page): Promise<void> {
   // Enter password and submit
   await page.getByRole('textbox', { name: /Password/i }).fill(password, { timeout: 30000 });
   await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
+  await page.waitForLoadState('load');
 
-  await page.waitForURL(process.env.BASEURL, { waitUntil: 'commit', timeout: 60000 });
-  console.log('[AUT]', 'Login successful!');
+  const baseUrlRegex = new RegExp(process.env.BASEURL);
+
+  await page.waitForURL(baseUrlRegex, {waitUntil: 'commit',timeout: 60000});
+  console.log("[AUT] Login successful!");
   await page.waitForTimeout(3000);
 }
 
@@ -88,8 +91,9 @@ async function goToPaintIQLoginPage(page: Page): Promise<void> {
   await loginButton.waitFor({ state: 'visible', timeout: 30000 });
   await loginButton.click();
   await page.waitForLoadState('load');
-  await page.waitForURL(process.env.DarwinRedirectLogin, { waitUntil: 'commit', timeout: 30000 });
-}
+  const baseUrlRegex = new RegExp(process.env.BASEURL);
+
+  await page.waitForURL(baseUrlRegex, {waitUntil: 'commit',timeout: 30000});}
 
 /**
  * Determines whether the storage state file at the specified path is expired.

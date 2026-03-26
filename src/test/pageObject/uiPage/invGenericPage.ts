@@ -4,6 +4,7 @@ export default class InvGenericPage {
     
     readonly expandSideNav = this.page.locator('button[aria-label="open"]')
     readonly closeSideNav = this.page.locator('button:has(span:text-is("close"))');
+    readonly dialogBox = this.page.getByRole('dialog');
 
     constructor(private page: Page) {
     }
@@ -32,12 +33,17 @@ export default class InvGenericPage {
 
     async clickOnButtonWithText(button_text: string) {
         await this.buttonWithText(button_text).click();
+        await this.page.waitForLoadState('load');
     }
 
     async fillInputInTextBox(element:Locator ,input: string) {
         await element.clear();
         await element.fill(input);
         await element.press('Enter');
-        await this.page.waitForTimeout(2000);
     }
+
+    async breadcrumbWithTextVisibility(menu_text: string) {
+        await this.page.waitForLoadState('networkidle');
+        await this.page.locator('li').filter({ hasText: menu_text }).waitFor();
+    }  
 }

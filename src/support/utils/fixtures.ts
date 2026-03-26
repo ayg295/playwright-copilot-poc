@@ -308,16 +308,16 @@ export const test = base.extend<Fixtures>({
         await use(mixHistoryPage);
     },
 
-    invGenericPage: async ({ context, page }, use) => {
+     invGenericPage: async ({ page }, use) => {
         await use(new InvGenericPage(page));
     },
-    invLoginPage: async ({ context, page }, use) => {
+    invLoginPage: async ({ page }, use) => {
         await use(new InvLoginPage(page));
     },
-    invHomePage: async ({ context, page }, use) => {
+    invHomePage: async ({ page }, use) => {
         await use(new InvHomePage(page));
     },
-    invOrdersPage: async ({ context, page, invGenericPage }, use) => {
+    invOrdersPage: async ({ page, invGenericPage }, use) => {
         await use(new InvOrdersPage(page, invGenericPage));
     },
 

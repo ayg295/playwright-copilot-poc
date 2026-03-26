@@ -3,18 +3,21 @@ import chalk from "chalk";
 import invGenericPage from "./invGenericPage";
 
 export default class InvOrdersPage {
-
+ 
     readonly createOrderSearchBar = this.page.locator('#ProductSearch');
     readonly editDraftHeader = this.page.locator('p:has-text("Edit Draft:")');
     readonly orderSavedNotification = this.page.locator('.MuiAlert-message span');
     readonly saveAsDraftButton = this.page.locator('button[data-testid="saveDraftButton"]');
     readonly submitOrderButton = this.page.locator('button[data-testid="submitOrderButton"]');
     readonly clearOrderButton = this.page.locator('button[data-testid="clearOrderButton"]');
-    readonly unsavedChangesPopup = this.page.locator('div[role="dialog"] h2:has-text("Unsaved Changes")');
-    readonly impNoticePopup = this.page.locator('div[role="dialog"] h2:has-text("Important Notice Regarding Your Order")');
+    readonly unsavedChangesPopup = this.page.getByRole('heading', { name: /Unsaved Changes/i });
+    readonly impNoticePopup = this.page.getByRole('heading', { name: /Important Notice Regarding Your Order/i });
     readonly inactiveProductNote = this.page.getByText('This product is no longer active in your catalog. Update its status to add it back to your order.');
     readonly removedProductNote = this.page.getByText('This product has been removed and will not be included in the order.');
-   
+    readonly productsSearchBar = this.page.getByRole('textbox', { name: /Search PO#/i })
+    readonly createOrderButton = this.page.getByRole('button', { name: /Create Order/i })
+
+
     constructor(private readonly page: Page, private genericPage: invGenericPage) {
   }
 
@@ -28,10 +31,14 @@ export default class InvOrdersPage {
   async addProductToOrder(product_name: string) {
     await this.page.waitForLoadState('load');
     await this.genericPage.fillInputInTextBox(this.createOrderSearchBar, product_name);
-    await this.page.waitForTimeout(2000);
-    if(await this.productFromSuggestionList(product_name).isVisible()) {
-        await this.productFromSuggestionList(product_name).click();
+    try{
+      await this.productFromSuggestionList(product_name).waitFor({ state: 'visible', timeout: 5000 });
+      await this.productFromSuggestionList(product_name).click()
     }
+    catch(error){
+        // Intentionally empty: for products without suggestion
+    }
+    await expect(this.page.locator('div.MuiPaper-elevation', {has: this.page.locator('p', { hasText: product_name })}).first()).toBeVisible();
   }
 
   async clickOnOrder(order_number: string) {
@@ -57,7 +64,7 @@ export default class InvOrdersPage {
   
   async popupVisibility(popup_name: string) {
     if(popup_name.toLowerCase() === "unsaved changes") {
-        await expect(this.unsavedChangesPopup).toBeVisible();
+       await expect(this.unsavedChangesPopup).toBeVisible();
     } else if(popup_name.toLowerCase() === "important notice") {
         await expect(this.impNoticePopup).toBeVisible();
     } else {
@@ -82,4 +89,12 @@ export default class InvOrdersPage {
       throw new Error(`Invalid product status: ${productStatus}. Expected "Inactive" or "Removed".`);
     }
    }
+
+    async clickCreateOrderButton() {  
+      await this.page.waitForLoadState('load');
+      await this.createOrderButton.waitFor();
+      await this.createOrderButton.click();
+      expect(await this.genericPage.breadcrumbWithTextVisibility("Create Order"));
+
+    }
 }

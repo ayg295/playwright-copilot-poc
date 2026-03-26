@@ -20,13 +20,14 @@ export default class InvHomePage {
   }
 
   async goToInventoryHomePage() {
-    await this.page.goto(process.env.DistributorHome);
+    await this.page.goto(`${process.env.BASEURL}/selectorganization`);
   }
 
   async clickOnOrgFromHomePage(org_name: string) {
     await this.page.waitForLoadState('load');
     await this.organization(org_name).click();
     await expect(this.page).not.toHaveURL(/.*selectOrganization/);
+    await this.page.waitForLoadState('networkidle');
   }
 
   async confirmTheOrgPage(org_name: string) {
