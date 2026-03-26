@@ -1,13 +1,7 @@
 import { expect } from "@playwright/test";
 import { Then, When } from "../../../support/utils/fixtures";
 
-When('I click the "Generate Report" button for VOC reports', async function ({ reportsPage }) {
-  await reportsPage.vocGenerateReportsButton.click();
-});
 
-When('I click the "Generate Report" button for HAPs reports', async function ({ reportsPage }) {
-  await reportsPage.hapsGenerateReportsButton.click();
-});
 
 When('I enter a VOC date range within 365 days', async function ({ reportsPage }) {
   await reportsPage.vocFromMonthDateField.fill('01');
@@ -105,15 +99,15 @@ When('I enter a HAPs date range greater than 365 days', async function ({ report
 });
 
 Then('I should see a "Reports cannot be generated for future dates" message', async function ({ reportsPage }) {
-  await expect(reportsPage.futureDateErrorMessage).toBeVisible();
+  await expect(reportsPage.futureDateErrorMessage()).toBeVisible();
 });
 
 Then('I should see a "From date must be on or before to date" message', async function ({ reportsPage }) {
-  await expect(reportsPage.fromDateAfterToDateErrorMessage).toBeVisible();
+  await expect(reportsPage.fromDateAfterToDateErrorMessage()).toBeVisible();
 });
 
 Then('I should see a "Please select a date range within one year" message', async function ({ reportsPage }) {
-  await expect(reportsPage.dateRangeOverOneYearMessage).toBeVisible();
+  await expect(reportsPage.dateRangeOverOneYearMessage()).toBeVisible();
 });
 
 Then('I should see a Batch VOC From date field', async function ({ reportsPage }) {
@@ -130,7 +124,7 @@ Then('I should see a Batch VOC To date field', async function ({ reportsPage }) 
 
 Then('I should see a Batch HAPs From date field', async function ({ reportsPage }) {
   await expect(reportsPage.hapsFromMonthDateField).toBeVisible();
-  await expect(reportsPage.hapsFromDaysDateField  ).toBeVisible();
+  await expect(reportsPage.hapsFromDaysDateField).toBeVisible();
   await expect(reportsPage.hapsFromYearDateField).toBeVisible();
 });
 

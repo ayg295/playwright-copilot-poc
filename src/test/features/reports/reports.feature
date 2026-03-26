@@ -37,15 +37,15 @@ Feature: Reports
     When I enter a HAPs date range greater than 365 days
     Then I should see a "Please select a date range within one year" message
 
-  Scenario: Generate VOC Reports (GCP-17103)
+  Scenario: Generate VOC Reports (GCP-17137)
     When I enter a VOC date range within 365 days
-    And I click the "Generate Report" button for VOC reports
-    #Then I should see the VOC report generated successfully
+    Then I click the "VOC Generate Report" button, a file is downloaded
+    And I verify a file was downloaded
 
-  Scenario: Generate HAPs Reports (GCP-17103) 
+  Scenario: Generate HAPs Reports (GCP-17399) 
     When I enter a HAPs date range within 365 days
-    And I click the "Generate Report" button for HAPs reports
-    #Then I should see the HAPs report generated successfully
+    Then I click the "HAPs Generate Report" button, a file is downloaded
+    And I verify a file was downloaded
 
 
     

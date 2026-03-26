@@ -45,6 +45,12 @@ import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
 import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
+import type { Locator } from '@playwright/test';
+
+type DownloadTargetResolver = (download_target: string) => Locator;
+type DownloadState = {
+    lastDownloadedFilePath: string | null;
+};
 
 // Custom fixture types for dependency injection
 type Fixtures = {
@@ -83,6 +89,10 @@ type Fixtures = {
     // Work order contexts
     workOrderContext: WorkOrderContext;
     bmsWorkOrderContext: BmsWorkOrderContext;
+
+    // Download target resolver
+    downloadTargetResolver: DownloadTargetResolver;
+    downloadState: DownloadState;
 };
 
 // Extend base test with custom fixtures
@@ -96,6 +106,7 @@ export const test = base.extend<Fixtures>({
 
         const context = await browser.newContext({
             storageState: hasStorage ? storageStatePath : undefined,
+            acceptDownloads: true,
             ignoreHTTPSErrors: true,
         });
 
@@ -251,6 +262,31 @@ export const test = base.extend<Fixtures>({
 
     reportsPage: async ({ page }, use) => {
         await use(new ReportsPage(page));
+    },
+
+    downloadState: async ({}, use) => {
+        await use({
+            lastDownloadedFilePath: null,
+        });
+    },
+
+    downloadTargetResolver: async ({ reportsPage }, use) => {
+        const resolver: DownloadTargetResolver = (download_target: string): Locator => {
+            const providers = [
+                reportsPage.resolveDownloadTrigger.bind(reportsPage),
+            ];
+
+            for (const provider of providers) {
+                const locator = provider(download_target);
+                if (locator) return locator;
+            }
+
+            throw new Error(
+                `Unknown download target "${download_target}". Supported: voc generate report, haps generate report`
+            );
+        };
+
+        await use(resolver);
     },
 
     searchPage: async ({ page, actionHelper }, use) => {

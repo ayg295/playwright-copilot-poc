@@ -1,4 +1,6 @@
 import { expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
 import { Given, Then, When } from "../../../support/utils/fixtures";
 
 Then('I am on {string} page', async function ({ page }, page_name) {
@@ -44,12 +46,36 @@ When('I navigate to {string}', async function ({ page }, url) {
   await page.waitForLoadState('load');
 })
 
-When('I download the file using locator {string}', async function ({ actionHelper }, locator) {
-  await actionHelper.downloadFile(locator)
+When('I click the {string} button, a file is downloaded', async function ({ page, downloadState, downloadTargetResolver }, buttonName: string) {
+  const downloadButton = downloadTargetResolver(buttonName)
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    downloadButton.click(),
+  ])
+  const filePath = path.join('downloads', download.suggestedFilename())
+  await download.saveAs(filePath)
+  downloadState.lastDownloadedFilePath = filePath
+  console.log('[AUT] Download completed: ' + filePath)
 })
 
-Given('I verify downloaded file {string}', async function ({ actionHelper }, fileName) {
-  await actionHelper.verifyFileDownload(fileName)
+Given('I verify a file was downloaded', async function ({ downloadState }) {
+  const filePath = downloadState.lastDownloadedFilePath
+
+  if (!filePath) {
+    throw new Error('No file download was captured in this test.')
+  }
+
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`File not found: ${filePath}`)
+  }
+  
+  const fileStats = fs.statSync(filePath)
+  
+  if (fileStats.size <= 0) {
+    throw new Error(`Downloaded file is empty: ${filePath}`)
+  }
+
+  console.log('[AUT]', `File found: ${filePath} (${fileStats.size} bytes)`)
 })
 
 Then('I should be seeing following results Columns', async function ({ assertHelper }, data) {

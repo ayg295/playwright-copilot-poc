@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
 
 export default class ReportsPage {
 
@@ -20,12 +20,36 @@ export default class ReportsPage {
     readonly vocToYearDateField = this.page.getByRole('spinbutton', {name:/year/i}).nth(1)
     readonly hapsFromYearDateField = this.page.getByRole('spinbutton', {name:/year/i}).nth(2)
     readonly hapsToYearDateField = this.page.getByRole('spinbutton', {name:/year/i}).nth(3)
-    readonly futureDateErrorMessage = this.page.getByText('Reports cannot be generated for future dates', { exact: true })
-    readonly fromDateAfterToDateErrorMessage = this.page.getByText('From date must be on or before to date', { exact: true })
-    readonly dateRangeOverOneYearMessage = this.page.getByText('Please select a date range within one year', { exact: true })
 
-  
-  }
+    
+    futureDateErrorMessage(){
+      return this.page.getByText('Reports cannot be generated for future dates', { exact: true })
+    }
+    fromDateAfterToDateErrorMessage(){
+      return this.page.getByText('From date must be on or before to date', { exact: true })
+    }
+    dateRangeOverOneYearMessage(){
+      return this.page.getByText('Please select a date range within one year', { exact: true })
+    }
+
+    resolveDownloadTrigger(download_target: string): Locator | null {
+      const normalizedTarget = download_target.trim().toLowerCase()
+
+      switch (normalizedTarget) {
+        case 'voc generate report':
+          return this.vocGenerateReportsButton
+        case 'haps generate report':
+          return this.hapsGenerateReportsButton
+        default:
+          return null
+      }
+    }
+
+    
+
+    
+
+    }
 
   
 

@@ -300,27 +300,6 @@ export default class ActionHelper {
 
     // ==================== FILE OPERATIONS ====================
 
-    /** Downloads file and returns file path. */
-    async downloadFile(locator: string, timeout = 220000): Promise<string> {
-        const [download] = await Promise.all([
-            this.page.waitForEvent('download', { timeout }),
-            this.page.click(`#${locator}`, { timeout }),
-        ]);
-        const filePath = path.join('downloads', download.suggestedFilename());
-        await download.saveAs(filePath);
-        console.log(`[AUT] Download completed: ${filePath}`);
-        return filePath;
-    }
-
-    /** Verifies file exists in downloads directory. */
-    async verifyFileDownload(fileName: string): Promise<void> {
-        const filePath = path.join('downloads', fileName);
-        if (!fs.existsSync(filePath)) {
-            throw new Error(`File not found: ${filePath}`);
-        }
-        console.log('[AUT]', `File found: ${filePath}`);
-    }
-
     /** Uploads file and verifies filename in UI. */
     async uploadFile(filePath: string): Promise<void> {
         await this.page.setInputFiles('input[type="file"]', filePath);
