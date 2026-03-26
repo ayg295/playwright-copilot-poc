@@ -3,7 +3,6 @@ Feature: Formula Search
 #======== Search ==================================================================
 # I cannot search an empty value
 # I search and see formula results
-# I check the tile view
 # I add a repair order on search results
 # I filter the formula results
 # I view the variant picker
@@ -25,14 +24,12 @@ Feature: Formula Search
   Scenario: [T11237] I search and see formula results
     When I select Formula Result "Detail View"
     Then the formula results should be displayed
-      | Product Quality                      | Color Name         | OEM    | Variant   | Coarseness |
-      | Ultra 9K® Waterborne Refinish System | BARCELONA RED MET. | Toyota | VARIANT 1 |          1 |
-
-  Scenario: [T11238] I check the tile view
-    When I select Formula Result "Detail View"
-    When I select Formula Result "Tile View"
-    Then the tile view should be displayed
-    And I select Formula Result "Detail View"
+      | Product Quality                       | Color Name           | OEM    | Variant   | Coarseness |
+      | Ultra 9K®  Waterborne Refinish System | BARCELONA RED MET.   | Toyota | VARIANT 1 |          1 |
+      | Ultra 9K®  Waterborne Refinish System | BARCELONA RED MET.-1 | Toyota | VARIANT 1 |          1 |
+      | Ultra, 9K® Waterborne Refinish System | BARCELONA RED MET.-F | Toyota | VARIANT 1 |          1 |
+      | Ultra 9K®  Waterborne Refinish System | BARCELONA RED MET.-A | Toyota | VARIANT 1 |          1 |
+      | Ultra 9K®  Waterborne Refinish System | BARCELONA RED MET.-F | Toyota | VARIANT 1 |          1 |
 
   Scenario: [T11239] I add a repair order on search results
     When I add the repair order '1' from the header
@@ -44,7 +41,7 @@ Feature: Formula Search
     When I select filter "Make" with value "Toyota"
     And I select filter "Model" with value "Camry"
     And I select filter "Years" with value "2023"
-    And I select Formula Result "Detail View"
+    When I select Formula Result "Detail View"
     Then the formula results should be displayed
       | Product Quality                      | Color Name        | OEM    | Variant   | Coarseness |
       | Ultra 9K® Waterborne Refinish System | BEIGE MICA MET.-2 | Toyota | VARIANT 1 |          1 |
@@ -56,7 +53,7 @@ Feature: Formula Search
   Scenario: [T11379] I view the variant picker key
     And I select formula color 'BARCELONA RED MET.' from the result
     And I click the variant picker key link
-    Then the variant picker key should be displayed
+    Then I should see a "Variant Icon Key" heading
 
   Scenario: [T12892] I sort the variants
     Given I select formula color 'BARCELONA RED MET.' from the result

@@ -8,18 +8,14 @@ export default class SearchPage {
     readonly addFavoriteButton = this.page.getByRole('button', { name: /FAVORITES/i });
     readonly addRepairOrderButton = this.page.getByTestId('add-repair-order');
     readonly attachRepairOrderButton = this.page.getByRole('button', { name: /Attach Repair Order/i });
-    readonly clearRepairOrderButton = this.page.locator('[type="button"][aria-label="Clear"]');
-    readonly closeCompareButton = this.page.locator('[type="button"][aria-label="close"]');
-    readonly closeFlyoutButton = this.page.locator('[type="button"][name="close"]');
-    readonly closeResponsiveModalButton = this.page.getByTestId('responsive-modal-close-button');
+    readonly closeModalButton = this.page.getByRole('dialog').getByRole('button', { name: /close/i });
+    readonly closeDrawerButton = this.page.locator('[type="button"][name="close"]');
     readonly compareButton = this.page.getByRole('button', { name: /Compare 2\/2/i });
-    readonly continueWithoutRepairOrderButton = this.page.getByTestId('responsive-modal-cancel-button');
     readonly detailViewButton = this.page.locator('[class*="mui-1ctvry3"]');
     readonly formulaDetailsButton = this.page.getByRole('button', { name: /DETAILS/i });
     readonly mixABatchButton = this.page.getByRole('button', { name: 'mix-a-batch' });
     readonly removeRepairOrderButton = this.page.getByTestId('remove-repair-order');
-    readonly repairOrderDropdownButton = this.page.locator('[type="button"][aria-label="Open"][title="Open"]');
-    readonly saveAsFavoriteButton = this.page.locator('[aria-label="save-as-favorite"]');
+    readonly saveAsFavoriteButton = this.page.getByRole('button', { name: /SAVE AS FAVORITE/i });
     readonly searchButton = this.page.getByRole('button', { name: /SEARCH/i });
     readonly tileViewButton = this.page.locator('[class*="mui-1ctvry3"]');
     readonly unattachRepairOrderButton = this.page.getByRole('button', { name: /Yes, Remove RO #/i });
@@ -34,34 +30,33 @@ export default class SearchPage {
     readonly repairOrderInput = this.page.getByRole('combobox', { name: 'Repair Order' });
     readonly yearsFilter = this.page.getByTestId('year-select');
 
-    // Checkboxes
-    readonly compareCheckboxes = this.page.locator('[type="checkbox"][name="select_row"]');
+    private readonly filterMap = {
+        Make: this.makeFilter,
+        Model: this.modelFilter,
+        Years: this.yearsFilter
+    };
 
     // Table Columns
-    readonly coarseness = this.page.locator('.MuiDataGrid-row > [data-field="coarseness"]');
-    readonly colorName = this.page.locator('.MuiDataGrid-row > [data-field="metaData.colorName"]');
-    readonly oem = this.page.locator('.MuiDataGrid-row > [data-field="metaData.manufacturer"]');
-    readonly productQuality = this.page.locator('.MuiDataGrid-row > [data-field="productQuality"]');
-    readonly variantDescription = this.page.locator('.MuiDataGrid-row > [data-field="variantDescription"]');
+    readonly coarseness = this.page.getByRole('gridcell').locator('[data-field="coarseness"]:scope');
+    readonly colorName = this.page.getByRole('gridcell').locator('[data-field="metaData.colorName"]:scope');
+    readonly oem = this.page.getByRole('gridcell').locator('[data-field="metaData.manufacturer"]:scope');
+    readonly productQuality = this.page.getByRole('gridcell').locator('[data-field="productQuality"]:scope');
+    readonly variantDescription = this.page.getByRole('gridcell').locator('[data-field="variantDescription"]:scope');
 
     // Tables & Lists
     readonly ingredientList = this.page.locator('[class="gcp-ingredient-table"]');
     readonly ingredientTable = this.page.locator('[class="gcp-ingredient-table"]');
 
     // Headers & Titles
-    readonly colorNameTitle = this.page.locator('[class="PageableTitleBar_dialog-header-label__zx6yK"]');
-    readonly formulaFlyoutHeader = this.page.locator('[class="FormulaDetailsFlyoutBody_formula-details-label__aDplh"]');
     readonly numberBadge = this.page.getByTestId('number-badge-outer');
-    readonly repairOrderHeader = this.page.locator('[data-testid="repairOrderHeader"]');
     readonly repairOrderTitle = this.page.getByTestId('repair-order-title');
-    readonly repairOrderTitleMobile = this.page.locator('[class="MuiBox-root mui-brsa7g"]');
-    readonly variantKeyDialog = this.page.locator('[role="dialog"]');
+    readonly repairOrderTitleMobile = this.page.getByText('RO #');
+    readonly variantKeyDialog = this.page.getByRole('dialog');
     readonly variantKeyDialogMobile = this.page.locator('[class="MuiBox-root mui-1sm2s1z"]');
 
     // Tiles & Containers
     readonly formulaTile = this.page.locator('[class*=MuiCard-root]');
     readonly formulaVariantTiles = this.page.locator('[href*="variantPicker"]');
-    readonly variantPicker = this.page.locator('[class*="variantPicker_variantPageContainer"]');
 
 
 
@@ -113,13 +108,8 @@ export default class SearchPage {
         await this.page.waitForTimeout(2000);
     }
 
-    async selectFilter(filter: 'make' | 'model' | 'years', value: string) {
-        const key = `${filter.toLowerCase()}Filter`;
-        const locator = (this as any)[key] as Locator;
-        if (!locator) {
-            throw new Error(`Locator not found for: "${key}"`);
-        }
-        await locator.click();
+    async selectFilter(filter: keyof typeof this.filterMap, value: string) {
+        await this.filterMap[filter].click();
         await this.selectFilterValue(value).click();
     }
 
@@ -133,11 +123,6 @@ export default class SearchPage {
 
     // ==================== COMPARE & SELECT ====================
 
-    async selectCheckboxByColorName(color_name: string) {
-        const rowIndex = await this.commands.getRowIndexOfAnyObj(this.colorName, color_name);
-        await this.compareCheckboxes.nth(rowIndex).check();
-    }
-
     async selectCheckboxByVariantName(variant_name: string) {
         // We do not prefer xpath, but for now the containing variant card has no readable name
         const variantHeading = this.headingName(variant_name);
@@ -146,12 +131,6 @@ export default class SearchPage {
             .locator('xpath=..')
             .getByRole('checkbox');
         await checkbox.check();
-    }
-
-    async compareFirstTwoFormulas() {
-        await this.compareCheckboxes.nth(0).check();
-        await this.compareCheckboxes.nth(1).check();
-        await this.compareButton.click();
     }
 
     async selectCompare() {
@@ -220,11 +199,13 @@ export default class SearchPage {
 
     // ==================== VALIDATION ====================
 
-    async formulaResultTable(data_table: DataTable) {
+    async validateFormulaResultTable(data_table: DataTable) {
         await this.page.waitForLoadState('load');
         await expect(this.formulaResultsGrid.first()).toBeVisible();
 
         const data = data_table.hashes();
+        await expect(this.productQuality).toHaveCount(data.length);
+
         for (let i = 0; i < data.length; i++) {
             const row = data[i];
 
@@ -244,14 +225,6 @@ export default class SearchPage {
             if (row["Coarseness"]) {
                 await expect(this.coarseness.nth(i)).toHaveText(row["Coarseness"]);
             }
-        }
-    }
-
-    async validateTileCount(expected_count: number) {
-        const tileElements = this.formulaTile;
-
-        if ((await tileElements.count()) != expected_count) {
-            throw new Error(`Number of formula tile results did not match expected value "${expected_count}"`);
         }
     }
 

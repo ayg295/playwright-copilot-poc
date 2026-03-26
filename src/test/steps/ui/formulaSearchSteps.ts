@@ -7,7 +7,7 @@ Then('I search for {string}', async function ({ searchPage }, search_text) {
 });
 
 Then('the formula results should be displayed', async function ({ searchPage }, data) {
-    await searchPage.formulaResultTable(data);
+    await searchPage.validateFormulaResultTable(data);
 });
 
 When('I select formula number {string} from the result', async function ({ searchPage }, formula_number) {
@@ -31,15 +31,11 @@ Then('I should see {string} on formula drawer', async function ({ searchPage }, 
 });
 
 When('I close the drawer', async function ({ searchPage }) {
-    await searchPage.closeFlyoutButton.click();
+    await searchPage.closeDrawerButton.click();
 });
 
-When('I close the compare formula modal', async function ({ searchPage }) {
-    await searchPage.closeCompareButton.click();
-});
-
-When('I compare the first two formulas', async function ({ searchPage }) {
-    await searchPage.compareFirstTwoFormulas();
+When('I close the modal', async function ({ searchPage }) {
+    await searchPage.closeModalButton.click();
 });
 
 When('I compare the formulas {string} and {string}', async function ({ searchPage }, variant_name1, variant_name2) {
@@ -112,7 +108,7 @@ When('I select filter {string} with value {string}', async function ({ searchPag
 });
 
 Then('there should be {int} formula tiles present in the results', async function ({ searchPage }, expected_count) {
-    await searchPage.validateTileCount(expected_count);
+    await expect(searchPage.formulaTile).toHaveCount(expected_count);
 });
 
 Then('the search button should be disabled', async function ({ searchPage }) {

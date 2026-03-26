@@ -26,25 +26,24 @@ Feature: Formula Search Mobile
     Then I should see "Add a RO #" in the mobile repair order header
 
   Scenario: [T11380] I view the variant picker mobile
-    And I select formula number '101958100' from the result
+    And I select formula color 'BARCELONA RED MET.' from the result
     Then the variant picker should be displayed
 
   Scenario: [T11381] I view the variant picker key mobile
-    And I select formula number '101958100' from the result
+    And I select formula color 'BARCELONA RED MET.' from the result
     And I click the variant picker key link
-    Then the mobile variant picker key should be displayed
+    Then I should see a "Variant Icon Key" heading
 
   Scenario: [T11279] I view the formula drawer
-    When I select formula number '101958100' from the result
-    When I select the "Field-A" variant tile
+    When I select formula color 'BARCELONA RED MET.' from the result
+    When I select the "FIELD C" variant tile
     Then the formula drawer should be displayed
     And I should see "Color Name: BARCELONA RED MET.-F" on formula drawer
-  #Compare not implemented for mobile yet
-  @ignore
-  Scenario: [T11446] I compare formulas
-    And I compare the formulas "BARCELONA RED MET." and "BARCELONA RED MET.-1"
+
+   Scenario: [T11445] I compare formulas
+    Given I select formula color 'BARCELONA RED MET.' from the result
+    When I compare the formulas "FIELD C" and "STANDARD"
     Then the compare formula modal should be displayed
-    And I close the compare formula modal
 
   Scenario: [T11280] I filter the formula results
     When I select filter "Make" with value "Toyota"
