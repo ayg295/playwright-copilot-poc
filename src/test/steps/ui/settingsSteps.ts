@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { Then, When, Given } from "../../../support/utils/fixtures";
-
+import { DataTable } from "playwright-bdd";
 
 Then('I should be on the Settings page', async function ({ settingsPage }) {
     await expect(settingsPage.timezoneInput).toBeVisible();
@@ -11,20 +11,11 @@ When('I click on the formula and batch tab', async function ({ settingsPage }) {
 });
 
 Then('I should be viewing the formula and batch settings', async function ({ settingsPage }) {
-    await expect(settingsPage.primaryUomInput).toBeVisible();
-});
-
-When('I set the {string} setting to {string}', async function ({ settingsPage }, uom_type, uom) {
-    await settingsPage.setUom(uom_type, uom);
-});
-
-When('I click on the formula & batch tab', async function ({ settingsPage, page }) {
-    await page.waitForLoadState('load');
-    await settingsPage.formulaAndBatchTab.click();
+    await expect(settingsPage.primaryInput).toBeVisible();
 });
 
 Then('I should see application booths section', async function ({ settingsPage }) {
-    await settingsPage.checkApplicationBoothsSection();
+    await expect(settingsPage.applicationBoothsSection).toBeVisible();
 });
 
 When('I click on add booth button in application booths section', async function ({ settingsPage }) {
@@ -32,7 +23,7 @@ When('I click on add booth button in application booths section', async function
 });
 
 Then('I see add application booths text in dialog with cancel, add buttons and booth name input field', async function ({ settingsPage }) {
-    await expect(settingsPage.addApplicationBoothText).toBeVisible();
+    await expect(settingsPage.addApplicationBoothsDialogHeading).toBeVisible();
     await expect(settingsPage.addApplicationBoothsDialog).toBeVisible();
     await expect(settingsPage.cancelButton).toBeVisible();
     await expect(settingsPage.addButton).toBeVisible();
@@ -43,96 +34,91 @@ When('I enter booth name as {string}', async function ({ settingsPage }, boothNa
     await settingsPage.addBoothInputField.fill(boothName);
 });
 
-When('I click on add button in add application booths dialog', async function ({ settingsPage, page }) {
+When('I click on add button in add application booths dialog', async function ({ settingsPage }) {
     await settingsPage.addButton.click();
-    await page.waitForLoadState('load');
+    await expect(settingsPage.addApplicationBoothsDialog).toBeHidden();
 });
 
 Then('I see {string} added in application booths list', async function ({ page }, boothName: string) {
-    await expect(page.getByText(boothName)).toBeVisible();
+    await expect(page.getByText(boothName, { exact: true })).toBeVisible();
 });
 
-Then('I make all application booths inactive', async function ({ settingsPage, page }) {
-    await page.waitForTimeout(5000);
-    await settingsPage.makeAllApplicationBoothsInactive();
+When('I make all application booths inactive', async function ({ settingsPage }) {
+    await settingsPage.deactivateApplicationBooths();
 });
 
-Then('I make {int} application booths active', async function ({ settingsPage }, boothIndex: number) {
-    await settingsPage.numberOfBoothsToActivate(boothIndex);
+Then('I make {int} application booths active', async function ({ settingsPage }, boothsToActivate: number) {
+    await settingsPage.activateApplicationBooths(boothsToActivate);
 });
 
-When('I {string} auto close batch', async function ({ settingsPage, page }, toggle: string) {
-    const shouldEnable = toggle.toLowerCase() === "enable";
-    const isChecked = await settingsPage.autoCloseBatchSwitch.first().isChecked();
-
-    // Only click if current state doesn't match desired state
-    if (shouldEnable !== isChecked) {
-        await settingsPage.autoCloseBatchSwitch.first().click();
-        await settingsPage.waitForFormulaBatchTab();
-    }
-    await page.waitForTimeout(1500);
-    // Verify final state
-    if (shouldEnable) {
-        await expect(settingsPage.autoCloseBatchSwitch.first()).toBeChecked();
-    } else {
-        await expect(settingsPage.autoCloseBatchSwitch.first()).not.toBeChecked();
-    }
-})
+When('I {string} auto close batch', async function ({ settingsPage }, toggle: string) {
+    await settingsPage.toggleAutoCloseBatch(toggle.toLowerCase() === "enable");
+});
 
 Then('I should see auto close batch is {string}', async function ({ settingsPage }, status: string) {
-    const isEnabled = status.toLowerCase() === "enabled";
-    if (isEnabled) {
-        await expect(settingsPage.autoCloseBatchSwitch.first()).toBeChecked();
-    } else {
-        await expect(settingsPage.autoCloseBatchSwitch.first()).not.toBeChecked();
-    }
-})
+    await settingsPage.verifyAutoCloseBatchState(status.toLowerCase() === "enabled");
+});
 
-When('I {string} minimum ingredient quantity', async function ({ settingsPage, page }, toggle: string) {
-    const shouldEnable = toggle.toLowerCase() === "enable";
-    const isChecked = await settingsPage.minimumIngredientQuantitySwitch.isChecked();
-
-    // Only click if current state doesn't match desired state
-    if (shouldEnable !== isChecked) {
-        await settingsPage.minimumIngredientQuantitySwitch.click();
-        await settingsPage.waitForFormulaBatchTab();
-    }
-    await page.waitForTimeout(1500);
-    // Verify final state
-    if (shouldEnable) {
-        await expect(settingsPage.minimumIngredientQuantitySwitch).toBeChecked();
-    } else {
-        await expect(settingsPage.minimumIngredientQuantitySwitch).not.toBeChecked();
-    }
-})
+When('I {string} minimum ingredient quantity', async function ({ settingsPage }, toggle: string) {
+    await settingsPage.toggleMinimumIngredientQuantity(toggle.toLowerCase() === "enable");
+});
 
 Then('I should see minimum ingredient quantity is {string}', async function ({ settingsPage }, status: string) {
-    const isEnabled = status.toLowerCase() === "enabled";
-    if (isEnabled) {
-        await expect(settingsPage.minimumIngredientQuantitySwitch).toBeChecked();
-    } else {
-        await expect(settingsPage.minimumIngredientQuantitySwitch).not.toBeChecked();
-    }
-})
+    await settingsPage.verifyMinimumIngredientQuantityState(status.toLowerCase() === "enabled");
+});
+
+When('I make all application booths active', async function ({ settingsPage }) {
+    await settingsPage.activateApplicationBooths();
+});
 
 When('I change and verify the minimum ingredient quantity amount to be for {string}', async function ({ settingsPage }, amount: string) {
     await settingsPage.minimumIngredientQuantityInput.fill(amount);
     await settingsPage.minimumIngredientQuantityInput.blur();
     await settingsPage.waitForFormulaBatchTab();
-    const actualAmount = await settingsPage.minimumIngredientQuantityInput.inputValue();
-    expect(actualAmount).toBe(amount);
-})
+    await expect(settingsPage.minimumIngredientQuantityInput).toHaveValue(amount);
+});
 
 Then('minimum ingredient quantity field is disabled', async function ({ settingsPage }) {
     await expect(settingsPage.minimumIngredientQuantityInput).toBeDisabled();
-})
-
+});
 
 Then('I should see minimum ingredient quantity alert {string}', async function ({ settingsPage }, message: string) {
-    await settingsPage.minimumIngredientQuantityAlert.waitFor();
+    await expect(settingsPage.minimumIngredientQuantityAlert).toBeVisible();
     await expect(settingsPage.minimumIngredientQuantityAlert).toHaveText(message);
-})
+});
 
 Then('I should not see minimum ingredient quantity alert', async function ({ settingsPage }) {
-    await expect(settingsPage.minimumIngredientQuantityAlert).not.toBeVisible({timeout: 10000});
-})
+    await expect(settingsPage.minimumIngredientQuantityAlert).not.toBeVisible({ timeout: 10000 });
+});
+
+type DropdownType = 'primary' | 'secondary' | 'batch' | 'timezone';
+
+const DROPDOWN_TYPE_MAP = {
+    'Primary UOM': 'primary',
+    'Secondary UOM': 'secondary',
+    'Batch UOM': 'batch',
+    'Timezone': 'timezone'
+} as const satisfies Record<string, DropdownType>;
+
+type DropdownKey = keyof typeof DROPDOWN_TYPE_MAP;
+
+Then('I should be seeing following {string} on settings', async function ({ settingsPage }, item: string, data: DataTable) {
+    if (!(item in DROPDOWN_TYPE_MAP)) throw new Error(`Unknown item type='${item}'`);
+    const dropdownType = DROPDOWN_TYPE_MAP[item as DropdownKey];
+    const expectedOptions = data.hashes().map((row: { Header: string }) => row.Header.trim());
+    await settingsPage.verifyDropdownOptions(dropdownType, expectedOptions);
+});
+
+Then('I select {string} for {string} on settings page', async function ({ settingsPage }, value: string, item: string) {
+    if (!(item in DROPDOWN_TYPE_MAP)) throw new Error(`Unknown item type='${item}'`);
+    const dropdownType = DROPDOWN_TYPE_MAP[item as DropdownKey];
+    await settingsPage.selectDropdownValue(dropdownType, value);
+});
+
+Then('I should not see {string} in application booths list', async function ({ settingsPage }, booth: string) {
+  await expect(settingsPage.boothRow(booth)).not.toBeVisible();
+});
+
+When('I delete {string} from application booths list', async function ({ settingsPage }, booth: string) {
+    await settingsPage.deleteBoothByName(booth);
+});

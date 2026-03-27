@@ -50,6 +50,9 @@
         "qa:formula": "pnpm run qa:default --grep @formula",
         "dev:formula": "pnpm run dev:default --grep @formula",
 
+        "qa:settings": "cross-env WORKERS=1 pnpm run qa:default --grep @settings",
+        "dev:settings": "cross-env WORKERS=1 pnpm run dev:default --grep @settings",
+
         "qa:invOrders": "pnpm run qa:default --grep @invOrders",
         "dev:invOrders": "pnpm run dev:default --grep @invOrders",
 

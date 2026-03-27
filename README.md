@@ -387,9 +387,8 @@ pnpm exec playwright show-trace test-results/<test-name>/trace.zip
 5. Create a pull request
 6. **Automated checks run** (TypeScript validation via `.github/workflows/copilot-review.yml`)
 7. **Review checklist posted** automatically on PR
-8. Request Copilot review: `@copilot review this PR according to .github/copilot-pr-review-guide.md`
+8. Request Copilot review: `@copilot review this PR according to .github/copilot-instructions.md`
 
 ### PR Review Guidelines
 
-- [`.github/copilot-pr-review-guide.md`](.github/copilot-pr-review-guide.md) - Full code review checklist
-- [`.github/copilot-instructions.md`](.github/copilot-instructions.md) - Copilot context for this repo
+- [`.github/copilot-instructions.md`](.github/copilot-instructions.md) - Full code review checklist

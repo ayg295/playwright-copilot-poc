@@ -37,7 +37,7 @@ import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 // Inventory UI Page Objects
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
 import InvOrdersPage from '../../test/pageObject/uiPage/invOrdersPage';
-import InvLoginPage from '../../test/pageObject/uiPage/invLoginPage';        
+import InvLoginPage from '../../test/pageObject/uiPage/invLoginPage';
 import InvHomePage from '../../test/pageObject/uiPage/invHomePage';
 
 // Import API Page Objects
@@ -264,7 +264,7 @@ export const test = base.extend<Fixtures>({
         await use(new ReportsPage(page));
     },
 
-    downloadState: async ({}, use) => {
+    downloadState: async ({ }, use) => {
         await use({
             lastDownloadedFilePath: null,
         });
@@ -293,8 +293,8 @@ export const test = base.extend<Fixtures>({
         await use(new SearchPage(page, actionHelper));
     },
 
-    settingsPage: async ({ page, actionHelper }, use) => {
-        await use(new SettingsPage(page, actionHelper));
+    settingsPage: async ({ page }, use) => {
+        await use(new SettingsPage(page));
     },
 
     sharedPage: async ({ context, page, actionHelper, assertHelper }, use) => {
@@ -308,7 +308,7 @@ export const test = base.extend<Fixtures>({
         await use(mixHistoryPage);
     },
 
-     invGenericPage: async ({ page }, use) => {
+    invGenericPage: async ({ page }, use) => {
         await use(new InvGenericPage(page));
     },
     invLoginPage: async ({ page }, use) => {

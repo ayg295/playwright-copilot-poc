@@ -1,94 +1,263 @@
 import { Page, Locator, expect } from "@playwright/test";
-import ActionHelper from "../../../support/commands/actionHelper";
-
 
 export default class SettingsPage {
+    constructor(private readonly page: Page) { }
 
     // Buttons
     readonly addBoothButton = this.page.getByTestId('setting-add-booth-button');
     readonly addBoothNameButton = this.page.getByTestId('add-booth-button');
     readonly addButton = this.page.getByTestId('booth-dialog-submit-btn');
     readonly cancelButton = this.page.getByTestId('booth-dialog-cancel-btn');
+    readonly closePopupButton = this.page.getByTestId('responsive-modal-close-button');
+    readonly deleteBoothButtons = this.page.getByTestId('remove-booth-button');
 
-    //Alert
+    // Options
+    readonly optionListItems = this.page.getByRole('option');
+
+    // Alert
     readonly minimumIngredientQuantityAlert = this.page.getByTestId('minimum-quantity-alert');
 
     // Tabs
     readonly formulaAndBatchTab = this.page.getByRole('tab', { name: 'FORMULA & BATCH' });
     readonly generalTab = this.page.getByRole('tab', { name: 'GENERAL' });
-    readonly settingsTabs = this.page.locator('[type="button"][role="tab"]');
 
     // Inputs & Dropdowns
-    readonly primaryUomInput = this.page.getByRole('combobox', { name: /Primary UOM/i });
-    readonly secondaryUomInput = this.page.getByRole('combobox', { name: /Secondary UOM/i });
+    readonly primaryInput = this.page.getByRole('combobox', { name: /Primary UOM/i });
+    readonly secondaryInput = this.page.getByRole('combobox', { name: /Secondary UOM/i });
+    readonly totalInput = this.page.getByRole('combobox', { name: /Batch \/ Total UOM/i });
     readonly timezoneInput = this.page.getByRole('combobox', { name: /Timezone/i });
-    readonly totalUomInput = this.page.getByRole('combobox', { name: /Batch \/ Total UOM/i });
+    readonly languageInput = this.page.getByRole('combobox', { name: /Language/i });
+    readonly printerInput = this.page.getByRole('combobox', { name: /Placeholder/i });
+    readonly printer2Input = this.page.getByRole('combobox', { name: /Placeholder2/i });
+
+    // Minimum Ingredient Quantity
+    readonly minimumIngredientQuantityInput = this.page.getByTestId('minimum-ingredient-quantity-input').locator('input[type="number"]');
 
     // Switches
     readonly autoCloseBatchSwitch = this.page.getByRole('switch', { name: 'Enabled' });
     readonly minimumIngredientQuantitySwitch = this.page.getByTestId('minimum-ingredient-quantity-switch');
 
     // Booth Assignment
-    readonly addBoothInputField = this.page.locator('//div[@data-testid="booth-name-text-field0"]//input');
-    readonly boothCheckboxes = this.page.locator('[data-field="isActive"]').locator('[class="PrivateSwitchBase-input mui-j8yymo"][type="checkbox"]');
-    readonly boothRows = this.page.locator('.MuiDataGrid-row > [data-field="isActive"]');
-    readonly minimumIngredientQuantityInput = this.page.getByTestId('minimum-ingredient-quantity-input').locator('input[type="number"]');
+    readonly addBoothInputField = this.page.getByTestId('booth-name-text-field0').locator('input');
+    readonly boothCheckboxes = this.page.locator('[data-field="isActive"]').getByRole('checkbox');
+    readonly activeRows = this.page.locator('.MuiDataGrid-row > [data-field="isActive"]');
+    readonly boothNameRows = this.page.locator('.MuiDataGrid-row > [data-field="name"]');
+    readonly removeBoothRows = this.page.locator('.MuiDataGrid-row > [data-field="remove"]');
 
-    // Text Elements
-    readonly addApplicationBoothText = this.page.getByText('Add Application Booths');
-    readonly applicationBoothsSection = this.page.getByText('Application Booths');
+    // Loaders
+    readonly loadingOverlay = this.page.getByTestId('loading-overlay');
 
     // Dialogs
-    readonly addApplicationBoothsDialog = this.page.locator('//div[@data-testid="booth-dialog"]');
+    readonly addApplicationBoothsDialog = this.page.getByTestId('booth-dialog');
+    readonly addApplicationBoothsDialogHeading = this.page.getByRole('dialog', { name: 'Add Application Booths' });
 
-    constructor(private readonly page: Page, private commands: ActionHelper) { }
+    // Headings
+    readonly applicationBoothsSection = this.page.getByRole('heading', { name: 'Application Booths' });
+    readonly minimumIngredientQuantitySection = this.page.getByRole('heading', { name: 'Minimum Ingredient Quantity' });
+    readonly unitsOfMeasureSection = this.page.getByRole('heading', { name: 'Units of Measure' });
+    readonly autoCloseBatchSection = this.page.getByRole('heading', { name: 'Auto-Close Batch' });
+    readonly generalSection = this.page.getByRole('heading', { name: 'General' });
+    readonly printerSettingsSection = this.page.getByRole('heading', { name: 'Printer Settings' });
 
 
-    // "Getter-Style" Dynamic Selector (The Hybrid)
-    // We use a method here because TS getters don't allow parameters.
+
+    // ==================== DYNAMIC SELECTORS ====================
+
     uomOption(uom: string) {
         return this.page.getByRole('option', { name: uom, exact: true });
     }
+
+    boothRow(boothName: string) {
+        return this.page.locator('.MuiDataGrid-row').filter({
+            has: this.page.locator('[data-field="name"]', { hasText: new RegExp(`^${boothName}$`) })
+        });
+    }
+
+    removeBoothButton(boothName: string) {
+        return this.boothRow(boothName).getByTestId('remove-booth-button');
+    }
+
+    private readonly dropdownInputMap = {
+        timezone: this.timezoneInput,
+        primary: this.primaryInput,
+        secondary: this.secondaryInput,
+        batch: this.totalInput
+    };
 
     // ==================== NAVIGATION ====================
 
     async clickFormulaBatchTab() {
         await this.formulaAndBatchTab.click();
-        await this.waitForFormulaBatchTab()
+        await this.waitForFormulaBatchTab();
     }
 
     async waitForFormulaBatchTab() {
         await this.page.waitForResponse(
-            response => response.url().includes('/settings/formula-batch'));
+            response => response.url().endsWith('/settings/formula-batch') && response.status() === 200 && response.request().method() === 'POST'
+        );
+    }
+
+    async clickGeneralTab() {
+        await this.generalTab.click();
+        await this.waitForGeneralTab();
+    }
+
+    async waitForGeneralTab() {
+        await this.page.waitForResponse(
+            response => response.url().endsWith('/settings/general') && response.status() === 200 && response.request().method() === 'POST'
+        );
     }
 
     // ==================== UOM SETTINGS ====================
 
-    /** Selects the UOM from the dropdown.
-     * @param uomType The UOM input type (primary, secondary, total)
-     * @param uom The unit of measure to select (e.g., 'g', 'gal', 'Kg', etc.)
+    /**
+     * Selects a value from dropdown and verifies selection
+     * @param dropdownType 'timezone' | 'primary' | 'secondary' | 'batch'
      */
-    async setUom(uomType: string, uom: string) {
-        await this[`${uomType}Input`].click();
-        await this.uomOption(uom).click();
+    async selectDropdownValue(dropdownType: keyof typeof this.dropdownInputMap, value: string) {
+        const input = this.dropdownInputMap[dropdownType];
+        const currentValue = await input.inputValue();
+        if (currentValue === value) return;
+
+        await input.click();
+        await this.uomOption(value).click();
+        if (dropdownType === 'timezone') {
+            await this.waitForGeneralTab();
+        } else {
+            await this.waitForFormulaBatchTab();
+        }
+        await expect(input).toHaveValue(value);
     }
 
     // ==================== APPLICATION BOOTHS ====================
 
-    async checkApplicationBoothsSection() {
-        await expect(this.applicationBoothsSection).toBeVisible();
+    /**
+     * Sets the activation state for application booths
+     * @param activate True to activate booths, false to deactivate
+     * @param boothCount Number of booths to update. If omitted, updates all booths.
+     * @throws Error if boothCount exceeds available booths
+     */
+    private async setBoothsActiveState(activate: boolean, boothCount?: number) {
+        await this.boothCheckboxes.first().waitFor({ state: 'visible' });
+        const totalBooths = await this.boothCheckboxes.count();
+
+        if (boothCount !== undefined && boothCount > totalBooths) {
+            throw new Error(`Requested ${boothCount} booths but only ${totalBooths} available`);
+        }
+
+        const count = boothCount ?? totalBooths;
+
+        for (let i = 0; i < count; i++) {
+            const checkbox = this.boothCheckboxes.nth(i);
+            const isChecked = await checkbox.isChecked();
+
+            if (isChecked !== activate) {
+                await checkbox.click();
+                await this.waitForFormulaBatchTab();
+                await expect(this.loadingOverlay).toBeHidden();
+            }
+
+            if (activate) {
+                await expect(checkbox).toBeChecked();
+            } else {
+                await expect(checkbox).not.toBeChecked();
+            }
+        }
     }
 
-    async makeAllApplicationBoothsInactive() {
-        await this.commands.uncheckAll(this.boothCheckboxes);
+    /**
+     * Activates application booths
+     * @param boothsToActivate Number of booths to activate. If omitted, activates all booths.
+     */
+    async activateApplicationBooths(boothsToActivate?: number) {
+        await this.setBoothsActiveState(true, boothsToActivate);
+    }
+
+    /**
+     * Deactivates application booths
+     * @param boothsToDeactivate Number of booths to deactivate. If omitted, deactivates all booths.
+     */
+    async deactivateApplicationBooths(boothsToDeactivate?: number) {
+        await this.setBoothsActiveState(false, boothsToDeactivate);
     }
 
     async getTotalApplicationBooths() {
-        return await this.boothRows.count();
+        return await this.activeRows.count();
     }
 
-    async numberOfBoothsToActivate(rowIndex: number) {
-        await this.boothCheckboxes.first().waitFor({ state: 'visible' });
-        await this.commands.checkFirstN(this.boothCheckboxes, rowIndex);
+    async deleteBoothByName(boothName: string) {
+        const removeButton = this.removeBoothButton(boothName);
+        await removeButton.click();
+        await this.waitForFormulaBatchTab();
+        await expect(removeButton).not.toBeVisible();
+    }
+
+    // ==================== TOGGLE SETTINGS ====================
+
+    /**
+     * Toggles the Auto Close Batch switch
+     * @param enable True to enable, false to disable
+     */
+    async toggleAutoCloseBatch(enable: boolean) {
+        await this.toggleSwitch(this.autoCloseBatchSwitch.first(), enable);
+    }
+
+    /**
+     * Toggles the Minimum Ingredient Quantity switch
+     * @param enable True to enable, false to disable
+     */
+    async toggleMinimumIngredientQuantity(enable: boolean) {
+        await this.toggleSwitch(this.minimumIngredientQuantitySwitch, enable);
+    }
+
+    private async toggleSwitch(switchLocator: Locator, enable: boolean) {
+        const isChecked = await switchLocator.isChecked();
+        if (enable !== isChecked) {
+            await switchLocator.click();
+            await this.waitForFormulaBatchTab();
+        }
+        if (enable) {
+            await expect(switchLocator).toBeChecked();
+        } else {
+            await expect(switchLocator).not.toBeChecked();
+        }
+    }
+
+    // ==================== Validation Methods ====================
+
+    /**
+     * Verifies dropdown options match expected values
+     * @param dropdownType 'timezone' | 'primary' | 'secondary' | 'batch'
+     */
+    async verifyDropdownOptions(dropdownType: keyof typeof this.dropdownInputMap, expectedOptions: string[]) {
+        const input = this.dropdownInputMap[dropdownType];
+        await input.click();
+        await this.optionListItems.first().waitFor({ state: 'visible', timeout: 5000 });
+        const actualOptions = (await this.optionListItems.allTextContents()).map(opt => opt.trim());
+        expect(actualOptions).toEqual(expectedOptions);
+    }
+
+    /**
+     * Verifies the Auto Close Batch switch state
+     * @param enabled Expected state
+     */
+    async verifyAutoCloseBatchState(enabled: boolean) {
+        if (enabled) {
+            await expect(this.autoCloseBatchSwitch.first()).toBeChecked();
+        } else {
+            await expect(this.autoCloseBatchSwitch.first()).not.toBeChecked();
+        }
+    }
+
+    /**
+     * Verifies the Minimum Ingredient Quantity switch state
+     * @param enabled Expected state
+     */
+    async verifyMinimumIngredientQuantityState(enabled: boolean) {
+        if (enabled) {
+            await expect(this.minimumIngredientQuantitySwitch).toBeChecked();
+        } else {
+            await expect(this.minimumIngredientQuantitySwitch).not.toBeChecked();
+        }
     }
 }

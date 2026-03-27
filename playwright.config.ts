@@ -16,7 +16,8 @@ const workers = Number(process.env.WORKERS) || 4;
 
 // Extract tag from command line arguments for dynamic report folder naming
 const args = process.argv;
-const tagIndex = args.findIndex((arg) => arg.startsWith("@"));
+// findLastIndex ensures we skip @ignore and grab the specific tag at the end
+const tagIndex = args.findLastIndex((arg) => arg.startsWith("@"));
 const tagName = tagIndex !== -1 ? args[tagIndex].replace("@", "") : "general";
 const reportFolder = `${tagName}`;
 
