@@ -1,7 +1,6 @@
-import { expect } from "@playwright/test";
-import fs from "fs";
-import path from "path";
-import { Given, Then, When } from "../../../support/utils/fixtures";
+import { expect, Locator } from "@playwright/test";
+import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixtures";
+import chalk from "chalk";
 
 Then('I am on {string} page', async function ({ page }, page_name) {
   await page.waitForLoadState('load');
@@ -15,7 +14,7 @@ Then('the url contains {string}', async function ({ page }, url: string) {
 
 Then('I should see a {string} heading', async function ({ page }, message) {
   await page.waitForLoadState('load');
-  await expect(page.getByRole('heading', { name: message })).toHaveText(message)
+  await expect(page.getByRole('heading', { name: message, exact: true })).toHaveText(message)
 });
 
 Given('I wait for {int} seconds', async function ({ page }, seconds: number) {
@@ -46,36 +45,40 @@ When('I navigate to {string}', async function ({ page }, url) {
   await page.waitForLoadState('load');
 })
 
-When('I click the {string} button, a file is downloaded', async function ({ page, downloadState, downloadTargetResolver }, buttonName: string) {
-  const downloadButton = downloadTargetResolver(buttonName)
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    downloadButton.click(),
-  ])
-  const filePath = path.join('downloads', download.suggestedFilename())
-  await download.saveAs(filePath)
-  downloadState.lastDownloadedFilePath = filePath
-  console.log('[AUT] Download completed: ' + filePath)
-})
+/**
+ * Dynamically downloads a file from any page using a string-based button name.
+ * Resolves the page via 'pageFactory' and the locator via property suffix (e.g., "export" -> "exportButton").
+ * Stores the filename in 'this.lastDownloadedFileName' for scenario-isolated verification.
+ * 
+ * @example When I click the "vocGenerateReports" button on the "Reports" page to download a file
+ */
+When('I click the {string} button on the {string} page to download a file', async function ({ actionHelper, pageFactory }, buttonKey: string, pageName: string) {
+    // 1. Get the specific Page Object
+    const currentPage = pageFactory(pageName as keyof PageObjectMap);
+    // 2. FIX: Cast the key to the properties of THAT specific Page Object
+    const locatorKey = (buttonKey.endsWith('Button') ? buttonKey : `${buttonKey}Button`) as keyof typeof currentPage;
+    // 3. Access the property safely
+    const targetLocator = currentPage[locatorKey];
+    // 4. Validation: Ensure it's a real locator (has Playwright methods like .click)
+    if (!targetLocator || typeof (targetLocator as Locator).click !== 'function') {
+      throw new Error(`Locator "${String(locatorKey)}" not found or invalid on ${pageName} page.`);
+    }
+    // 5. Store and Download
+    this.lastDownloadedFileName = await actionHelper.downloadFile(targetLocator as Locator);
+    console.log(chalk.green(`[DOWNLOAD] Captured: ${this.lastDownloadedFileName}`));
+  });
 
-Given('I verify a file was downloaded', async function ({ downloadState }) {
-  const filePath = downloadState.lastDownloadedFilePath
-
-  if (!filePath) {
-    throw new Error('No file download was captured in this test.')
+/**
+ * Verifies the success of a preceding download action.
+ * Uses 'this.lastDownloadedFileName' captured in the 'When' step to confirm the file 
+ * exists on the disk, ensuring scenario-isolated verification without hardcoding filenames.
+ * @example Then I verify a file was downloaded
+ */
+Then('I verify a file was downloaded', async function ({ actionHelper }) {
+  if (!this.lastDownloadedFileName) {
+    throw new Error('No download recorded. Ensure you run the download step before verifying.');
   }
-
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`File not found: ${filePath}`)
-  }
-  
-  const fileStats = fs.statSync(filePath)
-  
-  if (fileStats.size <= 0) {
-    throw new Error(`Downloaded file is empty: ${filePath}`)
-  }
-
-  console.log('[AUT]', `File found: ${filePath} (${fileStats.size} bytes)`)
+  await actionHelper.verifyFileExists(this.lastDownloadedFileName);
 })
 
 Then('I should be seeing following results Columns', async function ({ assertHelper }, data) {
@@ -88,7 +91,7 @@ When('I click the {string} icon on the sidebar', async function ({ sharedPage },
 })
 
 When('I click the {string} tab', async function ({ page }, tabName: string) {
-  await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();  
+  await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();
 })
 
 When('I click the {string} link on the navbar', async function ({ page }, name) {

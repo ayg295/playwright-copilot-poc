@@ -53,8 +53,8 @@
         "qa:settings": "cross-env WORKERS=1 pnpm run qa:default --grep @settings",
         "dev:settings": "cross-env WORKERS=1 pnpm run dev:default --grep @settings",
 
-        "qa:invOrders": "pnpm run qa:default --grep @invOrders",
-        "dev:invOrders": "pnpm run dev:default --grep @invOrders",
+        "qa:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run qa:default --grep @invOrders",
+        "dev:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run dev:default --grep @invOrders",
 
         "qa:local": "pnpm run qa:default --grep @local",
         "dev:local": "pnpm run dev:default --grep @local",

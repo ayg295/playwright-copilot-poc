@@ -1,99 +1,246 @@
+/**
+ * @file global-setup.ts
+ * @description 
+ * Core Authentication & Session Management for Playwright-BDD.
+ * 
+ * KEY FEATURES:
+ * 1. Self-Healing Auth: Automatically detects missing or expired sessions and 
+ *    performs a fresh browser login to refresh storage state files.
+ * 
+ * 2. Atomic File Locking: Implements a "Single-Worker" pattern using .lock files. 
+ *    If multiple workers detect an expired session simultaneously, they will 
+ *    queue up, allowing only one worker to perform the login while others wait.
+ * 
+ * 3. Priority Resolution: Supports session selection via Environment Variables 
+ *    (TEST_USER), Gherkin Scenario Tags (@user:Distributor), or Feature Tags.
+ * 
+ * 4. Lazy-Loading: Skips pre-login in Global Setup unless explicitly requested, 
+ *    allowing the Test Fixtures to resolve and create users on-demand.
+ * 
+ * @usage
+ * - Tags: Add `@user:Cody` or `@user:Distributor` to .feature files.
+ * - Manual: Add `@noSSlogin` to bypass session storage for login-flow testing.
+ */
+
+
 import { chromium, Page } from '@playwright/test';
 import chalk from 'chalk';
 import fs from 'fs-extra';
+import path from 'path';
 
-const STORAGE_STATE_PATH = 'storageState.json';
+// Define the directory for auth files
+const AUTH_DIR = 'playwright/.auth';
 const REPORT_DIR = 'test-report';
 const DOWNLOAD_DIR = 'downloads';
+
+/** 
+ * Define a generic User interface so the functions 
+ * work for Admin, Cody, or any future user types. 
+ */
+interface AuthUser {
+  email: string | undefined;
+  password: string | undefined;
+  storagePath: string;
+  label: string;
+  dashboardUrl: string;
+}
+
+/** Cookie interface for storage state parsing */
+interface StorageCookie {
+  name: string;
+  value: string;
+  expires?: number;
+}
+
+/** 
+ * User configuration map: Centralized place to manage credentials
+ */
+export const USERS: Record<string, AuthUser> = {
+  CODY: {
+    email: process.env.CodyUser,
+    password: (['qa', 'dev'].some(env => process.env.ENV?.includes(env))) ? process.env.CodyPass : process.env.ProdPass,
+    storagePath: path.join(AUTH_DIR, 'CodyUser.json'),
+    label: 'Cody (Default/Tech)',
+    dashboardUrl: process.env.BASEURL!
+  },
+  DISTRIBUTOR: {
+    email: process.env.DistributorUser,
+    password: (['qa', 'dev'].some(env => process.env.ENV?.includes(env))) ? process.env.DistributorPass : process.env.ProdDistPass,
+    storagePath: path.join(AUTH_DIR, 'DistributorUser.json'),
+    label: 'Distributor Admin',
+    dashboardUrl: process.env.DistributorHome!
+  }
+};
+
 
 /** Sets up required directories, clearing them in local dev only. */
 function setupDirectories(): void {
   const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
-  const dirs = [REPORT_DIR, DOWNLOAD_DIR];
+  const dirs = [REPORT_DIR, DOWNLOAD_DIR, AUTH_DIR];
 
   dirs.forEach(dir => {
     fs.ensureDirSync(dir);
-    if (!isCI) fs.emptyDirSync(dir);
+    if (!isCI && dir !== AUTH_DIR) fs.emptyDirSync(dir);
   });
 }
 
 /**
- * Global setup: ensures valid storage state with sessionStorage before running tests
+ * Resolves a valid storage state path for a given user.
+ * 
+ * This function is the "Gatekeeper". It checks if a session exists and is 
+ * still valid (using a 5-minute buffer). If invalid, it coordinates with 
+ * other parallel workers to ensure only one browser instance performs 
+ * the login, preventing "Race Conditions" and duplicate login spam.
+ * 
+ * @param userTag - The user identifier (e.g., 'CODY', 'DISTRIBUTOR').
+ * @param forceCreate - If true, ignores expiry checks and forces a fresh login.
+ * @returns {Promise<string>} The absolute path to the valid storageState JSON file.
  */
-export async function globalSetup(): Promise<void> {
-  const isCI = process.env.CI || process.env.GITHUB_ACTIONS;
-  setupDirectories();
+export async function ensureValidSession(userTag: string, forceCreate = false): Promise<string> {
+  const key = Object.keys(USERS).find(k =>
+    userTag.toUpperCase().includes(k.toUpperCase()) || k.toUpperCase().includes(userTag.toUpperCase())) || 'CODY';
+  const user = USERS[key];
+  const lockFile = `${user.storagePath}.lock`;
 
-  if (isCI) {
-    console.log('🔄 CI/CD environment - creating fresh storage state');
-    await createFreshStorageState();
-  } else if (isStorageStateExpired(STORAGE_STATE_PATH)) {
-    console.log('🔄 Storage state expired - creating fresh storage state');
-    await createFreshStorageState();
-  } else {
-    console.log(chalk.green('✅ Using existing valid storageState.json'));
+  // Ensure the directory exists BEFORE any file operations
+  fs.ensureDirSync(path.dirname(user.storagePath));
+
+  // 1. FAST PATH: Return immediately if session is already valid
+  if (!forceCreate && !isStorageStateExpired(user.storagePath)) {
+    return user.storagePath;
+  }
+
+  // 2. QUEUE SYSTEM: Wait if another worker is already logging in.
+  let waitAttempts = 0;
+  while (fs.existsSync(lockFile) && waitAttempts < 30) {
+    if (waitAttempts === 0) console.log(chalk.blue(`[AUTH] ${user.label} is being prepared by another worker. Waiting...`));
+    await new Promise(res => setTimeout(res, 2000));
+    waitAttempts++;
+  }
+
+  // 3. RE-CHECK: Did the sibling worker fix it?
+  if (!forceCreate && !isStorageStateExpired(user.storagePath)) {
+    return user.storagePath;
+  }
+
+  // 4. THE WINNER: Claim the lock and perform login.
+  try {
+    // 'wx' flag is atomic: fails if file exists.
+    fs.writeFileSync(lockFile, process.pid.toString(), { flag: 'wx' });
+
+    const reason = forceCreate ? 'CI Environment' : 'Expired/Missing Session';
+    console.log(chalk.yellow(`[AUTH] Preparing ${user.label} (${reason})...`));
+    await createFreshStorageState(user);
+
+  } catch (err: unknown) {
+    // FIX 2: Type-safe check for Node.js EEXIST error
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'EEXIST') {
+      await new Promise(res => setTimeout(res, 2000));
+      return user.storagePath;
+    }
+    throw err;
+  } finally {
+    // Safe removal. pathExistsSync prevents ENOENT if another 
+    // worker already cleaned up the lock file.
+    try {
+      if (fs.pathExistsSync(lockFile)) {
+        fs.removeSync(lockFile);
+      }
+    } catch (e) {
+      // Silently ignore if file was deleted by another process between check and remove
+    }
+  }
+
+  return user.storagePath;
+}
+
+
+/** Global setup: Only runs once per test suite execution */
+async function globalSetup(): Promise<void> {
+  setupDirectories();
+  const isCI = !!(process.env.CI || process.env.GITHUB_ACTIONS);
+  const isUIMode = process.argv.includes('--ui') || process.env.UI_MODE === '1';
+
+  if (isUIMode) {
+    console.log(chalk.cyan('UI Mode: Skipping pre-login (Fixture handles on-demand)'));
+    return;
+  }
+
+  // Only pre-prepare if TEST_USER is explicitly passed in CLI/ENV.
+  // Otherwise, we allow the Fixture to trigger the login via tags.
+  const usersToPrepare = process.env.TEST_USER?.trim() ? [process.env.TEST_USER] : [];
+
+  const failures: string[] = [];
+  for (const userKeyOrTag of usersToPrepare) {
+    try {
+      await ensureValidSession(userKeyOrTag, isCI);
+      console.log(chalk.green(`[SETUP] Success: ${userKeyOrTag}`));
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push(`Failed setup for ${userKeyOrTag}: ${message}`);
+    }
+  }
+  if (failures.length > 0) {
+    console.error(chalk.bgRed.white.bold('\n GLOBAL SETUP FAILED '));
+    throw new Error(`Global Setup failed: \n- ${failures.join('\n- ')}`);
   }
 }
 
 /**
  * Creates a fresh storage state by performing login and capturing session data.
  */
-async function createFreshStorageState(): Promise<void> {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ ignoreHTTPSErrors: true, storageState: undefined });
-  const page = await context.newPage();
-
-  await paintIQLogin(page);
-  await context.storageState({ path: STORAGE_STATE_PATH });
-
-  await context.close();
-  await browser.close();
-  console.log(chalk.green('✅ Generated new storageState.json'));
+export async function createFreshStorageState(user: AuthUser): Promise<void> {
+  const MAX_RETRIES = 2;
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const context = await browser.newContext({ ignoreHTTPSErrors: true });
+      const page = await context.newPage();
+      await paintIQLogin(page, user);
+      await context.storageState({ path: user.storagePath });
+      return;
+    } catch (error: unknown) {
+      if (attempt === MAX_RETRIES) throw error;
+      await new Promise(res => setTimeout(res, 2000));
+    } finally {
+      await browser.close();
+    }
+  }
 }
 
 /**
  * Performs PaintIQ login flow.
  */
-async function paintIQLogin(page: Page): Promise<void> {
-  await goToPaintIQLoginPage(page);
-
-  // Enter email and submit
-  await page.getByRole('textbox', { name: 'Email' }).fill(process.env.DistributorUser, { timeout: 30000 });
-  await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
-  await page.locator('[value="Password"]').click();
-
-  // Determine password based on environment
-  const isNonProd = ['qa', 'dev'].some(env => process.env.ENV?.includes(env));
-  const password = isNonProd ? process.env.DistributorPass : process.env.ProdPass;
-
-  if (!password) {
-    throw new Error(`Password not set for ${isNonProd ? 'QA/DEV' : 'Production'} environment`);
+async function paintIQLogin(page: Page, user: AuthUser): Promise<void> {
+  if (!user.email || !user.password) {
+    throw new Error(`[AUTH] Missing credentials for ${user.label}. Check your .env file!`);
   }
 
-  // Enter password and submit
-  await page.getByRole('textbox', { name: /Password/i }).fill(password, { timeout: 30000 });
-  await page.getByRole('button', { name: /submit/i }).click({ timeout: 30000 });
-  await page.waitForLoadState('load');
+  // 2. Proceed with login flow
+  await goToPaintIQLoginPage(page, user);
+  console.log(chalk.dim(`[AUTH] Logging in as ${user.email}...`));
 
-  const baseUrlRegex = new RegExp(process.env.BASEURL);
+  await page.getByRole('textbox', { name: 'Email' }).fill(user.email);
+  await page.getByRole('button', { name: /submit/i }).click();
+  await page.locator('[value="Password"]').click();
 
-  await page.waitForURL(baseUrlRegex, {waitUntil: 'commit',timeout: 60000});
-  console.log("[AUT] Login successful!");
-  await page.waitForTimeout(3000);
+  await page.getByRole('textbox', { name: /Password/i }).fill(user.password);
+  await page.getByRole('button', { name: /submit/i }).click();
+
+  await page.waitForURL(user.dashboardUrl);
+  console.log(chalk.green(`[AUTH] ${user.label} Login successful!`));
 }
 
 /**
  * Navigates to PaintIQ login page and clicks login button.
  */
-async function goToPaintIQLoginPage(page: Page): Promise<void> {
-  await page.goto(process.env.login);
-  const loginButton = page.locator('button[data-testid="loginButton"]');
-  await loginButton.waitFor({ state: 'visible', timeout: 30000 });
+async function goToPaintIQLoginPage(page: Page, user: AuthUser): Promise<void> {
+  await page.goto(process.env.login!, { waitUntil: 'commit' });
+  const loginButton = page.getByTestId('loginButton');
+  await loginButton.waitFor({ state: 'visible' });
   await loginButton.click();
-  await page.waitForLoadState('load');
-  const baseUrlRegex = new RegExp(process.env.BASEURL);
-
-  await page.waitForURL(baseUrlRegex, {waitUntil: 'commit',timeout: 30000});}
+  await page.waitForURL(process.env.DarwinRedirectLogin!, { waitUntil: 'commit' });
+}
 
 /**
  * Determines whether the storage state file at the specified path is expired.
@@ -110,24 +257,30 @@ async function goToPaintIQLoginPage(page: Page): Promise<void> {
  * @param path - The file path to the storage state JSON file.
  * @returns `true` if the storage state is expired or invalid, otherwise `false`.
  */
-function isStorageStateExpired(path: string): boolean {
+function isStorageStateExpired(filePath: string): boolean {
   try {
-    if (!fs.existsSync(path)) return true;
-    const fileContent = fs.readFileSync(path, 'utf-8').trim();
+    if (!fs.existsSync(filePath)) return true;
+    const fileContent = fs.readFileSync(filePath, 'utf-8').trim();
     if (!fileContent) return true;
     const storage = JSON.parse(fileContent);
-    const cookies = storage.cookies || [];
+    const cookies: StorageCookie[] = storage.cookies || [];
     const sessionCookie = cookies.find(
-      (c: any) => c.name === '__Secure-next-auth.session-token'
+      (c: StorageCookie) =>
+        c.name === 'next-auth.session-token' ||
+        c.name === '__Secure-next-auth.session-token'
     );
     if (!sessionCookie) return true;
-    if (sessionCookie.expires && sessionCookie.expires * 1000 < Date.now()) {
-      return true; // Cookie is expired
+    if (!sessionCookie.expires || sessionCookie.expires === -1) {
+      return false;
     }
-  } catch {
-    return true;
+    const expiryTimeMs = sessionCookie.expires * 1000;
+    const bufferMs = 5 * 60 * 1000;
+    const isExpired = expiryTimeMs < (Date.now() + bufferMs);
+    return isExpired;
+  } catch (error) {
+    console.error(chalk.red(`[AUTH] Error parsing ${filePath}:`), error);
+    return true; // If corrupted, recreate it
   }
-  return false;
 }
 
 

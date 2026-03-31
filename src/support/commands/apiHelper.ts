@@ -23,7 +23,6 @@
  */
 
 import { APIRequestContext, APIResponse, expect } from "@playwright/test";
-import chalk from "chalk";
 import { DataTable } from "playwright-bdd";
 import { readJson, storeResponse } from "./JsonHelper";
 
@@ -40,7 +39,9 @@ export default class ApiHelper {
      * Load request payload from JSON file with deep cloning for test isolation
      * @param fileName - JSON file name (e.g., "input/batchData")
      * @param payload - Payload key to extract
-     * @returns Deep cloned payload object
+     * readJson: JSON.parse(content) converts the file's string content into a JavaScript object
+    getRequestPayload: JSON.parse(JSON.stringify(...)) deep clones the object for test isolation
+     * @returns Deep cloned payload object. The deep clone ensures each test gets its own independent copy, so mutations don't leak between tests.
      */
     async getRequestPayload(fileName: string, payload: string) {
         return JSON.parse(JSON.stringify(await readJson(fileName, payload)))
@@ -53,6 +54,17 @@ export default class ApiHelper {
     public setEndpoint(url: string): string {
         this.endpoint = url;
         return this.endpoint;
+    }
+
+    private isDebugEnabled(): boolean {
+        return process.env.DEBUG_MODE === "true";
+    }
+
+    private debug(message: string): void {
+        if (!this.isDebugEnabled()) {
+            return;
+        }
+        process.stdout.write(`[ApiHelper] ${message}\n`);
     }
 
     // ==================== HTTP REQUEST METHODS ====================
@@ -85,11 +97,11 @@ export default class ApiHelper {
 
         if (dataTable) {
             options.headers = this.normalizeDataTable(dataTable);
-            console.log('[ApiHelper] Custom headers:', Object.keys(options.headers).join(', '));
+            this.debug(`Custom headers: ${Object.keys(options.headers).join(', ')}`);
         }
 
         this.response = await this.request.fetch(url, options);
-        console.log(`[ApiHelper] ${method} ${this.response.status()} - ${url}`);
+        this.debug(`${method} ${this.response.status()} - ${url}`);
         return this.response;
     }
 
@@ -120,20 +132,20 @@ export default class ApiHelper {
      */
     async postRequest(method: string, data: any, parameter?: string, dataTable?: DataTable, url?: string, timeout = 60000): Promise<APIResponse> {
         const targetUrl = url || this.endpoint + (parameter || '');
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        const headers: Record<string, string> = {};
 
         if (dataTable) {
             Object.assign(headers, this.normalizeDataTable(dataTable));
-            console.log('[ApiHelper] Custom headers:', Object.keys(headers).filter(k => k !== 'Content-Type').join(', '));
+            this.debug(`Custom headers: ${Object.keys(headers).join(', ')}`);
         }
 
         this.response = await this.request.fetch(targetUrl, {
             method,
-            data: typeof data === 'string' ? data : JSON.stringify(data),
+            data,
             headers,
             timeout,
         });
-        console.log(`[ApiHelper] ${method} ${this.response.status()} - ${targetUrl}`);
+        this.debug(`${method} ${this.response.status()} - ${targetUrl}`);
         return this.response;
     }
 
@@ -161,7 +173,7 @@ export default class ApiHelper {
 
         const data = await response.json();
         await storeResponse(property, fileName, data);
-        console.log(`[ApiHelper] Saved to ${fileName}.${property}`);
+        this.debug(`Saved to ${fileName}.${property}`);
         return response;
     }
 
@@ -190,8 +202,15 @@ export default class ApiHelper {
             return value === undefined || value === null;
         };
 
+        const summarizeValue = (value: any): string => {
+            if (Array.isArray(value)) return `array(length=${value.length})`;
+            if (typeof value === 'object' && value !== null) return `object(keys=${Object.keys(value).join(',')})`;
+            if (typeof value === 'string') return `string(length=${value.length})`;
+            return String(value);
+        };
+
         const logResponse = (message: string, value: any) => {
-            console.log(`[ApiHelper] ${message}:`, JSON.stringify(value, null, 2));
+            this.debug(`${message}: ${summarizeValue(value)}`);
         };
 
         const shouldBeEmpty = checkResponse === "true" || checkResponse === true;
@@ -231,10 +250,10 @@ export default class ApiHelper {
             const actual = String(body[field]);
             const expected = String(value);
             expect(actual).toBe(expected);
-            console.log(`[ApiHelper] ✅ ${field}: ${actual}`);
+            this.debug(`Validated ${field}: ${actual}`);
         }
 
-        console.log(`[ApiHelper] ✅ All ${fields.length} fields validated`);
+        this.debug(`All ${fields.length} fields validated`);
     }
 
     // ==================== AUTHENTICATION AND TOKEN MANAGEMENT ====================
@@ -261,7 +280,7 @@ export default class ApiHelper {
             if (!value) throw new Error(`Missing env variable: ${envKey}`);
             return value;
         });
-        console.log('[ApiHelper] Token details retrieved from environment');
+        this.debug('Token details retrieved from environment');
         return {
             Client_id: values[0],
             Client_secret: values[1],
@@ -299,7 +318,7 @@ export default class ApiHelper {
 
         this.accessToken = access_token;
         await storeResponse('token', fileName, access_token);
-        console.log(`[ApiHelper] ✅ Token generated and saved to ${fileName}`);
+        this.debug(`Token generated and saved to ${fileName}`);
         return access_token;
     }
 
@@ -319,7 +338,7 @@ export default class ApiHelper {
             // Cucumber DataTable with rowsHash method
             if (typeof dataTable === 'object' && 'rowsHash' in dataTable && typeof dataTable.rowsHash === 'function') {
                 const normalized = dataTable.rowsHash();
-                console.log(`[ApiHelper] Normalized DataTable via rowsHash: ${Object.keys(normalized).length} headers`);
+                this.debug(`Normalized DataTable via rowsHash: ${Object.keys(normalized).length} headers`);
                 return normalized;
             }
 
@@ -328,16 +347,17 @@ export default class ApiHelper {
                 const hashes = dataTable.hashes();
                 if (Array.isArray(hashes) && hashes.length > 0) {
                     const normalized = hashes[0];
-                    console.log(`[ApiHelper] Normalized DataTable via hashes: ${Object.keys(normalized).length} headers`);
+                    this.debug(`Normalized DataTable via hashes: ${Object.keys(normalized).length} headers`);
                     return normalized;
                 }
             }
 
-            console.warn('[ApiHelper] Unrecognized dataTable format:', typeof dataTable);
+            this.debug(`Unrecognized dataTable format: ${typeof dataTable}`);
             return {};
 
         } catch (error) {
-            console.warn('[ApiHelper] Error normalizing dataTable:', error.message);
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            this.debug(`Error normalizing dataTable: ${errorMessage}`);
             return {};
         }
     }

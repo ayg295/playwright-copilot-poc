@@ -2,9 +2,9 @@ import { expect, Page } from "@playwright/test";
 
 
 export default class InvHomePage {
-    readonly greetText = this.page.locator('p:has-text("Welcome,")');
-    readonly supportInfoText = this.page.getByText('Support Information');
-   
+  readonly greetText = this.page.locator('p:has-text("Welcome,")');
+  readonly supportInfoText = this.page.getByText('Support Information');
+
   constructor(private page: Page) {
   }
 
@@ -20,14 +20,15 @@ export default class InvHomePage {
   }
 
   async goToInventoryHomePage() {
-    await this.page.goto(`${process.env.BASEURL}/selectorganization`);
+    await this.page.goto('selectorganization');
+    await this.page.waitForURL('**/selectorganization');
   }
 
   async clickOnOrgFromHomePage(orgName: string) {
-    await this.page.waitForLoadState('load');
     await this.organization(orgName).click();
-    await expect(this.page).not.toHaveURL(/.*selectOrganization/);
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForURL('');
+    await expect(this.page).not.toHaveURL(/selectorganization/i);
+    await this.page.waitForLoadState();
   }
 
   async confirmTheOrgPage(orgName: string) {

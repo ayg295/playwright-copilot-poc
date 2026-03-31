@@ -14,7 +14,6 @@ const headless = process.env.HEADLESS !== 'false'; // Default to headless=true
 const workers = Number(process.env.WORKERS) || 4;
 //process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';// only when local testing
 
-// Extract tag from command line arguments for dynamic report folder naming
 const args = process.argv;
 // findLastIndex ensures we skip @ignore and grab the specific tag at the end
 const tagIndex = args.findLastIndex((arg) => arg.startsWith("@"));
@@ -104,10 +103,10 @@ export default defineConfig({
     screenshot: 'on',
     trace: 'on',
     ignoreHTTPSErrors: true,
+    acceptDownloads: true,
     viewport: { width: 1920, height: 1080 },
-    // Next.js iframe-specific configurations
-    actionTimeout: 40000, // Timeout for iframe actions
-    navigationTimeout: 120000, // Navigation timeout
+    actionTimeout: Number(process.env.ACTION_TIMEOUT) || 30000, // Timeout for actions (default 30s)
+    navigationTimeout: Number(process.env.NAVIGATION_TIMEOUT) || 60000, // Navigation timeout (default 60s)
 
   },
   projects, // Array of browser/device projects

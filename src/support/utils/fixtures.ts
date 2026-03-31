@@ -1,24 +1,35 @@
 /**
- * Custom Playwright Test Fixtures
+ * @file fixtures.ts
+ * @description 
+ * Custom Playwright Test Fixtures with Integrated Identity & Session Management.
  * 
- * Extends Playwright's base test with custom fixtures for page objects and helpers.
- * Includes conditional storage state management based on @noSSlogin tag.
+ * CORE FEATURES:
+ * 1. Session Manager: Dynamically resolves user identity (CODY/DISTRIBUTOR) 
+ *    via ENV variables, Scenario Tags (@user:Name), or Feature Tags.
  * 
- * Available Fixtures:
+ * 2. Atomic Auth Coordination: Consumes ensureValidSession to guarantee that 
+ *    parallel workers do not perform redundant logins.
+ * 
+ * 3. Hybrid Authentication: Automatically injects both Browser Cookies and 
+ *    API 'Authorization: Bearer' headers for a unified test identity.
+ * 
+ * 4. Selective Manual Login (@noSSlogin): Bypasses storageState for tests 
+ *    specifically validating the manual login flow.
+ * 
+ * AVAILABLE FIXTURES:
  * - Helper Classes: actionHelper, assertHelper, apiHelper
- * - UI Page Objects: loginPage, dashboardPage, searchPage, favoritesPage, settingsPage, etc.
- * - API Page Objects: genericApiPage, orderManagementApiPage
- * - Context & Request: Configured with storage state and authentication headers
+ * - UI Page Objects: loginPage, dashboardPage, inventoryPage, reportsPage, etc.
+ * - API Page Objects: orderManagementApiPage, userProfileApiPage
  */
 
 import { test as base, createBdd } from 'playwright-bdd';
-import { request as baseRequest } from '@playwright/test';
 import ActionHelper from '../commands/actionHelper';
 import AssertHelper from '../commands/assertHelper';
 import ApiHelper from '../commands/apiHelper';
 import AccessibilityHelper from '../commands/accessibilityHelper';
+import { ensureValidSession, USERS } from './globalSetup';
 import chalk from 'chalk';
-import fs from 'fs';
+import fs from 'fs-extra';
 
 // Import UI Page Objects
 import CreateBatchPage from '../../test/pageObject/uiPage/createBatchPage';
@@ -45,15 +56,30 @@ import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
 import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
-import type { Locator } from '@playwright/test';
 
-type DownloadTargetResolver = (downloadTarget: string) => Locator;
-type DownloadState = {
-    lastDownloadedFilePath: string | null;
+/** Cookie interface for storage state parsing */
+interface StorageCookie {
+    name: string;
+    value: string;
+}
+
+/** 
+ * Define the mapping of Page Names to their typed Page Object classes.
+ * Add all pages you want to support in the dynamic 'pageFactory'.
+ */
+export type PageObjectMap = {
+    Dashboard: DashboardPage;
+    Reports: ReportsPage;
+    MixHistory: MixHistoryPage;
+    InventoryHome: InvHomePage;
+    Orders: InvOrdersPage;
 };
 
+
 // Custom fixture types for dependency injection
-type Fixtures = {
+type Fixtures = PageObjectMap & {
+    sessionManager: { name: string; storagePath: string; isLogin: boolean };
+    pageFactory: (name: keyof PageObjectMap) => PageObjectMap[keyof PageObjectMap];
     // Helper Classes
     actionHelper: ActionHelper;
     assertHelper: AssertHelper;
@@ -90,113 +116,129 @@ type Fixtures = {
     workOrderContext: WorkOrderContext;
     bmsWorkOrderContext: BmsWorkOrderContext;
 
-    // Download target resolver
-    downloadTargetResolver: DownloadTargetResolver;
-    downloadState: DownloadState;
+
 };
 
 // Extend base test with custom fixtures
 export const test = base.extend<Fixtures>({
+    /**
+     * Resolves the User Identity and ensures a valid session file exists.
+     * Priority: process.env.TEST_USER > @user:Scenario > @user:Feature > Default (CODY)
+     */
+    sessionManager: async ({ }, use, testInfo) => {
+        const ALLOWED_USERS = new Set(['CODY', 'DISTRIBUTOR']);
+        const envUser = process.env.TEST_USER?.toUpperCase();
 
-    // Context: Conditional storage state based on @noSSlogin tag
-    context: async ({ browser }, use, testInfo) => {
-        const isLoginTest = testInfo.tags.includes('@noSSlogin');
-        const storageStatePath = 'storageState.json';
-        const hasStorage = !isLoginTest && fs.existsSync(storageStatePath) && fs.statSync(storageStatePath).size > 0;
+        const userTags = testInfo.tags
+            .filter(t => t.startsWith('@user:'))
+            .map(t => {
+                const parts = t.split(':');
+                return parts.length > 1 ? parts[1].toUpperCase() : '';
+            })
+            .filter(u => u !== '')
+            .reverse();
 
-        const context = await browser.newContext({
-            storageState: hasStorage ? storageStatePath : undefined,
-            acceptDownloads: true,
-            ignoreHTTPSErrors: true,
-        });
+        const tagUser = userTags.find(u => ALLOWED_USERS.has(u));
+        const name = (envUser && ALLOWED_USERS.has(envUser)) ? envUser : (tagUser || 'CODY');
+        const isLogin = testInfo.tags.includes('@noSSlogin');
 
-        if (isLoginTest) {
-            console.log(chalk.yellow('[AUT] Running @noSSlogin test - storage state disabled'));
-        } else if (hasStorage) {
-            console.log(chalk.green('[AUT] Using existing storage state'));
+        // Logic: If @noSSlogin, skip the atomic lock but still resolve the path for the API fixture.
+        let storagePath: string;
+        if (isLogin) {
+            const key = Object.keys(USERS).find(k => name.includes(k)) || 'CODY';
+            storagePath = USERS[key].storagePath;
+        } else {
+            storagePath = await ensureValidSession(name);
         }
 
+        console.log(chalk.cyan(`[AUTH] 👤 User: [${name}] | @noSSlogin: ${isLogin}`));
+        await use({ name, storagePath, isLogin });
+    },
+
+    /**
+     * Browser Context: Configured with storageState based on sessionManager.
+     */
+    context: async ({ browser, sessionManager }, use) => {
+        const context = await browser.newContext({
+            // If @noSSlogin is present, start with a clean slate (undefined)
+            storageState: sessionManager.isLogin ? undefined : sessionManager.storagePath,
+            ignoreHTTPSErrors: true,
+            acceptDownloads: true,
+        });
         await use(context);
         await context.close();
     },
 
-    // Page: Enhanced with error logging for failed requests
+    /**
+     * Browser Page: Injected with a global Network Error listener.
+     */
     page: async ({ context }, use) => {
         const page = await context.newPage();
-        const loggedRequests = new Set<string>(); // Avoid duplicate logging
         page.on('response', async (response) => {
-            const key = `${response.url()}_${response.status()}`;
-            if (response.status() >= 400 && !loggedRequests.has(key)) {
-                loggedRequests.add(key);
+            if (response.status() >= 400) {
                 console.error(chalk.red('[AUT]', `Network Error: ${response.status()} - ${response.url()}`));
             }
         });
         await use(page);
     },
 
-    // API Request: Configured with storage state and auth headers
-    request: async ({ context }, use) => {
-        const storageStatePath = 'storageState.json';
-        const hasStorage = fs.existsSync(storageStatePath) && fs.statSync(storageStatePath).size > 0;
-
-        let extraHTTPHeaders = {};
-
-        // Extract auth token from storage state cookies
-        if (hasStorage) {
+    /**
+     * API Request: Synchronizes Cookies and Bearer Tokens for API-based steps.
+     */
+    request: async ({ playwright, sessionManager }, use) => {
+        const extraHTTPHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (!sessionManager.isLogin) {
             try {
-                const storageState = JSON.parse(fs.readFileSync(storageStatePath, 'utf-8'));
-
-                // Extract session token from cookies
-                const sessionTokenCookie = storageState.cookies?.find(
-                    (cookie: any) => cookie.name === '__Secure-next-auth.session-token'
-                );
-
-                const token = sessionTokenCookie?.value;
-
-                if (token) {
-                    extraHTTPHeaders = {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                    };
-                }
-            } catch (error) {
-                console.log('[AUT]', 'Could not extract token from storage state:', error);
-            }
+                const state = await fs.readJson(sessionManager.storagePath);
+                const token = state.cookies?.find((c: StorageCookie) => c.name.includes('session-token'))?.value;
+                if (token) extraHTTPHeaders['Authorization'] = `Bearer ${token}`;
+            } catch (e) { /* file missing or locked */ }
         }
-        const request = await baseRequest.newContext({
-            storageState: hasStorage ? storageStatePath : undefined,
+        const request = await playwright.request.newContext({
+            storageState: sessionManager.isLogin ? undefined : sessionManager.storagePath,
             ignoreHTTPSErrors: true,
             extraHTTPHeaders
         });
-        (request as any).context = context; // Store context reference for page object access
         await use(request);
         await request.dispose();
     },
 
-    // Helper: ActionHelper for UI interactions
-    actionHelper: async ({ context, page }, use) => {
-        const actionHelper = new ActionHelper(page);
-        (actionHelper as any).context = context; // Store context reference
-        await use(actionHelper);
+    // -------------------------------------------------------------------------
+    // HELPERS 
+    // -------------------------------------------------------------------------
+
+    /**
+     * Page Factory: Injects the requested page object dynamically.
+     */
+    pageFactory: async ({ dashboardPage, reportsPage, mixHistoryPage, invHomePage, invOrdersPage }, use) => {
+        const map: PageObjectMap = {
+            Dashboard: dashboardPage,
+            Reports: reportsPage,
+            MixHistory: mixHistoryPage,
+            InventoryHome: invHomePage,
+            Orders: invOrdersPage
+        };
+        await use((name: keyof PageObjectMap) => {
+            const page = map[name];
+            if (!page) throw new Error(`Page Object "${name}" not found in Factory mapping.`);
+            return page;
+        });
     },
 
-    // Helper: AssertHelper for validations
-    assertHelper: async ({ context, page }, use) => {
-        const assertHelper = new AssertHelper(page);
-        (assertHelper as any).context = context; // Store context reference
-        await use(assertHelper);
+    actionHelper: async ({ page }, use) => {
+        await use(new ActionHelper(page));
     },
 
-    // Helper: ApiHelper for API operations
+    assertHelper: async ({ page }, use) => {
+        await use(new AssertHelper(page));
+    },
+
     apiHelper: async ({ request }, use) => {
         await use(new ApiHelper(request));
     },
 
-    // Provides an AccessibilityHelper instance for accessibility-related utilities.
-    axePage: async ({ context, page }, use) => {
-        const axePage = new AccessibilityHelper(page);
-        (axePage as any).context = context;
-        await use(axePage);
+    axePage: async ({ page }, use) => {
+        await use(new AccessibilityHelper(page));
     },
 
     // ==================== UI Page Object Fixtures ====================
@@ -218,75 +260,36 @@ export const test = base.extend<Fixtures>({
         await use(new CreateBatchPage(page, actionHelper));
     },
 
-    closedWorkOrderPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const closedWorkOrderPage = new ClosedWorkOrderPage(page, actionHelper, assertHelper);
-        (closedWorkOrderPage as any).context = context;
-        await use(closedWorkOrderPage);
+    closedWorkOrderPage: async ({ page, actionHelper, assertHelper }, use) => {
+        await use(new ClosedWorkOrderPage(page, actionHelper, assertHelper));
     },
 
-    loginPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const loginPage = new LoginPage(page, actionHelper, assertHelper);
-        (loginPage as any).context = context;
-        await use(loginPage);
+    loginPage: async ({ page, actionHelper, assertHelper }, use) => {
+        await use(new LoginPage(page, actionHelper, assertHelper));
     },
 
-    dashboardPage: async ({ context, page, actionHelper, assertHelper, loginPage }, use) => {
-        const dashboardPage = new DashboardPage(page, actionHelper, assertHelper, loginPage);
-        (dashboardPage as any).context = context;
-        await use(dashboardPage);
+    dashboardPage: async ({ page, actionHelper, assertHelper, loginPage }, use) => {
+        await use(new DashboardPage(page, actionHelper, assertHelper, loginPage));
     },
 
-    jobDrawerBasePage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const jobDrawerBasePage = new JobDrawerBasePage(page, actionHelper, assertHelper);
-        (jobDrawerBasePage as any).context = context;
-        await use(jobDrawerBasePage);
+    jobDrawerBasePage: async ({ page, actionHelper, assertHelper }, use) => {
+        await use(new JobDrawerBasePage(page, actionHelper, assertHelper));
     },
 
-    editJobDrawerPage: async ({ context, page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
-        const editJobDrawerPage = new EditJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage);
-        (editJobDrawerPage as any).context = context;
-        await use(editJobDrawerPage);
+    editJobDrawerPage: async ({ page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
+        await use(new EditJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage));
     },
 
-    favoritesPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const favoritesPage = new FavoritesPage(page, actionHelper, assertHelper);
-        (favoritesPage as any).context = context;
-        await use(favoritesPage);
-    },
-
-    newJobDrawerPage: async ({ context, page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
-        const newJobDrawerPage = new NewJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage);
-        (newJobDrawerPage as any).context = context;
-        await use(newJobDrawerPage);
+    favoritesPage: async ({ page, actionHelper, assertHelper }, use) => {
+        await use(new FavoritesPage(page, actionHelper, assertHelper));
     },
 
     reportsPage: async ({ page }, use) => {
         await use(new ReportsPage(page));
     },
 
-    downloadState: async ({ }, use) => {
-        await use({
-            lastDownloadedFilePath: null,
-        });
-    },
-
-    downloadTargetResolver: async ({ reportsPage }, use) => {
-        const resolver: DownloadTargetResolver = (downloadTarget: string): Locator => {
-            const providers = [
-                reportsPage.resolveDownloadTrigger.bind(reportsPage),
-            ];
-
-            for (const provider of providers) {
-                const locator = provider(downloadTarget);
-                if (locator) return locator;
-            }
-
-            throw new Error(
-                `Unknown download target "${downloadTarget}". Supported: voc generate report, haps generate report`
-            );
-        };
-
-        await use(resolver);
+    newJobDrawerPage: async ({ page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
+        await use(new NewJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage));
     },
 
     searchPage: async ({ page, actionHelper }, use) => {
@@ -297,26 +300,26 @@ export const test = base.extend<Fixtures>({
         await use(new SettingsPage(page));
     },
 
-    sharedPage: async ({ context, page, actionHelper, assertHelper }, use) => {
-        const sharedPage = new SharedPage(page, actionHelper, assertHelper);
-        (sharedPage as any).context = context;
-        await use(sharedPage);
+    sharedPage: async ({ page, actionHelper, assertHelper }, use) => {
+        await use(new SharedPage(page, actionHelper, assertHelper));
     },
-    mixHistoryPage: async ({ context, page }, use) => {
-        const mixHistoryPage = new MixHistoryPage(page);
-        (mixHistoryPage as any).context = context;
-        await use(mixHistoryPage);
+
+    mixHistoryPage: async ({ page }, use) => {
+        await use(new MixHistoryPage(page));
     },
 
     invGenericPage: async ({ page }, use) => {
         await use(new InvGenericPage(page));
     },
+
     invLoginPage: async ({ page }, use) => {
         await use(new InvLoginPage(page));
     },
+
     invHomePage: async ({ page }, use) => {
         await use(new InvHomePage(page));
     },
+
     invOrdersPage: async ({ page, invGenericPage }, use) => {
         await use(new InvOrdersPage(page, invGenericPage));
     },
@@ -335,18 +338,15 @@ export const test = base.extend<Fixtures>({
      *  When('...', async ({ genericApiPage }) => {    
      */
     genericApiPage: async ({ request, apiHelper }, use) => {
-        const genericApiPage = new GenericApiPage(request, apiHelper);
-        await use(genericApiPage);
+        await use(new GenericApiPage(request, apiHelper));
     },
 
     orderManagementApiPage: async ({ request, apiHelper }, use) => {
-        const orderManagementApiPage = new OrderManagementApiPage(request, apiHelper);
-        await use(orderManagementApiPage);
+        await use(new OrderManagementApiPage(request, apiHelper));
     },
 
     bmsOrderManagementApiPage: async ({ request }, use) => {
-        const bmsOrderManagementApiPage = new BmsOrderManagementApiPage(request);
-        await use(bmsOrderManagementApiPage);
+        await use(new BmsOrderManagementApiPage(request));
     },
 
     // BMS Work Order Context: Auto-creates/deletes based on @bmsWorkOrder/@bmsWorkOrderUpdated/@deleteWorkOrder tags

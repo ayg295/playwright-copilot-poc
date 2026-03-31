@@ -300,11 +300,34 @@ export default class ActionHelper {
 
     // ==================== FILE OPERATIONS ====================
 
+    /** Downloads file and returns file Name. */
+    async downloadFile(locator: Locator, timeout = 120000): Promise<string> {
+        const downloadPromise = this.page.waitForEvent('download', { timeout });
+        await locator.click();
+        const download = await downloadPromise;
+
+        const filePath = path.join('downloads', download.suggestedFilename());
+        await download.saveAs(filePath);
+        return download.suggestedFilename();
+    }
+
+    /** Verifies file exists in downloads directory. */
+    async verifyFileExists(fileName: string): Promise<void> {
+        const filePath = path.join('downloads', fileName);
+        if (!fs.existsSync(filePath)) {
+            throw new Error(`File not found: ${filePath}`);
+        }
+        console.log(chalk.green(`[AUT] Verified file exists: ${filePath}`));
+    }
+
     /** Uploads file and verifies filename in UI. */
-    async uploadFile(filePath: string): Promise<void> {
+    async uploadFile(filePath: string, verifyLocator?: Locator): Promise<void> {
         await this.page.setInputFiles('input[type="file"]', filePath);
-        const fileName = path.basename(filePath);
-        expect(await this.getText(this.page.locator('[class="file-name"]'))).toContain(fileName);
+        if (verifyLocator) {
+            const fileName = path.basename(filePath);
+            await expect(verifyLocator).toContainText(fileName);
+            console.log(chalk.green(`[AUT] Verified file uploaded: ${fileName}`));
+        }
     }
 
     /** Validates PDF content contains expected text. */
@@ -316,7 +339,14 @@ export default class ActionHelper {
     /** Gets PDF content from API response. */
     async getPdfContentFromApi(apiEndpoint: string, method = 'GET', statusCode = 200): Promise<pdfParse.Result> {
         const pdfBuffer = await this.waitForBffResponse(apiEndpoint, method, statusCode, 20000, true) as Buffer;
-        return pdfParse(pdfBuffer);
+        try {
+            const data = await pdfParse(pdfBuffer);
+            console.log(`[AUT] Successfully parsed PDF from ${apiEndpoint}. Characters: ${data.text.length}`);
+            return data;
+        } catch (e) {
+            const message = e instanceof Error ? e.message : String(e);
+            throw new Error(`Failed to parse PDF content from ${apiEndpoint}: ${message}`);
+        }
     }
 
     // ==================== STORAGE ====================

@@ -49,6 +49,7 @@ paintiq-qa-automation/
 ```bash
 git clone <repository-url>
 cd paintiq-qa-automation
+npm install -g pnpm
 pnpm install
 pnpm exec playwright install
 pnpm exec playwright-bdd
@@ -128,22 +129,63 @@ Uses Playwright storage state for session persistence. Tests reuse authenticatio
 The framework supports multiple user sessions with automatic management:
 
 - **Storage Location**: `playwright/.auth/{user}.json`
-- **Supported Users**: CodyUser (default), DistributorUser
+- **Supported Users**: CODY (default), DISTRIBUTOR
 - **Automatic Session Management**: Sessions are created/refreshed automatically via `globalSetup.ts`
 - **Session Expiry**: Automatically detects and refreshes expired sessions (5-minute buffer)
 
 ### Using Different Users in Tests
 
-**Option 1: Tag-Based User Switching (Recommended)**
+**Option 1: Tag-Based User (Applied to a Feature or Scenario. Scenarios override Feature tags.)**
 
 ```gherkin
-@user:DistributorUser
-Feature: Distributor-specific tests
-  Scenario: Test as distributor user
-    Given I am logged in as a distributor
+@user:DISTRIBUTOR
+Feature: Distributor Ordering
+  
+  @noSSlogin
+  Scenario: Verify manual login screen
+    Given I am on the login page
+    Then I should see empty credentials fields
+
+  Scenario: Place a quick order
+    Given I visit the inventory home page
+    # This runs automatically as DISTRIBUTOR via session storage
 ```
 
-> **Note:** If no @user: tag or USER env variable is set, defaults to CodyUser
+> **Note:** If no `@user:` tag or `TEST_USER` env variable is set, defaults to CODY
+
+**Option 2: Script or Env Variable (No Feature/Scenario Tag Needed)**
+
+You can run tests as a specific user by passing `TEST_USER` in the command (or via an npm script), without adding `@user:` tags in your `.feature` files.
+
+```bash
+# Direct command
+cross-env TEST_USER=DISTRIBUTOR pnpm run dev:default --grep @invOrders
+
+# Package script
+pnpm run dev:invOrders
+```
+
+Existing script example:
+
+```json
+"dev:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run dev:default --grep @invOrders"
+```
+
+### How the 3 Ways Look in Practice
+
+| Method | Command / Code | Result |
+|---|---|---|
+| 1. Terminal Override | `cross-env TEST_USER=DISTRIBUTOR pnpm run dev:local` | All `@local` tests run as DISTRIBUTOR, ignoring any `@user:` tags in feature files. |
+| 2. Feature/Scenario Tag | `@user:DISTRIBUTOR` in `.feature` | When you run `pnpm run dev:local`, this specific scenario uses DISTRIBUTOR. Scenarios override Feature tags. |
+| 3. Default Fallback | `pnpm run dev:local` (No tag, no env) | System defaults to CODY. |
+
+#### Supported User Tags
+
+| Tag | User Role | Environment / URL |
+|-----|-----------|-------------------|
+| `@user:CODY` | Primary Admin (Default) | Uses configured Cody environment URL |
+| `@user:DISTRIBUTOR` | Distribution User | Uses configured Distributor environment URL |
+
 
 ### Session Behavior
 
