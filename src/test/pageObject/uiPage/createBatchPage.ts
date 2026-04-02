@@ -18,7 +18,7 @@ export default class CreateBatchPage {
   readonly mixABatchButton = this.page.getByRole('button', { name: /MIX A BATCH/i });
   readonly mixBatchButton = this.page.getByRole('button', { name: /MIX BATCH/i });
   readonly mixBatchButtonOnMixBatch = this.page.getByTestId('mix-batch-button');
-  readonly mixMoreButton = this.page.locator('img[alt="Mix More"]');
+  mixMoreButton(){return this.page.getByRole('button', { name: new RegExp(`MIX MORE`, 'i') });}
   readonly removeAllSplits = this.page.locator('#remove-all-splits-button');
   readonly removeRowSymbol = this.page.getByTestId('remove-ro-button2');
   readonly splitBatchButton = this.page.getByTestId('split-batch-button');
@@ -44,6 +44,7 @@ export default class CreateBatchPage {
   readonly thirdRepairOrderCombobox = this.page.locator('//div[@data-testid="split-batch-dialog-autocomplete2"]');
   readonly totalAmountToMix = this.page.locator("//input[@class='MuiInputBase-input MuiOutlinedInput-input mui-1pk1fka']");
   readonly totalAmountToMixValue = this.page.locator("//input[@class='MuiInputBase-input MuiOutlinedInput-input Mui-disabled mui-1pk1fka']");
+  readonly actualsField = this.page.getByRole('textbox', { name: /Enter amount in g/i });
 
   // Menus & Dialogs
   readonly actionsMenu = this.page.locator(".MuiMenu-paper.mui-d1xm6m");
@@ -67,14 +68,6 @@ export default class CreateBatchPage {
   readonly splitBatchAmountText = this.page.getByRole("heading", { name: "Orders Splitting Amount" });
 
   // ==================== NAVIGATION & CLICKS ====================
-
-  async clickActionsByBatchNumber(batchNumber: string) {
-    const row = this.page
-      .locator('.MuiDataGrid-row')
-      .filter({ has: this.page.locator(`[data-field='batchNumber']:text-is("${batchNumber}")`) })
-      
-    await row.locator('[data-field="actions"] button').click();
-  }
 
   async clickAddAnotherROButton() {
     await this.addAnotherROButton.click();
@@ -143,7 +136,7 @@ export default class CreateBatchPage {
   async clickMixMoreByBatchNumber(batchNumber: string) {
     await this.batchColumn.first().waitFor();
     const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batchNumber);
-    await this.mixMoreButton.nth(rowIndex).click();
+    await this.mixMoreButton().nth(rowIndex).click();
   }
 
   async clickSplitBatch() {
@@ -160,6 +153,18 @@ export default class CreateBatchPage {
 
   async addTotalAmountToMix(amount: number) {
     await this.totalAmountToMix.fill(amount.toString());
+  }
+
+  async fillActualAmountsWithTargetAmounts() {
+    const rows = this.page.locator('tbody tr');
+    const rowCount = await rows.count();
+
+    for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+      const row = rows.nth(rowIndex);
+      const targetAmount = (await row.locator('td:nth-child(3)').innerText()).match(/\d+(?:\.\d+)?/)?.[0];
+      if (!targetAmount) throw new Error(`Target amount not found in row ${rowIndex + 1}`);
+      await row.getByRole('textbox', { name: /Enter amount in g/i }).fill(targetAmount);
+    }
   }
 
   async selectApplicationBooth(boothName: string) {

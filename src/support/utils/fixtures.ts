@@ -56,6 +56,12 @@ import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
 import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
+import type { Locator } from '@playwright/test';
+
+type DownloadTargetResolver = (downloadTarget: string) => Locator;
+type DownloadState = {
+    lastDownloadedFilePath: string | null;
+};
 
 /** Cookie interface for storage state parsing */
 interface StorageCookie {
@@ -116,7 +122,9 @@ type Fixtures = PageObjectMap & {
     workOrderContext: WorkOrderContext;
     bmsWorkOrderContext: BmsWorkOrderContext;
 
-
+    // Download target resolver
+    downloadTargetResolver: DownloadTargetResolver;
+    downloadState: DownloadState;
 };
 
 // Extend base test with custom fixtures
@@ -288,6 +296,32 @@ export const test = base.extend<Fixtures>({
         await use(new ReportsPage(page));
     },
 
+    downloadState: async ({ }, use) => {
+        await use({
+            lastDownloadedFilePath: null,
+        });
+    },
+
+    downloadTargetResolver: async ({ reportsPage, mixHistoryPage }, use) => {
+        const resolver: DownloadTargetResolver = (downloadTarget: string): Locator => {
+            const providers = [
+                reportsPage.resolveDownloadTrigger.bind(reportsPage),
+                mixHistoryPage.resolveDownloadTrigger.bind(mixHistoryPage),
+            ];
+
+            for (const provider of providers) {
+                const locator = provider(downloadTarget);
+                if (locator) return locator;
+            }
+
+            throw new Error(
+                `Unknown download target "${downloadTarget}". Supported: voc generate report, haps generate report`
+            );
+        };
+
+        await use(resolver);
+    },
+    
     newJobDrawerPage: async ({ page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
         await use(new NewJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage));
     },

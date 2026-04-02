@@ -22,7 +22,7 @@ Then('I should be on the Completed Batches tab', async function ({ mixHistoryPag
 
 Then('there is at least one completed batch', async function ({ mixHistoryPage }) {
   //Use an API wait for this grid when the backend is available
-  await expect.poll(async () => await mixHistoryPage.getCompletedBatchRows().count()).toBeGreaterThan(0);
+  await expect.poll(async () => await mixHistoryPage.getBatchRows().count()).toBeGreaterThan(0);
 });
 
 When('I click the action button on a completed batch', async function ({ mixHistoryPage }) {
@@ -31,10 +31,6 @@ When('I click the action button on a completed batch', async function ({ mixHist
 
 When("I click {string} from the actions button dropdown", async function ({ mixHistoryPage }, option) {
   await mixHistoryPage.getActionButtonOption(option).click();
-});
-
-When("I click the action button for batch number {string}", async function ({ createBatchPage }, batchNumber) {
-  await createBatchPage.clickActionsByBatchNumber(batchNumber);
 });
 
 Then('I should see the Batch Notes flyout', async function ({ mixHistoryPage }) {
@@ -69,10 +65,6 @@ Then('I should see 999 characters in the note input field', async function ({ mi
   await expect(mixHistoryPage.getBatchNoteTextbox()).toHaveValue(NINE_HUNDRED_NINETY_NINE_CHARS);
 });
 
-When("I click the 'Save' button", async function ({ mixHistoryPage }) {
-  await mixHistoryPage.getSaveNoteButton().click();
-});
-
 Then('I should see {string} in the note field', async function ({ mixHistoryPage }, note) {
   await expect(mixHistoryPage.getNoteField(note)).toBeVisible();
 });
@@ -84,7 +76,7 @@ When('I click Mix History from the sidebar', async function ({ mixHistoryPage })
 Then('I should see a list of cancelled batches or a message indicating there are no cancelled batches', async function ({ page, mixHistoryPage }) {
   await expect(page.getByRole('tab', { name: 'Cancelled Batches' })).toHaveAttribute('aria-selected', 'true'); 
   //Verifies Cancelled batches tab is selected
-  const batchRows = await mixHistoryPage.getCancelledBatchRows().count();
+  const batchRows = await mixHistoryPage.getBatchRows().count();
   if (batchRows > 0) {
     await expect(mixHistoryPage.getViewBatchDetailsButton()).toHaveCount(batchRows);
     //If there are rows, verify that the same number of View Details buttons are visible 

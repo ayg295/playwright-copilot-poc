@@ -536,5 +536,6 @@
                 "type": "string"
             }
         ]
-    }
+    },
+     "settingsEndpoint": "https://pcg-automotive-paintershub-jx-staging.np-collisioncore.shwaks.com/settings/formula-batch"
 }

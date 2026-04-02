@@ -88,7 +88,7 @@ Template variables like `https://{env}-service.com` automatically become `https:
 pnpm run qa:all          # QA environment (headless)
 pnpm run dev:all         # Dev environment (headless)
 pnpm run qa:all:head     # QA with UI mode (interactive)
-pnpm run qa:mobile:local:head # QA with UI mode (mobile interactive)
+pnpm run qa:mobile:local:ui # QA with UI mode (mobile interactive)
 
 # Run by feature
 pnpm run qa:login            # Login tests
@@ -101,7 +101,7 @@ pnpm run qa:e2e              # End-to-end tests
 
 # Run local test (tag with @local in .feature file)
 pnpm run qa:local           # Headless mode
-pnpm run qa:local:head      # UI mode
+pnpm run qa:local:ui      # UI mode
 
 # Custom tags
 pnpm run dev:default --grep @yourTag

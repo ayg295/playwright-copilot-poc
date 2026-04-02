@@ -13,8 +13,7 @@ Then('the url contains {string}', async function ({ page }, url: string) {
 })
 
 Then('I should see a {string} heading', async function ({ page }, message) {
-  await page.waitForLoadState('load');
-  await expect(page.getByRole('heading', { name: message, exact: true })).toHaveText(message)
+  await expect(page.getByRole('heading', { name: message })).toHaveText(message)
 });
 
 Given('I wait for {int} seconds', async function ({ page }, seconds: number) {
@@ -85,13 +84,22 @@ Then('I should be seeing following results Columns', async function ({ assertHel
   await assertHelper.verifyColumnHeadersByRole(data)
 })
 
-When('I click the {string} icon on the sidebar', async function ({ sharedPage }, icon_name) {
-  await sharedPage.clickSidebarIcon(icon_name);
+When('I click the {string} icon on the sidebar', async function ({ sharedPage }, iconName) {
+  await sharedPage.clickSidebarIcon(iconName);
   //ex:sidebarFavoritesButton
 })
 
 When('I click the {string} tab', async function ({ page }, tabName: string) {
   await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();
+  await page.waitForTimeout(200)
+})
+
+When('I click the {string} button', async function ({ page }, buttonName: string) {
+  await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();  
+})
+
+When('I click the {string} radio button', async function ({ page }, radioButtonName: string) {
+  await page.getByRole('radio', { name: new RegExp(radioButtonName, 'i') }).click();  
 })
 
 When('I click the {string} link on the navbar', async function ({ page }, name) {
@@ -106,3 +114,11 @@ Then('I verify {string} button to be exist {string}', async function ({ page }, 
     await expect(page.getByRole('button', { name: button })).not.toBeVisible();
   }
 })
+
+Then('I click the {string} button on batch number {string}', async function ({ sharedPage }, button: string, batch: string){
+  await sharedPage.clickRowButtonByField(batch, button);
+}) 
+
+Then('I click the {string} option', async function ({ page }, option: string){
+  await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
+}) 

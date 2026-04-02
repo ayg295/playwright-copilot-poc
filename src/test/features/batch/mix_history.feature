@@ -13,27 +13,31 @@ Feature: Mix History
    
 
   Scenario: [T11250] I verify the actions menu for a completed batch
-    When I click Actions on "929239" complete batch
+    When I click the "Completed Batches" tab
+    And I click the "Actions" button on batch number "929239"
     Then I should be seeing following options on Batch page
       | Options            |
       | View Batch Details |
       | View Label         |
 
   Scenario: [T11251] I verify the actions menu and view batch details for a completed batch
-    When I click Actions on "929239" complete batch
+    When I click the "Completed Batches" tab
+    And I click the "Actions" button on batch number "929239"
     Then I should be seeing following options on Batch page
       | Options            |
       | View Batch Details |
       | View Label         |
-    When I click View Batch Details on "929239" complete batch
+    When I click the "View Batch Details" option
     Then I should see a "Completed Mix" heading
 
   Scenario: [T11252] I click on mix more on completed batch without RO
-    And I click on mix more on "929239" complete batch
+    When I click the "Completed Batches" tab
+    And I click the "Mix More" button on batch number "929239"
     Then I am navigated to the create batch page with the formula populated with mix ratio "16 : 16 : 1"
 
   Scenario: [T11253] I click on mix more on completed batch with RO and verifying mix more button exist on create batch page
-    And I click on mix more on "929239" complete batch
+    When I click the "Completed Batches" tab
+    And I click the "Mix More" button on batch number "929239"
     Then I am navigated to the create batch page with the formula populated with mix ratio "16 : 16 : 1" and RO '123456'
     And I add Total Amount to Mix 100
     And I click Mix Batch button
@@ -110,10 +114,11 @@ Feature: Mix History
 Scenario: Add a Batch Note on Mix History page
   Given I visit the paintiq home page
   When I choose Mix History from the sidebar
+  Then I should see a "Mix History" heading
   Then I should be on the Completed Batches tab
   And there is at least one completed batch
-  When I click the action button for batch number "929239"
-  And I click 'View Batch Notes' from the actions button dropdown
+  When I click the "Actions" button on batch number "929239"
+  And I click the 'View Batch Notes' option
   Then I should see the Batch Notes flyout
   When I enter 1000 characters into the note input field 
   Then I should see 1000 characters in the note input field

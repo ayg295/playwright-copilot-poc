@@ -20,6 +20,37 @@ export default class SharedPage {
     }
 
     async clickSidebarIcon(iconName: string) {
-        await this.actionHelper.click((await this.getElements())[`sidebar${iconName.replace(/\s/g, "")}Button`]);
+        await this.actionHelper.click((this.getElements())[`sidebar${iconName.replace(/\s/g, "")}Button`]);
     }
+
+
+    rowByBatchNumber(batchNumber: string) {
+        return this.page
+            .locator(".MuiDataGrid-row")
+            .filter({
+                has: this.page.locator(
+                    `[data-field='batchNumber']:text-is("${batchNumber}")`,
+                ),
+            });
+    }
+
+    async clickRowButtonByField(
+        batchNumber: string,
+        fieldName: string,
+    ): Promise<void> {
+        const row = this.rowByBatchNumber(batchNumber);
+        const normalizedFieldName = fieldName.trim().toLowerCase();
+
+        if (normalizedFieldName === "actions") {
+            await row.getByRole("button", { name: /^$/ }).click();
+            return;
+        }
+
+        await row
+            .getByRole("button", { name: new RegExp(`${fieldName}`, "i") })
+            .click();
+    }
+
+
+
 }

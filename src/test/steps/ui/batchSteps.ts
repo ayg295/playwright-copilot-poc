@@ -54,8 +54,8 @@ When('I click on Mix A Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickMixABatch();
 });
 
-When('I click Actions on {string} complete batch', async function ({ createBatchPage }, batchNumber: string) {
-  await createBatchPage.clickActionsByBatchNumber(batchNumber);
+When('I click Actions on {string} complete batch', async function ({ sharedPage }, batchNumber: string) {
+  await sharedPage.clickRowButtonByField(batchNumber, 'Actions');
 });
 
 Then('I should be seeing following options on Batch page', async function ({ page }, data: DataTable) {
@@ -66,8 +66,8 @@ Then('I should be seeing following options on Batch page', async function ({ pag
   await page.keyboard.press("Escape");
 });
 
-When('I click on mix more on {string} complete batch', async function ({ createBatchPage }, batchNumber: string) {
-  await createBatchPage.clickMixMoreByBatchNumber(batchNumber);
+When('I click on mix more on {string} complete batch', async function ({ sharedPage  }, batchNumber: string) {
+  await sharedPage.clickRowButtonByField(batchNumber, 'Mix More');
 });
 
 Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function ({ createBatchPage, page }, mixRatio: string) {
@@ -196,16 +196,58 @@ When('I select continue batch', async function ({ createBatchPage }) {
   await createBatchPage.continueButton.click();
 });
 
-Given('I wait until my batch is Completed', async function ({ page }) {
+Given('I wait until my batch is Completed', async function ({ createBatchPage, page }) {
   await page.waitForLoadState('load');
-  await page.getByRole('button', { name: 'BATCH NOTES' }).waitFor()
+  await createBatchPage.continueButton.waitFor()
   await expect(page.getByRole('heading', { name: 'Completed Mix' })).toHaveText('Completed Mix')
 })
 
-Given('I wait until my Enter Actuals are loaded', async function ({ page }) {
+Given('I wait until my Enter Actuals are loaded', async function ({ createBatchPage, page }) {
   await page.waitForLoadState('load');
-  await page.getByRole('button', { name: 'BATCH NOTES' }).waitFor()
+  await createBatchPage.continueButton.waitFor()
   await expect(page.getByRole('button', { name: 'BATCH NOTES' })).toBeVisible();
+})
+
+When('I fill in the actual amounts with the target amounts', async function ({ createBatchPage }) {
+  await createBatchPage.fillActualAmountsWithTargetAmounts();
+})
+
+When('I enter a value {int}% lower than the target amount in the first actuals field', async function ({ page, createBatchPage }, percent: number) {
+  const target = parseFloat((await page.locator('tbody tr:first-child td:nth-child(3)').innerText()).match(/\d+(?:\.\d+)?/)![0]);
+  await createBatchPage.actualsField.first().fill((target * (1 - percent / 100)).toFixed(2));
+})
+
+When('I enter a value {int}% higher than the target amount in the first actuals field', async function ({ page, createBatchPage }, percent: number) {
+  const target = parseFloat((await page.locator('tbody tr:first-child td:nth-child(3)').innerText()).match(/\d+(?:\.\d+)?/)![0]);
+  await createBatchPage.actualsField.first().fill((target * (1 + percent / 100)).toFixed(2));
+})
+
+Then('I should see the Ingredients Out of Range modal', async function ({ page }) {
+  await expect(page.getByRole('heading', { name: /Ingredients Out of Range/i })).toBeVisible();
+})
+
+When('I enter a non-numeric value {string} in the first actuals field', async function ({ page, createBatchPage }, value: string) {
+  await createBatchPage.actualsField.first().fill(value);
+})
+
+Then('those characters should not be accepted in the actuals field', async function ({ page, createBatchPage }) {
+  await expect(createBatchPage.actualsField.first()).toHaveValue('');
+})
+
+When('I enter 0 in the first actuals field', async function ({ page, createBatchPage }) {
+  await createBatchPage.actualsField.first().fill('0');
+})
+
+When('I enter a blank value in the first actuals field', async function ({ page, createBatchPage }) {
+  await createBatchPage.actualsField.first().fill('');
+})
+
+Then('I should see an alert message {string}', async function ({ page }, message: string) {
+  await expect(page.getByRole('alert').filter({ hasText: message })).toBeVisible();
+})
+
+Then('the {string} button should be disabled', async function ({ page }, button: string) {
+  await expect(page.getByRole('button', { name: new RegExp(button, 'i') })).toBeDisabled();
 })
 
 Given('I wait until I see Minimum Ingredient Quantity Alert', async function ({ createBatchPage, page }) {

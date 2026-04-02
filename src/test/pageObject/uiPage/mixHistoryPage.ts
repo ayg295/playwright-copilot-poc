@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
 
 
 export default class MixHistoryPage {
@@ -48,17 +48,13 @@ export default class MixHistoryPage {
   
   getCompletedMixLabel(formula: string) {
   return this.page.getByText('Completed Mix', { exact: false }).filter({ hasText: formula });
-}
+  } 
 
   getBatchNoteTextbox() {
     return this.page.getByRole('textbox', { name: /Add a comment/i });
   }
 
-  getCompletedBatchRows() {
-    return this.page.locator('.MuiDataGrid-row');
-  }
-
-  getCancelledBatchRows() {
+  getBatchRows() {
     return this.page.locator('.MuiDataGrid-row');
   }
 
@@ -83,5 +79,22 @@ export default class MixHistoryPage {
 
   async clickMixHistory() {
     await this.mixHistorySidebar.click();
+  }
+
+  resolveDownloadTrigger(downloadTarget: string): Locator | null {
+    const normalizedTarget = downloadTarget.trim().toLowerCase();
+    const row = this.getBatchRows().first();
+
+    switch (normalizedTarget) {
+      case "actions button":
+        // explicit empty accessible-name match
+        return row.getByRole("button", { name: /^$/ }).first();
+
+      case "mix more button":
+        return row.getByRole("button", { name: /mix more/i }).first();
+
+      default:
+        return null;
+      }
   }
 }

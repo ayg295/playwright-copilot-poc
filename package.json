@@ -11,8 +11,8 @@
         "dev:default": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep-invert @ignore",
         "qa:default": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep-invert @ignore",
 
-        "dev:head": "pnpm run dev:default --ui",
-        "qa:head": "pnpm run qa:default --ui",
+        "dev:ui": "pnpm run dev:default --ui",
+        "qa:ui": "pnpm run qa:default --ui",
         
         "dev:api": "pnpm run dev:default --grep @api",
         "qa:api": "pnpm run qa:default --grep @api",
@@ -23,8 +23,8 @@
         "dev:pixel5": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile",
         "dev:iphone12": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile",
 
-        "dev:pixel5:head": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile --ui",
-        "dev:iphone12:head": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile --ui",
+        "dev:pixel5:ui": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile --ui",
+        "dev:iphone12:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile --ui",
 
         "qa:e2e": "pnpm run qa:default --grep @e2e",
         "dev:e2e": "pnpm run dev:default --grep @e2e",
@@ -60,10 +60,10 @@
         "dev:local": "pnpm run dev:default --grep @local",
         "dev:local:allBrowsers": "cross-env DEVICES=all pnpm run dev:default --grep @local",
 
-        "dev:local:head": "pnpm run dev:default --grep @local --ui",
-        "qa:local:head": "pnpm run qa:default --grep @local --ui",
+        "dev:local:ui": "pnpm run dev:default --grep @local --ui",
+        "qa:local:ui": "pnpm run qa:default --grep @local --ui",
         
-        "qa:mobile:local:head": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui"
+        "qa:mobile:local:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui"
     },
     "keywords": [],
     "license": "ISC",
