@@ -149,3 +149,34 @@ When('I switch to the {string} tab', async function ({ actionHelper, searchPage 
     }
     await actionHelper.customWait(0.5);
 });
+
+When('I click the Spectro Reading button', async function ({ searchPage }) {
+    await searchPage.spectroReadingButton.click();
+});
+
+When('I click the Edit Reading button', async function ({ searchPage }) {
+    await searchPage.spectroEditButton.click();
+});
+
+Then('the panel library table should be displayed', async function ({ searchPage }) {
+    await expect(searchPage.readingName.first()).toBeVisible();
+    await expect(searchPage.readingDate.first()).toBeVisible();
+    await expect(searchPage.selectButton.first()).toBeVisible();
+});
+
+When('I select panel {string} from the panel library', async function ({ page }, panelName: string) {
+    const rowLocator = await page.getByRole('row').filter({ hasText: panelName });
+    await rowLocator.getByRole('button', { name: /SELECT/i }).click();
+});
+
+Then('the panel should be attached to the search', async function ({ searchPage }) {
+    await expect(searchPage.spectroRemoveButton).toBeVisible();
+});
+
+When('I click the Remove Reading button', async function ({ searchPage }) {
+    await searchPage.spectroRemoveButton.click();
+});
+
+Then('there should be no panel attached to the search', async function ({ searchPage }) {
+    await expect(searchPage.spectroReadingButton).toBeVisible();
+});

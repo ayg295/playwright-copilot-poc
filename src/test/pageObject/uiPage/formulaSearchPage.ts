@@ -22,6 +22,10 @@ export default class SearchPage {
     readonly variantKeyButton = this.page.getByRole('button', { name: /KEY/i });
     readonly flopTab = this.page.getByRole('tab', { name: /FLOP/i });
     readonly faceTab = this.page.getByRole('tab', { name: /FACE/i });
+    readonly spectroReadingButton = this.page.getByRole('button', { name: /SPECTRO READING/i });
+    readonly spectroEditButton = this.page.getByRole('button', { name: /EDIT READING/i });
+    readonly spectroRemoveButton = this.page.getByRole('button', { name: /Remove Reading/i });
+    readonly selectButton = this.page.getByRole('button', { name: /SELECT/i });
 
     // Inputs & Filters
     readonly formulaSearchInput = this.page.getByPlaceholder('Color Code (e.g. 3R3)').or(this.page.getByRole('textbox', { name: 'Enter search terms' }));
@@ -42,6 +46,8 @@ export default class SearchPage {
     readonly oem = this.page.getByRole('gridcell').locator('[data-field="metaData.manufacturer"]:scope');
     readonly productQuality = this.page.getByRole('gridcell').locator('[data-field="productQuality"]:scope');
     readonly variantDescription = this.page.getByRole('gridcell').locator('[data-field="variantDescription"]:scope');
+    readonly readingName = this.page.getByRole('gridcell').locator('[data-field="Name"]:scope');
+    readonly readingDate = this.page.getByRole('gridcell').locator('[data-field="spectralReadings"]:scope');
 
     // Tables & Lists
     readonly ingredientList = this.page.locator('[class="gcp-ingredient-table"]');
