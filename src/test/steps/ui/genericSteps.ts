@@ -12,11 +12,11 @@ Then('the url contains {string}', async function ({ page }, url: string) {
   expect(page.url()).toContain(url)
 })
 
-Then('I should see a {string} heading', async function ({ page }, message) {
-  await expect(page.getByRole('heading', { name: message })).toHaveText(message)
+Then('I should see a {string} heading', async function ({ page }, heading: string) {
+  await expect(page.getByRole('heading', { name: heading })).toHaveText(heading)
 });
 
-Given('I wait for {int} seconds', async function ({ page }, seconds: number) {
+Given('I wait {int} seconds', async function ({ page }, seconds: number) {
   await page.waitForTimeout(seconds * 1000);
 })
 
@@ -98,6 +98,10 @@ When('I click the {string} button', async function ({ page }, buttonName: string
   await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();  
 })
 
+When('I click the {string} icon', async function ({ page }, iconName: string) {
+  await page.getByRole('img', { name: new RegExp(iconName, 'i') }).click();  
+})
+
 When('I click the {string} radio button', async function ({ page }, radioButtonName: string) {
   await page.getByRole('radio', { name: new RegExp(radioButtonName, 'i') }).click();  
 })
@@ -117,6 +121,11 @@ Then('I verify {string} button to be exist {string}', async function ({ page }, 
 
 Then('I click the {string} button on batch number {string}', async function ({ sharedPage }, button: string, batch: string){
   await sharedPage.clickRowButtonByField(batch, button);
+}) 
+
+//See if this can be used to click {string} {role} on batch number {number}
+Then('I click the {string} icon on batch number {string}', async function ({ sharedPage }, icon: string, batch: string){
+  await sharedPage.clickRowIconByField(batch, icon);
 }) 
 
 Then('I click the {string} option', async function ({ page }, option: string){

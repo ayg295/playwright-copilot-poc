@@ -44,7 +44,6 @@ export default class CreateBatchPage {
   readonly thirdRepairOrderCombobox = this.page.locator('//div[@data-testid="split-batch-dialog-autocomplete2"]');
   readonly totalAmountToMix = this.page.locator("//input[@class='MuiInputBase-input MuiOutlinedInput-input mui-1pk1fka']");
   readonly totalAmountToMixValue = this.page.locator("//input[@class='MuiInputBase-input MuiOutlinedInput-input Mui-disabled mui-1pk1fka']");
-  readonly actualsField = this.page.getByRole('textbox', { name: /Enter amount in g/i });
 
   // Menus & Dialogs
   readonly actionsMenu = this.page.locator(".MuiMenu-paper.mui-d1xm6m");

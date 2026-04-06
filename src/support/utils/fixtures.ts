@@ -44,6 +44,7 @@ import SearchPage from '../../test/pageObject/uiPage/formulaSearchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
 import MixHistoryPage from '../../test/pageObject/uiPage/mixHistoryPage';
+import MixBatchPage from '../../test/pageObject/uiPage/mixBatchPage';
 import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 // Inventory UI Page Objects
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
@@ -79,6 +80,7 @@ export type PageObjectMap = {
     MixHistory: MixHistoryPage;
     InventoryHome: InvHomePage;
     Orders: InvOrdersPage;
+    MixBatch: MixBatchPage;
 };
 
 
@@ -106,6 +108,7 @@ type Fixtures = PageObjectMap & {
     settingsPage: SettingsPage;
     sharedPage: SharedPage;
     mixHistoryPage: MixHistoryPage;
+    mixBatchPage: MixBatchPage;
     reportsPage: ReportsPage;
     //inventory Page Object
     invGenericPage: InvGenericPage;
@@ -218,11 +221,12 @@ export const test = base.extend<Fixtures>({
     /**
      * Page Factory: Injects the requested page object dynamically.
      */
-    pageFactory: async ({ dashboardPage, reportsPage, mixHistoryPage, invHomePage, invOrdersPage }, use) => {
+    pageFactory: async ({ dashboardPage, reportsPage, mixHistoryPage, mixBatchPage, invHomePage, invOrdersPage }, use) => {
         const map: PageObjectMap = {
             Dashboard: dashboardPage,
             Reports: reportsPage,
             MixHistory: mixHistoryPage,
+            MixBatch: mixBatchPage,
             InventoryHome: invHomePage,
             Orders: invOrdersPage
         };
@@ -340,6 +344,10 @@ export const test = base.extend<Fixtures>({
 
     mixHistoryPage: async ({ page }, use) => {
         await use(new MixHistoryPage(page));
+    },
+
+    mixBatchPage: async ({ page }, use) => {
+        await use(new MixBatchPage(page));
     },
 
     invGenericPage: async ({ page }, use) => {

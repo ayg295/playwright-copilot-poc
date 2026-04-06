@@ -31,6 +31,11 @@ Then('I select UOM as {string}', async function ({ createBatchPage }, uom: strin
   await createBatchPage.selectUOM(uom);
 });
 
+Then('I set UOM to {string}', async function ({ mixBatchPage, page }, uom: string) {
+  await mixBatchPage.unitOfMeasure.click();
+  await page.getByRole("option", { name: uom, exact: true }).click();
+});
+
 Then('I save the batch id', async function ({ createBatchPage }) {
   await createBatchPage.saveBatchId();
 });
@@ -210,44 +215,6 @@ Given('I wait until my Enter Actuals are loaded', async function ({ createBatchP
 
 When('I fill in the actual amounts with the target amounts', async function ({ createBatchPage }) {
   await createBatchPage.fillActualAmountsWithTargetAmounts();
-})
-
-When('I enter a value {int}% lower than the target amount in the first actuals field', async function ({ page, createBatchPage }, percent: number) {
-  const target = parseFloat((await page.locator('tbody tr:first-child td:nth-child(3)').innerText()).match(/\d+(?:\.\d+)?/)![0]);
-  await createBatchPage.actualsField.first().fill((target * (1 - percent / 100)).toFixed(2));
-})
-
-When('I enter a value {int}% higher than the target amount in the first actuals field', async function ({ page, createBatchPage }, percent: number) {
-  const target = parseFloat((await page.locator('tbody tr:first-child td:nth-child(3)').innerText()).match(/\d+(?:\.\d+)?/)![0]);
-  await createBatchPage.actualsField.first().fill((target * (1 + percent / 100)).toFixed(2));
-})
-
-Then('I should see the Ingredients Out of Range modal', async function ({ page }) {
-  await expect(page.getByRole('heading', { name: /Ingredients Out of Range/i })).toBeVisible();
-})
-
-When('I enter a non-numeric value {string} in the first actuals field', async function ({ page, createBatchPage }, value: string) {
-  await createBatchPage.actualsField.first().fill(value);
-})
-
-Then('those characters should not be accepted in the actuals field', async function ({ page, createBatchPage }) {
-  await expect(createBatchPage.actualsField.first()).toHaveValue('');
-})
-
-When('I enter 0 in the first actuals field', async function ({ page, createBatchPage }) {
-  await createBatchPage.actualsField.first().fill('0');
-})
-
-When('I enter a blank value in the first actuals field', async function ({ page, createBatchPage }) {
-  await createBatchPage.actualsField.first().fill('');
-})
-
-Then('I should see an alert message {string}', async function ({ page }, message: string) {
-  await expect(page.getByRole('alert').filter({ hasText: message })).toBeVisible();
-})
-
-Then('the {string} button should be disabled', async function ({ page }, button: string) {
-  await expect(page.getByRole('button', { name: new RegExp(button, 'i') })).toBeDisabled();
 })
 
 Given('I wait until I see Minimum Ingredient Quantity Alert', async function ({ createBatchPage, page }) {

@@ -50,6 +50,22 @@ export default class SharedPage {
             .getByRole("button", { name: new RegExp(`${fieldName}`, "i") })
             .click();
     }
+    async clickRowIconByField(
+        batchNumber: string,
+        fieldName: string,
+    ): Promise<void> {
+        const row = this.rowByBatchNumber(batchNumber);
+        const normalizedFieldName = fieldName.trim().toLowerCase();
+
+        if (normalizedFieldName === "actions") {
+            await row.getByRole("button", { name: /^$/ }).click();
+            return;
+        }
+
+        await row
+            .getByRole("img", { name: new RegExp(`${fieldName}`, "i") })
+            .click();
+    }
 
 
 
