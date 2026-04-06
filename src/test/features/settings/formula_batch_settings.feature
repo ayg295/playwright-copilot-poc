@@ -1,4 +1,4 @@
-@desktop @settings
+@desktop @settings @a11y @local
 Feature: User Settings
 #======== Settings =================================================================
 # I switch to the formula and batch tab

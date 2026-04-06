@@ -1,4 +1,4 @@
-@mobile
+@mobile @a11y @local
 Feature: Formula Search Mobile
 #======== Search ==================================================================
 # I search and see formula results

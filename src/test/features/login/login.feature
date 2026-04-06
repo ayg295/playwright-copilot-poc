@@ -1,4 +1,4 @@
-@noSSlogin
+@noSSlogin @a11y @local
 Feature: Login Functionality - Chrome Browser
 
   Scenario: [T11216] Shared User Menu Options and Logout

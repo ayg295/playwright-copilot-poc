@@ -1,4 +1,4 @@
-@desktop @formula
+@desktop @formula @a11y @local
 Feature: Formula Search
 #======== Search ==================================================================
 # I cannot search an empty value

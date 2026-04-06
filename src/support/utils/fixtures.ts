@@ -431,4 +431,4 @@ export const test = base.extend<Fixtures>({
 });
 
 // Export BDD step definition helpers
-export const { Given, When, Then } = createBdd(test);
+export const { Given, When, Then, After } = createBdd(test);

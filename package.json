@@ -62,8 +62,12 @@
 
         "dev:local:ui": "pnpm run dev:default --grep @local --ui",
         "qa:local:ui": "pnpm run qa:default --grep @local --ui",
-        
-        "qa:mobile:local:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui"
+
+        "qa:mobile:local:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui",
+
+        "a11y": "pnpm run a11y:local",
+        "a11y:local": "pnpm run dev:default --grep @a11y",
+        "a11y:ci": "pnpm run qa:default --grep @a11y"
     },
     "keywords": [],
     "license": "ISC",

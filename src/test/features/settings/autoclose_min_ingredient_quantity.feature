@@ -1,4 +1,4 @@
-@desktop @settings
+@desktop @settings @a11y @local
 Feature: Auto Close and Min Ingredient Quantity
 #======== Settings =================================================================
 # User is redirected to Complete Batch screen

@@ -1,4 +1,4 @@
-@desktop @formula
+@desktop @formula @a11y @local
 Feature: Formula Favorites
 #======== Favorites ==================================================================
 # Add to favorites

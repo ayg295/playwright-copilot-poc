@@ -1,4 +1,4 @@
-@mixhistory @desktop
+@mixhistory @desktop @a11y @local
 Feature: Mix History
 #======== Batch ==================================================================
 # Mix History Page to see Open and Closed batches

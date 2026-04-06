@@ -1,4 +1,4 @@
-@desktop @report
+@desktop @report @a11y @local
 Feature: Reports
 #======== Reports =================================================================
 # Verify Reports Page Displays Correctly (GCP-17103)
@@ -45,6 +45,3 @@ Feature: Reports
     When I enter a HAPs date range within 365 days
     Then I click the "hapsGenerateReports" button on the "Reports" page to download a file
     And I verify a file was downloaded
-
-
-    

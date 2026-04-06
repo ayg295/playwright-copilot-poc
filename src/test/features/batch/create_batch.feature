@@ -1,4 +1,4 @@
-@desktop @batch
+@desktop @batch @a11y @local
 Feature: Create Batch Mix
 #======== Batch ==================================================================
 # Create Batch through formula compare

@@ -1,4 +1,4 @@
-@order @desktop
+@order @desktop @a11y @local
 Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrder @deleteWorkOrder

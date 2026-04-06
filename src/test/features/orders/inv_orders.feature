@@ -1,4 +1,4 @@
-@invOrders @desktop
+@invOrders @desktop @a11y @local
 Feature: Ordering Functionality
 
   Background:

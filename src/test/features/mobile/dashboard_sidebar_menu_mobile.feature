@@ -1,4 +1,4 @@
-@mobile
+@mobile @a11y @local
 Feature: Dashboard Panels mobile responsiveness
 #======== Batch ==================================================================
 # Dashboard Panels to see different menu items on various devices

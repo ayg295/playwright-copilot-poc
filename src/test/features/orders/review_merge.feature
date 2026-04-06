@@ -1,4 +1,4 @@
-@mergeorder @desktop
+@mergeorder @desktop @a11y @local
 Feature: Review & Merge Functionality - Chrome Browser
 
   @createWorkOrder @deleteWorkOrder
