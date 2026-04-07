@@ -17,7 +17,7 @@ Then('I check to see if there is a note', async function ({ mixHistoryPage }) {
   });
 
 Then('I should be on the Completed Batches tab', async function ({ mixHistoryPage }) {
-  await expect(mixHistoryPage.getMixHistoryHeading()).toBeVisible();
+  await expect(mixHistoryPage.mixHistoryHeading).toBeVisible();
 });
 
 Then('there is at least one completed batch', async function ({ mixHistoryPage }) {

@@ -16,6 +16,10 @@ Then('I should see a {string} heading', async function ({ page }, heading: strin
   await expect(page.getByRole('heading', { name: heading })).toHaveText(heading)
 });
 
+Then('I should not see the {string} heading', async function ({ page }, heading: string) {
+  await expect(page.getByRole('heading', { name: heading })).not.toBeVisible();
+});
+
 Given('I wait {int} seconds', async function ({ page }, seconds: number) {
   await page.waitForTimeout(seconds * 1000);
 })

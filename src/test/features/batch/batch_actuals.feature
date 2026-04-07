@@ -40,6 +40,20 @@ Feature: Batch Actuals
     And I click the "Save" button
     Then the "Save" button should be disabled
     And the "Actual Amount" text field should not be visible
+    #GCP-17832
+    When I enter all zero values in the actuals fields
+    And the actual total should be zero
+    Then the "Complete" button should be disabled
+    When I fill in the actual amounts with the target amounts
+    And I click the "Cancel" button
+    Then I should see a "Canceling Batch" heading
+    When I click the "Close" button
+    Then I should not see the "Canceling Batch" heading
+    When I click the "Cancel" button
+    Then I should see a "Canceling Batch" heading
+    When I click the "Confirm" button
+    Then I should be navigated back to the Mix History page
+
 
     
 

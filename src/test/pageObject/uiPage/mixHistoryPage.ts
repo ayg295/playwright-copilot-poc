@@ -11,9 +11,6 @@ export default class MixHistoryPage {
   readonly completedBatchesTab = this.page.getByRole('tab', { name: /Completed Batches/i })
   readonly cancelledBatchesTab = this.page.getByRole('tab', { name: /Cancelled Batches/i })
 
-  getMixHistoryHeading() {
-    return this.mixHistoryHeading;
-  }
   getViewBatchDetailsOption() {
     return this.page.getByRole('menuitem', { name: /View Batch Details/i });
   }

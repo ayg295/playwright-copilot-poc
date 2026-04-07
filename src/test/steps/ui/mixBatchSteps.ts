@@ -60,3 +60,19 @@ Then('the {string} text field should not be visible', async function ({ mixBatch
 
   throw new Error(`No text field locator is defined for "${fieldName}".`);
 })
+
+When('I enter all zero values in the actuals fields', async function ({ mixBatchPage }) {
+  const count = await mixBatchPage.actualsField.count();
+  for (let index = 0; index < count; index++) {
+    await mixBatchPage.actualsField.nth(index).fill('0');
+  }
+})
+
+Then('the actual total should be zero', async function ({ mixBatchPage }) {
+  await expect.poll(async () => await mixBatchPage.getActualTotalNumericValue()).toBeCloseTo(0, 2);
+})
+
+Then('I should be navigated back to the Mix History page', async function ({ page, mixHistoryPage }) {
+  await expect(page).toHaveURL(/mix-history/i);
+  await expect(mixHistoryPage.mixHistoryHeading).toBeVisible();
+})
