@@ -13,7 +13,7 @@
 
     /* Module Resolution */
     "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "esModuleInterop": true,
 
@@ -26,7 +26,9 @@
     "types": [
       "node",
       "@playwright/test"
-    ]
+    ],
+    "noImplicitAny": true,
+    "strictNullChecks": true
   },
   "include": [
     "src/**/*.ts",

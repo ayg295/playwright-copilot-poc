@@ -1,26 +1,31 @@
-import { Page } from "@playwright/test";
-import ActionHelper from "../../../support/commands/actionHelper";
-import AssertHelper from "../../../support/commands/assertHelper";
+import { expect, Locator, Page } from "@playwright/test";
 
 export default class SharedPage {
 
-    constructor(private page: Page, private actionHelper: ActionHelper, private assertHelper: AssertHelper) {
-    }
-    private Elements = {
-        // Buttons
-        sidebarFavoritesButton: this.page.locator('[href="/favorites"]'), //locator
-        sidebarSearchButton: this.page.locator('[href="/formulas/search"]'), //locator
-        sidebarSettingsButton: this.page.locator('[href="/settings"]'), //locator
-        sidebarMixHistoryButton: this.page.locator('[href="/batch/mix-history"]'), //locator
-        sidebarReportsButton: this.page.locator('[href="/reports"]') //locator
-    }
+    constructor(private page: Page) { }
 
-    getElements() {
-        return this.Elements;
-    }
+    // Sidebar Buttons
+    private readonly sidebarButtons: Record<string, Locator> = {
+        'favorites': this.page.getByRole('link', { name: /favorites/i }),
+        'search': this.page.getByRole('link', { name: /search/i }),
+        'settings': this.page.getByRole('link', { name: /settings/i }),
+        'mixhistory': this.page.getByRole('link', { name: /mix history/i }),
+    };
 
     async clickSidebarIcon(iconName: string) {
-        await this.actionHelper.click((this.getElements())[`sidebar${iconName.replace(/\s/g, "")}Button`]);
+        const locator = this.sidebarButtons[iconName.replace(/\s/g, '').toLowerCase()];
+        if (!locator) {
+            throw new Error(`Unknown sidebar icon: "${iconName}". Valid: ${Object.keys(this.sidebarButtons).join(', ')}`);
+        }
+        await locator.click({ timeout: 15000 });
+    }
+
+    async assertSidebarIconVisible(iconName: string) {
+        const locator = this.sidebarButtons[iconName.replace(/\s/g, '').toLowerCase()];
+        if (!locator) {
+            throw new Error(`Unknown sidebar icon: "${iconName}". Valid: ${Object.keys(this.sidebarButtons).join(', ')}`);
+        }
+        await expect(locator).toBeVisible();
     }
 
 
@@ -50,6 +55,7 @@ export default class SharedPage {
             .getByRole("button", { name: new RegExp(`${fieldName}`, "i") })
             .click();
     }
+
     async clickRowIconByField(
         batchNumber: string,
         fieldName: string,
@@ -66,7 +72,4 @@ export default class SharedPage {
             .getByRole("img", { name: new RegExp(`${fieldName}`, "i") })
             .click();
     }
-
-
-
 }

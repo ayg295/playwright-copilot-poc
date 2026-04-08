@@ -6,13 +6,6 @@ Then('I click Mix Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickMakeBatch();
 });
 
-Then('I validate {string} field to be {string} on create batch', async function ({ createBatchPage }, fields: string, exp_text) {
-  //TO-DO
-  // can be used for individual field validation This method uses Locator.
-  //example: 'formulaName', 'BARCELONA RED MET.'
-  await createBatchPage.verifyMixBatchFields(fields, exp_text);
-});
-
 When('I click on Cody Painter user icon on right corner side', async function ({ createBatchPage }) {
   await createBatchPage.selectCodyPainterUserMenu();
 });
@@ -76,20 +69,18 @@ When('I click on mix more on {string} complete batch', async function ({ sharedP
 });
 
 Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function ({ createBatchPage, page }, mixRatio: string) {
-  await page.waitForTimeout(5000)
   await expect(page).toHaveURL(/batch\/create/);
-  console.log('URL contains batch/create');
-  const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
+  await page.waitForLoadState('load');
+  const mixRatioValue = await createBatchPage.mixRatioInput.inputValue();
   expect(mixRatioValue).toBe(mixRatio);
 });
 
 Then('I am navigated to the create batch page with the formula populated with mix ratio {string} and RO {string}', async function ({ page, createBatchPage }, mixRatio: string, expectedRO: string) {
-  await page.waitForTimeout(5000);
   // TO DO- API calls are not fully implemented -once process API works we can use below statement
   // await commands.waitForBffResponse("batch/create",'POST',200,1000); 
   expect(page.url()).toContain('batch/create');
   expect(page.url()).toContain(expectedRO);
-  const mixRatioValue = await createBatchPage.verifyMixBatchInputFields('mixRatioInput');
+  const mixRatioValue = await createBatchPage.mixRatioInput.inputValue();
   expect(mixRatioValue).toBe(mixRatio);
 });
 

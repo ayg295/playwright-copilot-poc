@@ -3,10 +3,9 @@ import { Given, Then, When } from "../../../support/utils/fixtures";
 
 
 Given('I login with {string} into mso', async function ({ loginPage }, username: string) {
-    const userName = process.env[username];
     if (await loginPage.signedIn() === false) {
-        await loginPage.paintIQLogin(userName);
-    };
+        await loginPage.paintIQLogin(username);
+    }
 })
 
 Then('I should see user menu options are My Profile, Support, Language, Logout', async function ({ loginPage }) {
@@ -27,6 +26,9 @@ When('I click on submit button', async function ({ loginPage }) {
 
 When('I enter the username {string} and click on forgot password', async function ({ loginPage }, username: string) {
     const userName = process.env[username];
+    if (!userName) {
+        throw new Error(`Environment variable ${username} is not set`);
+    }
     await loginPage.initiateForgotPassword(userName);
 });
 
@@ -38,21 +40,24 @@ When('I enter the username {string} and password {string}', async function ({ lo
     if (password === 'CodyPass') {
         if (!CodyPass) throw new Error('Environment variable CodyPass is not set. Please define it in your environment.');
         passwordToUse = CodyPass;
-        console.log("Using provided CodyPass for authentication");
 
     } else if (password === 'DistributorPass') {
         if (!DistributorPass) throw new Error('Environment variable DistributorPass is not set. Please define it in your environment.');
         passwordToUse = DistributorPass;
-        console.log("Using provided DistributorPass for authentication");
     } else {
         passwordToUse = password;
-        console.log("Using provided password for authentication");
+    }
+    if (!userName) {
+        throw new Error(`Environment variable ${username} is not set`);
     }
     this.loginStatus = await loginPage.authenticateWithCredentials(userName, passwordToUse);
 });
 
 When('I enter the username {string} and click on change login method', async function ({ loginPage }, username: string) {
     const userName = process.env[username];
+    if (!userName) {
+        throw new Error(`Environment variable ${username} is not set`);
+    }
     await loginPage.initiateChangeLoginMethod(userName);
 });
 

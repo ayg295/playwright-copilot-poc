@@ -137,7 +137,7 @@ export const test = base.extend<Fixtures>({
      * Priority: process.env.TEST_USER > @user:Scenario > @user:Feature > Default (CODY)
      */
     sessionManager: async ({ }, use, testInfo) => {
-        const ALLOWED_USERS = new Set(['CODY', 'DISTRIBUTOR']);
+        const allowedUsers = new Set(['CODY', 'DISTRIBUTOR']);
         const envUser = process.env.TEST_USER?.toUpperCase();
 
         const userTags = testInfo.tags
@@ -149,8 +149,8 @@ export const test = base.extend<Fixtures>({
             .filter(u => u !== '')
             .reverse();
 
-        const tagUser = userTags.find(u => ALLOWED_USERS.has(u));
-        const name = (envUser && ALLOWED_USERS.has(envUser)) ? envUser : (tagUser || 'CODY');
+        const tagUser = userTags.find(u => allowedUsers.has(u));
+        const name = (envUser && allowedUsers.has(envUser)) ? envUser : (tagUser || 'CODY');
         const isLogin = testInfo.tags.includes('@noSSlogin');
 
         // Logic: If @noSSlogin, skip the atomic lock but still resolve the path for the API fixture.
@@ -162,7 +162,7 @@ export const test = base.extend<Fixtures>({
             storagePath = await ensureValidSession(name);
         }
 
-        console.log(chalk.cyan(`[AUTH] 👤 User: [${name}] | @noSSlogin: ${isLogin}`));
+        process.stdout.write(chalk.cyan(`[AUTH] 👤 User: [${name}] | @noSSlogin: ${isLogin}\n`));
         await use({ name, storagePath, isLogin });
     },
 
@@ -187,7 +187,7 @@ export const test = base.extend<Fixtures>({
         const page = await context.newPage();
         page.on('response', async (response) => {
             if (response.status() >= 400) {
-                console.error(chalk.red('[AUT]', `Network Error: ${response.status()} - ${response.url()}`));
+                process.stderr.write(chalk.red(`[AUT] Network Error: ${response.status()} - ${response.url()}\n`));
             }
         });
         await use(page);
@@ -325,7 +325,7 @@ export const test = base.extend<Fixtures>({
 
         await use(resolver);
     },
-    
+
     newJobDrawerPage: async ({ page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
         await use(new NewJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage));
     },
@@ -338,8 +338,8 @@ export const test = base.extend<Fixtures>({
         await use(new SettingsPage(page));
     },
 
-    sharedPage: async ({ page, actionHelper, assertHelper }, use) => {
-        await use(new SharedPage(page, actionHelper, assertHelper));
+    sharedPage: async ({ page }, use) => {
+        await use(new SharedPage(page));
     },
 
     mixHistoryPage: async ({ page }, use) => {

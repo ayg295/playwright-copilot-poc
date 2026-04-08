@@ -89,13 +89,21 @@ export default class DashboardPage {
   }
 
   async validateLoggedInUserDetails(expectedFullName: string) {
-    const displayedFullName = (await this.actionHelper.getText(this.Elements.loggedInUsernameText)).trim();
+    const displayedFullNameRaw = await this.actionHelper.getText(this.Elements.loggedInUsernameText);
+    if (!displayedFullNameRaw) {
+      throw new Error('Could not retrieve logged in username text');
+    }
+    const displayedFullName = displayedFullNameRaw.trim();
     if (displayedFullName !== expectedFullName.trim()) {
       throw new Error(`Expected full name "${expectedFullName}", but found "${displayedFullName}"`);
     }
 
     const expectedInitials = displayedFullName.split(' ').map(name => name[0]).join('').toUpperCase();
-    const displayedInitials = (await this.actionHelper.getText(this.Elements.loggedInUserInitialsText)).trim();
+    const displayedInitialsRaw = await this.actionHelper.getText(this.Elements.loggedInUserInitialsText);
+    if (!displayedInitialsRaw) {
+      throw new Error('Could not retrieve logged in user initials text');
+    }
+    const displayedInitials = displayedInitialsRaw.trim();
     if (displayedInitials !== expectedInitials) {
       throw new Error(`Expected initials "${expectedInitials}", but found "${displayedInitials}"`);
     }
@@ -111,7 +119,10 @@ export default class DashboardPage {
     }
 
     for (let i = 0; i < actualCount; i++) {
-      let headerText = await this.actionHelper.getText(headerElements, i)
+      const headerText = await this.actionHelper.getText(headerElements, i);
+      if (!headerText) {
+        throw new Error(`Could not retrieve header text at index ${i}`);
+      }
       let headerOnly = headerText;
       const parentIndex = headerText.indexOf(' (');
       if (parentIndex !== -1) {
@@ -128,6 +139,9 @@ export default class DashboardPage {
   async validateNumberOfWorkOrderForTableAndCardView(expectedWorkOrderCount: number, workOrderView: string) {
     await this.actionHelper.waitforLoadPage();
     const workOrderCountText = await this.actionHelper.getText(this.Elements.defaultWorkOrderCountField);
+    if (!workOrderCountText) {
+      throw new Error('Could not retrieve work order count text');
+    }
     const workOrderCount = parseInt(workOrderCountText, 10);
     if (isNaN(workOrderCount)) {
       throw new Error(`Could not parse a valid work order count from "${workOrderCountText}".`);
@@ -155,6 +169,9 @@ export default class DashboardPage {
 
   async assertNoOpenJobsMessage(expectedMessage: string) {
     const actualMessage = await this.actionHelper.getText(this.Elements.noOpenJobsToDisplay_message);
+    if (!actualMessage) {
+      throw new Error('Could not retrieve no open jobs message text');
+    }
     if (actualMessage.trim() !== expectedMessage) {
       throw new Error(`Expected message "${expectedMessage}", but found "${actualMessage.trim()}"`);
     }
@@ -217,6 +234,9 @@ export default class DashboardPage {
 
   async getJobCount(): Promise<number> {
     const countText = await this.actionHelper.getText(this.Elements.myJobsCount);
+    if (!countText) {
+      throw new Error('Could not retrieve job count text');
+    }
     const numberString = countText.replace(/[()]/g, '').trim();
 
     if (!numberString || isNaN(Number(numberString))) {

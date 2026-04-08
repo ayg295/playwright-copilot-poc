@@ -105,7 +105,7 @@ type DropdownKey = keyof typeof DROPDOWN_TYPE_MAP;
 Then('I should be seeing following {string} on settings', async function ({ settingsPage }, item: string, data: DataTable) {
     if (!(item in DROPDOWN_TYPE_MAP)) throw new Error(`Unknown item type='${item}'`);
     const dropdownType = DROPDOWN_TYPE_MAP[item as DropdownKey];
-    const expectedOptions = data.hashes().map((row: { Header: string }) => row.Header.trim());
+    const expectedOptions = data.hashes().map((row) => row['Header'].trim());
     await settingsPage.verifyDropdownOptions(dropdownType, expectedOptions);
 });
 

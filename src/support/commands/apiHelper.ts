@@ -27,24 +27,36 @@ import { DataTable } from "playwright-bdd";
 import { readJson, storeResponse } from "./JsonHelper";
 
 export default class ApiHelper {
-    endpoint: string;
+    endpoint: string = '';
     response: APIResponse | undefined;
-    accessToken: any;
+    accessToken: string | undefined;
 
     constructor(private request: APIRequestContext) { }
 
     // ==================== ENDPOINT AND PAYLOAD MANAGEMENT ====================
 
     /**
-     * Load request payload from JSON file with deep cloning for test isolation
-     * @param fileName - JSON file name (e.g., "input/batchData")
-     * @param payload - Payload key to extract
-     * readJson: JSON.parse(content) converts the file's string content into a JavaScript object
-    getRequestPayload: JSON.parse(JSON.stringify(...)) deep clones the object for test isolation
-     * @returns Deep cloned payload object. The deep clone ensures each test gets its own independent copy, so mutations don't leak between tests.
+     * Load and deep-clone a request payload from a JSON fixture file.
+     *
+     * Deep-cloning ensures each test gets an independent copy so mutations
+     * in one test do not leak into another (test isolation).
+     *
+     * @param fileName - Fixture file path relative to fixtures root (e.g. `"input/batchData"`)
+     * @param payload  - Top-level key to extract from the JSON file
+     * @returns Deep-cloned payload object
+     * @throws If the file cannot be read, the key is missing, or the value is not a plain object
+     *
+     * @example
+     * // input/batchData.json → { "createBatch": { "amount": 100 } }
+     * const body = await apiHelper.getRequestPayload('input/batchData', 'createBatch');
+     * // body → { amount: 100 }  (independent copy — safe to mutate per test)
      */
-    async getRequestPayload(fileName: string, payload: string) {
-        return JSON.parse(JSON.stringify(await readJson(fileName, payload)))
+    async getRequestPayload(fileName: string, payload: string): Promise<Record<string, unknown>> {
+        const data = await readJson(fileName, payload);
+        if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+            throw new Error(`Payload "${payload}" not found or is not an object in "${fileName}.json"`);
+        }
+        return JSON.parse(JSON.stringify(data)) as Record<string, unknown>;
     }
 
     /**
@@ -93,7 +105,7 @@ export default class ApiHelper {
      */
     async getRequest(method: string, parameter?: string, dataTable?: DataTable, timeout = 60000): Promise<APIResponse> {
         const url = this.endpoint + (parameter || '');
-        const options: any = { method, timeout };
+        const options: { method: string; timeout: number; headers?: Record<string, string> } = { method, timeout };
 
         if (dataTable) {
             options.headers = this.normalizeDataTable(dataTable);
@@ -130,7 +142,7 @@ export default class ApiHelper {
      * // PUT request
      * await apiHelper.postRequest('PUT', updateData, '/users/123');
      */
-    async postRequest(method: string, data: any, parameter?: string, dataTable?: DataTable, url?: string, timeout = 60000): Promise<APIResponse> {
+    async postRequest(method: string, data: Record<string, unknown>, parameter?: string, dataTable?: DataTable, url?: string, timeout = 60000): Promise<APIResponse> {
         const targetUrl = url || this.endpoint + (parameter || '');
         const headers: Record<string, string> = {};
 
@@ -194,22 +206,22 @@ export default class ApiHelper {
      *   isEmpty(null)       → return true
      *   isEmpty(undefined)  → return true
      */
-    async genericResponseValidation(checkResponse: any, data: any) {
-        const isEmpty = (value: any): boolean => {
+    async genericResponseValidation(checkResponse: boolean | string, data: unknown) {
+        const isEmpty = (value: unknown): boolean => {
             if (Array.isArray(value)) return value.length === 0;
             if (typeof value === 'object' && value !== null) return Object.keys(value).length === 0;
             if (typeof value === 'string') return value.trim().length === 0;
             return value === undefined || value === null;
         };
 
-        const summarizeValue = (value: any): string => {
+        const summarizeValue = (value: unknown): string => {
             if (Array.isArray(value)) return `array(length=${value.length})`;
             if (typeof value === 'object' && value !== null) return `object(keys=${Object.keys(value).join(',')})`;
             if (typeof value === 'string') return `string(length=${value.length})`;
             return String(value);
         };
 
-        const logResponse = (message: string, value: any) => {
+        const logResponse = (message: string, value: unknown) => {
             this.debug(`${message}: ${summarizeValue(value)}`);
         };
 
@@ -239,12 +251,12 @@ export default class ApiHelper {
      * | id          | 41001                      |
      * | description | F63IP DURASPAR IP 3.5 Test |
      */
-    async validateResponse(datatable: DataTable) {
+    async validateResponse(dataTable: DataTable) {
         const response = this.getResponse();
         if (!response) throw new Error('No response available for validation');
 
         const body = await response.json();
-        const fields = datatable.hashes();
+        const fields = dataTable.hashes();
 
         for (const { field, value } of fields) {
             const actual = String(body[field]);
@@ -260,16 +272,17 @@ export default class ApiHelper {
 
     /**
      * Retrieve OAuth2 token configuration from environment variables
-     * @param dataTable - DataTable with 4 env var keys: Client_id, Client_secret, Grant_type, Scope
+     * @param dataTable - DataTable with 4 env var keys: clientId, clientSecret, grantType, scope
      * @example
      * | Key                    |
      * | CLIENT_ID_ENV_VAR      |
      * | CLIENT_SECRET_ENV_VAR  |
      * | GRANT_TYPE_ENV_VAR     |
      * | SCOPE_ENV_VAR          |
+     * Returns: { clientId, clientSecret, grantType, scope }
      */
-    async getTokenDetailsENV(dataTable: DataTable) {
-        const keys = ['Client_id', 'Client_secret', 'Grant_type', 'Scope'] as const;
+    async getTokenDetailsEnv(dataTable: DataTable) {
+        const keys = ['clientId', 'clientSecret', 'grantType', 'scope'] as const;
         const rows = dataTable.hashes();
         if (rows.length < 4) {
             throw new Error(`DataTable must have 4 rows for: ${keys.join(', ')}`);
@@ -282,10 +295,10 @@ export default class ApiHelper {
         });
         this.debug('Token details retrieved from environment');
         return {
-            Client_id: values[0],
-            Client_secret: values[1],
-            Grant_type: values[2],
-            Scope: values[3]
+            clientId: values[0],
+            clientSecret: values[1],
+            grantType: values[2],
+            scope: values[3]
         };
     }
 
@@ -297,15 +310,15 @@ export default class ApiHelper {
      * const token = await apiHelper.generateToken(tokenTable, 'auth/accessToken');
      */
     async generateToken(dataTable: DataTable, fileName: string): Promise<string> {
-        const { Client_id, Client_secret, Grant_type, Scope } = await this.getTokenDetailsENV(dataTable);
+        const { clientId, clientSecret, grantType, scope } = await this.getTokenDetailsEnv(dataTable);
 
         const response = await this.request.post(this.endpoint, {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             data: new URLSearchParams({
-                Client_id,
-                client_secret: Client_secret,
-                grant_type: Grant_type,
-                scope: Scope
+                client_id: clientId,
+                client_secret: clientSecret,
+                grant_type: grantType,
+                scope: scope
             }).toString(),
         });
 
@@ -329,7 +342,7 @@ export default class ApiHelper {
      * Handles various DataTable formats from Cucumber scenarios
      * @private
      */
-    private normalizeDataTable(dataTable: any): Record<string, string> {
+    private normalizeDataTable(dataTable: DataTable): Record<string, string> {
         if (!dataTable) {
             return {};
         }

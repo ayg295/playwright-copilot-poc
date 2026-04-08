@@ -55,15 +55,24 @@ Then('I {string} see RO already exists warning {string}', async function ({ newJ
 });
 
 When('I enter the same RO number again', async function ({ newJobDrawerPage, workOrderContext }) {
+  if (!workOrderContext.roNumber) {
+    throw new Error('roNumber must be set by a previous step');
+  }
   await newJobDrawerPage.enterRONumber(workOrderContext.roNumber);
 });
 
 When('I enter a substring of the RO number', async function ({ newJobDrawerPage, workOrderContext }) {
+  if (!workOrderContext.roNumber) {
+    throw new Error('roNumber must be set by a previous step');
+  }
   const substring = workOrderContext.roNumber.substring(0, 4);
   await newJobDrawerPage.enterRONumber(substring);
 });
 
 When('I enter a superstring of the RO number', async function ({ newJobDrawerPage, workOrderContext }) {
+  if (!workOrderContext.roNumber) {
+    throw new Error('roNumber must be set by a previous step');
+  }
   const superstring = workOrderContext.roNumber + '7';
   await newJobDrawerPage.enterRONumber(superstring);
 });
@@ -133,7 +142,7 @@ When('I enter year {string}', async function ({ jobDrawerBasePage }, year: strin
 });
 
 Then('I start typing {string} alphabet in the Make field and should get dropdown options:', async function ({ newJobDrawerPage }, characters, dataTable) {
-  const expectedOptions = dataTable.raw().slice(1).map(row => row[0].trim());
+  const expectedOptions = dataTable.raw().slice(1).map((row: string[]) => row[0].trim());
   await newJobDrawerPage.verifyMakeDropdownList(characters, expectedOptions);
 });
 

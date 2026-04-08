@@ -67,6 +67,10 @@ Then('I {string} see new work order created within work order list:', async func
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
   const jobDetails = dataTable.hashes();
 
+  if (!workOrderContext.roNumber) {
+    throw new Error('roNumber must be set by a previous step');
+  }
+
   for (const jobDetail of jobDetails) {
     const colorCode = jobDetail['ColorCode'];
     const roNumber = workOrderContext.roNumber;
@@ -88,11 +92,17 @@ When('I save my jobs counts', async function ({dashboardPage, workOrderContext})
 });
 
 Then('my jobs count should increment by 1', async function ({dashboardPage, workOrderContext}){
+    if (workOrderContext.initialJobCount === undefined) {
+        throw new Error('initialJobCount must be set by a previous step');
+    }
     const newJobCount = await dashboardPage.getJobCount();
     expect(newJobCount).toBe(workOrderContext.initialJobCount + 1);
 });
 
 Then('I should see RO number along with other fields in every card layout', async function ({dashboardPage, workOrderContext}){
+    if (!workOrderContext.roNumber) {
+        throw new Error('roNumber must be set by a previous step');
+    }
     await dashboardPage.validateFirstCardFieldValues(workOrderContext.roNumber);
 });
 
@@ -115,6 +125,9 @@ When('I click on edit work order card view button', async function ({dashboardPa
 Then('I {string} see new work order created with the given RO number for table view', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
   const roNumberToCheck = workOrderContext.updatedRO || workOrderContext.roNumber;
+  if (!roNumberToCheck) {
+    throw new Error('roNumber or updatedRO must be set by a previous step');
+  }
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInTableView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
@@ -127,6 +140,9 @@ Then('I {string} see new work order created with the given RO number for table v
 Then('I {string} see new work order created with the given RO number for card view', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot: string) {
   shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
   const roNumberToCheck = workOrderContext.updatedRO || workOrderContext.roNumber;
+  if (!roNumberToCheck) {
+    throw new Error('roNumber or updatedRO must be set by a previous step');
+  }
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
@@ -186,6 +202,9 @@ Then("I should see only the master work order exists for the RO", async function
 });
 
 Then('I should not see the deselected work order in the dashboard page', async function ({ dashboardPage ,workOrderContext }) {
+  if (!workOrderContext.roNumber) {
+    throw new Error('roNumber must be set by a previous step');
+  }
   await dashboardPage.expectRoNotPresent(workOrderContext.roNumber);
   workOrderContext.roNumber = this.savedRoNumber;
 });

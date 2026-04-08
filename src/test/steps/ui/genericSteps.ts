@@ -44,6 +44,9 @@ Then('I close any new tabs', async function ({ actionHelper }) {
 
 When('I navigate to {string}', async function ({ page }, url) {
   const toUrl = process.env[url];
+  if (!toUrl) {
+    throw new Error(`Environment variable ${url} is not set`);
+  }
   await page.goto(toUrl);
   await page.waitForLoadState('load');
 })
@@ -134,4 +137,8 @@ Then('I click the {string} icon on batch number {string}', async function ({ sha
 
 Then('I click the {string} option', async function ({ page }, option: string){
   await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
-}) 
+})
+
+Then('I should see the {string} icon on the sidebar', async function ({ sharedPage }, iconName: string) {
+    await sharedPage.assertSidebarIconVisible(iconName);
+})

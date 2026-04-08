@@ -26,7 +26,7 @@ import chalk from "chalk";
 
 export default class ActionHelper {
     baseUrl: string;
-    private perfStart: number;
+    private perfStart: number = 0;
 
     constructor(private page: Page, private app?: FrameLocator) {
         this.baseUrl = process.env.BASEURL;

@@ -191,11 +191,6 @@ export default class CreateBatchPage {
     // Find the label containing a <p> with the UOM abbreviation (e.g., 'g', 'gal')
     const labelLocator = this.page.locator('label:has(p:text-is("' + uom + '"))');
     await labelLocator.first().waitFor({ state: 'visible', timeout: 5000 });
-    // Find the associated radio input
-    const inputId = await labelLocator.first().getAttribute('for');
-    const radioInput = this.page.locator(`#${inputId}`);
-    //const isChecked = await radioInput.isChecked();
-    //if (!isChecked) {
     await labelLocator.first().click();
     // }
   }
@@ -227,16 +222,6 @@ export default class CreateBatchPage {
 
   async verifyConfirmButtonIsDisabled() {
     await expect(this.confirmButtonInModal).toBeDisabled();
-  }
-
-  async verifyMixBatchFields(field: string, expText: string) {
-    await expect(this[field]).toBeVisible();
-    await expect(this[field]).toHaveText(expText);
-  }
-
-  async verifyMixBatchInputFields(field) {
-    await expect(this[field]).toBeVisible();
-    return await this[field].inputValue();
   }
 
   async verifyMixBatchText(msg: string) {

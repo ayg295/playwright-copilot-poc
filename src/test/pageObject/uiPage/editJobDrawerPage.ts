@@ -2,6 +2,7 @@ import { Page, expect } from "@playwright/test";
 import ActionHelper from "../../../support/commands/actionHelper";
 import AssertHelper from "../../../support/commands/assertHelper";
 import JobDrawerBasePage from "./jobDrawerBasePage";
+import { DataTable } from "playwright-bdd";
 
 
 export default class EditJobDrawerPage {
@@ -174,7 +175,7 @@ export default class EditJobDrawerPage {
     await this.actionHelper.click(this.Elements.mergeButton);
   }
 
-  async assertReviewMergeRowHeaders(dataTable){
+  async assertReviewMergeRowHeaders(dataTable: DataTable){
     await this.assertHelper.verifyColumnHeaders(this.Elements.reviewMergeTableRowHeaders, dataTable);
   }
 

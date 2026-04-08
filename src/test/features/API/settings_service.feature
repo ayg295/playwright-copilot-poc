@@ -19,7 +19,7 @@ Feature: Settings Service API
     Then the response should be empty "false"
 
   Scenario: [T11456] Disable Minimum Ingredient Quantity
-    And I set the request payload "minIngredientQuantityDisable" from the json file "input/settings"
+    And I set the request payload "minIngredientQuantityDisabled" from the json file "input/settings"
     When I send a "PATCH" request with Header
       | userId | 118840 |
     Then I should receive a 200 status code

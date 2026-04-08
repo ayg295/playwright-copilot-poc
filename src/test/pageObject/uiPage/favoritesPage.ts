@@ -31,7 +31,7 @@ export default class FavoritesPage {
         await this.actionHelper.type(this.Elements.filterInput, filterText);
     };
 
-    async filterCategory(category) {
+    async filterCategory(category: string) {
         await this.actionHelper.click(this.Elements.categoryDropdown);
         const options = this.page.locator(`[role="option"][data-value="${category}"]`);
         const optionCount = await options.count();

@@ -85,9 +85,10 @@ Template variables like `https://{env}-service.com` automatically become `https:
 
 ```bash
 # Run all tests
-pnpm run qa:all          # QA environment (headless)
-pnpm run dev:all         # Dev environment (headless)
-pnpm run qa:all:head     # QA with UI mode (interactive)
+pnpm run qa:default      # QA environment (headless)
+pnpm run dev:default     # Dev environment (headless)
+pnpm run qa:ui           # QA with UI mode (interactive)
+pnpm run dev:ui          # Dev with UI mode (interactive)
 pnpm run qa:mobile:local:ui # QA with UI mode (mobile interactive)
 
 # Run by feature
@@ -101,7 +102,7 @@ pnpm run qa:e2e              # End-to-end tests
 
 # Run local test (tag with @local in .feature file)
 pnpm run qa:local           # Headless mode
-pnpm run qa:local:ui      # UI mode
+pnpm run qa:local:ui        # UI mode
 
 # Custom tags
 pnpm run dev:default --grep @yourTag
@@ -117,7 +118,7 @@ pnpm run dev:default --grep @yourTag --ui #Playwright Interactive UI
 
 ```bash
 # Run your first test (bddgen is included in all test scripts)
-pnpm run qa:local:head
+pnpm run qa:local:ui
 ```
 
 ## 🔐 Storage State & Authentication
@@ -282,12 +283,12 @@ dashboardPage: async ({ page, commands }, use) => {
 "scripts": {
   "qa:yourFeature": "pnpm run qa:default --grep @yourTag",
   "dev:yourFeature": "pnpm run dev:default --grep @yourTag",
-  "qa:yourFeature:head": "pnpm run qa:default --grep @yourTag --ui",
+  "qa:yourFeature:ui": "pnpm run qa:default --grep @yourTag --ui",
   "qa:mobile": "cross-env DEVICES=iphone12 pnpm run qa:default --grep @mobile"
 }
 ```
 
-- `:head` suffix → Playwright interactive UI mode (`--ui`)
+- `:ui` suffix → Playwright interactive UI mode (`--ui`)
 - Pattern: `pnpm run bddgen && cross-env ENV={env} pnpm exec playwright test --grep @{tag}`
 
 ## 📋 Best Practices

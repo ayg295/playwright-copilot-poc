@@ -1,97 +1,98 @@
 {
-    "name": "paint-iq-automation",
-    "version": "1.0.0",
-    "author": "Bala Siva",
-    "description": "Automated QA testing for Paint IQ using Playwright-BDD.",
-    "main": "index.js",
-    "scripts": {
-        "lint": "pnpm exec tsc --noEmit",
-        "bddgen": "pnpm exec bddgen",
+  "name": "paint-iq-automation",
+  "version": "1.0.0",
+  "author": "Bala Siva",
+  "description": "Automated QA testing for Paint IQ using Playwright-BDD.",
+  "main": "index.js",
+  "scripts": {
+    "lint": "pnpm exec tsc --noEmit",
+    "bddgen": "pnpm exec bddgen",
 
-        "dev:default": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep-invert @ignore",
-        "qa:default": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep-invert @ignore",
-
-        "dev:ui": "pnpm run dev:default --ui",
-        "qa:ui": "pnpm run qa:default --ui",
-        
-        "dev:api": "pnpm run dev:default --grep @api",
-        "qa:api": "pnpm run qa:default --grep @api",
-
-        "qa:desktop": "pnpm run qa:default --grep @desktop",
-        "dev:desktop": "pnpm run dev:default --grep @desktop",
-
-        "dev:pixel5": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile",
-        "dev:iphone12": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile",
-
-        "dev:pixel5:ui": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile --ui",
-        "dev:iphone12:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile --ui",
-
-        "qa:e2e": "pnpm run qa:default --grep @e2e",
-        "dev:e2e": "pnpm run dev:default --grep @e2e",
-
-        "dev:login": "pnpm run dev:default --grep @noSSlogin",
-        "qa:login": "pnpm run qa:default --grep @noSSlogin",
-
-        "dev:dashboard": "pnpm run dev:default --grep @dashboard",
-        "qa:dashboard": "pnpm run qa:default --grep @dashboard",
-
-        "dev:order": "pnpm run dev:default --grep @order",
-        "qa:order": "pnpm run qa:default --grep @order",
-
-        "dev:mergeorder": "cross-env WORKERS=1 pnpm run dev:default --grep @mergeorder --grep-invert @mobile",
-        "qa:mergeorder": "cross-env WORKERS=1 pnpm run qa:default --grep @mergeorder --grep-invert @mobile",
-       
-        "dev:mergeorder:mobile": "cross-env WORKERS=1 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
-        "qa:mergeorder:mobile": "cross-env WORKERS=1 pnpm run qa:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
-
-        "qa:batch": "pnpm run qa:default --grep @batch",
-        "dev:batch": "pnpm run dev:default --grep @batch",
-
-        "qa:formula": "pnpm run qa:default --grep @formula",
-        "dev:formula": "pnpm run dev:default --grep @formula",
-
-        "qa:settings": "cross-env WORKERS=1 pnpm run qa:default --grep @settings",
-        "dev:settings": "cross-env WORKERS=1 pnpm run dev:default --grep @settings",
-
-        "qa:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run qa:default --grep @invOrders",
-        "dev:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run dev:default --grep @invOrders",
-
-        "qa:local": "pnpm run qa:default --grep @local",
-        "dev:local": "pnpm run dev:default --grep @local",
-        "dev:local:allBrowsers": "cross-env DEVICES=all pnpm run dev:default --grep @local",
-
-        "dev:local:ui": "pnpm run dev:default --grep @local --ui",
-        "qa:local:ui": "pnpm run qa:default --grep @local --ui",
-
-        "qa:mobile:local:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui",
-
-        "a11y": "pnpm run a11y:local",
-        "a11y:local": "pnpm run dev:default --grep @a11y",
-        "a11y:ci": "pnpm run qa:default --grep @a11y"
-    },
-    "keywords": [],
-    "license": "ISC",
-    "devDependencies": {
-        "@axe-core/playwright": "4.10.1",
-        "@playwright/test": "^1.55.0",
-        "@types/node": "^20.9.4",
-        "@types/pdf-parse": "^1.1.5",
-        "axe-html-reporter": "2.2.11",
-        "axios": "^1.7.9",
-        "chalk": "4.1.2",
-        "cross-env": "^7.0.3",
-        "dotenv": "^17.2.0",
-        "fs-extra": "11.2.0",
-        "http-server": "14.1.1",
-        "nodemon": "^3.1.9",
-        "npm-run-all": "^4.1.5",
-        "pdf-parse": "^1.1.1",
-        "playwright-bdd": "^8.4.2",
-        "playwright-zephyr": "^1.2.0",
-        "prettier": "3.4.2",
-        "prettier-plugin-gherkin": "^3.1.1",
-        "rimraf": "^6.0.1",
-        "ts-node": "10.9.2",
-        "typescript": "^5.7.2"
-    }
+    "dev:default": "pnpm run bddgen && cross-env ENV=dev pnpm exec playwright test --grep-invert @ignore",
+    "qa:default": "pnpm run bddgen && cross-env ENV=qa pnpm exec playwright test --grep-invert @ignore",
+   
+    "dev:ui": "pnpm run dev:default --ui",
+    "qa:ui": "pnpm run qa:default --ui",
+   
+    "dev:api": "pnpm run dev:default --grep @api",
+    "qa:api": "pnpm run qa:default --grep @api",
+   
+    "qa:desktop": "pnpm run qa:default --grep @desktop",
+    "dev:desktop": "pnpm run dev:default --grep @desktop",
+    
+    "dev:pixel5": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile",
+    "dev:iphone12": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile",
+   
+    "dev:pixel5:ui": "cross-env DEVICES=pixel5 pnpm run dev:default --grep @mobile --ui",
+    "dev:iphone12:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep @mobile --ui",
+    
+    "qa:e2e": "pnpm run qa:default --grep @e2e",
+    "dev:e2e": "pnpm run dev:default --grep @e2e",
+    
+    "dev:login": "pnpm run dev:default --grep @noSSlogin",
+    "qa:login": "pnpm run qa:default --grep @noSSlogin",
+   
+    "dev:dashboard": "pnpm run dev:default --grep @dashboard",
+    "qa:dashboard": "pnpm run qa:default --grep @dashboard",
+    
+    "dev:order": "pnpm run dev:default --grep @order",
+    "qa:order": "pnpm run qa:default --grep @order",
+    
+    "dev:mergeorder": "cross-env WORKERS=1 pnpm run dev:default --grep @mergeorder --grep-invert @mobile",
+    "qa:mergeorder": "cross-env WORKERS=1 pnpm run qa:default --grep @mergeorder --grep-invert @mobile",
+    
+    "dev:mergeorder:mobile": "cross-env WORKERS=1 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
+    "qa:mergeorder:mobile": "cross-env WORKERS=1 pnpm run qa:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
+    
+    "qa:batch": "pnpm run qa:default --grep @batch",
+    "dev:batch": "pnpm run dev:default --grep @batch",
+    
+    "qa:formula": "pnpm run qa:default --grep @formula",
+    "dev:formula": "pnpm run dev:default --grep @formula",
+    
+    "qa:settings": "cross-env WORKERS=1 pnpm run qa:default --grep @settings",
+    "dev:settings": "cross-env WORKERS=1 pnpm run dev:default --grep @settings",
+   
+    "qa:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run qa:default --grep @invOrders",
+    "dev:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run dev:default --grep @invOrders",
+    
+    "qa:local": "pnpm run qa:default --grep @local",
+    "dev:local": "pnpm run dev:default --grep @local",
+    "dev:local:allBrowsers": "cross-env DEVICES=all pnpm run dev:default --grep @local",
+   
+    "dev:local:ui": "pnpm run dev:default --grep @local --ui",
+    "qa:local:ui": "pnpm run qa:default --grep @local --ui",
+    
+    "qa:mobile:local:ui": "cross-env DEVICES=iphone12 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@local)\" --grep-invert @ignore --ui",
+   
+    "a11y": "pnpm run a11y:local",
+    "a11y:local": "pnpm run dev:default --grep @a11y",
+    "a11y:ci": "pnpm run qa:default --grep @a11y"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.1",
+    "@playwright/test": "^1.55.0",
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.9.4",
+    "@types/pdf-parse": "^1.1.5",
+    "axe-html-reporter": "2.2.11",
+    "axios": "1.7.9",
+    "chalk": "4.1.2",
+    "cross-env": "^7.0.3",
+    "dotenv": "^17.2.0",
+    "fs-extra": "11.2.0",
+    "http-server": "14.1.1",
+    "nodemon": "^3.1.9",
+    "npm-run-all": "^4.1.5",
+    "pdf-parse": "^1.1.1",
+    "playwright-bdd": "^8.4.2",
+    "playwright-zephyr": "^1.2.0",
+    "prettier": "3.4.2",
+    "prettier-plugin-gherkin": "^3.1.1",
+    "rimraf": "^6.0.1",
+    "ts-node": "10.9.2",
+    "typescript": "^6.0.2"
+  }
 }

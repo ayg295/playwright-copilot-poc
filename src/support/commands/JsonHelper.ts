@@ -13,9 +13,9 @@ async function getFilePath(fileName: string): Promise<string> {
     const filePath = `${FIXTURES_PATH}/${fileName}.json`;
     try {
         await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
         // Ignore EEXIST - another process created it (race condition in parallel tests)
-        if (error.code !== 'EEXIST') throw error;
+        if (error instanceof Error && 'code' in error && error.code !== 'EEXIST') throw error;
     }
     return filePath;
 }
@@ -25,10 +25,10 @@ async function getFilePath(fileName: string): Promise<string> {
  * @param filePath - Full path to JSON file
  * @returns Parsed JSON object, or empty object if file not found/invalid
  */
-async function readJsonFile(filePath: string): Promise<Record<string, any>> {
+async function readJsonFile(filePath: string): Promise<Record<string, unknown>> {
     try {
         const content = await fs.promises.readFile(filePath, 'utf-8');
-        return JSON.parse(content);
+        return JSON.parse(content) as Record<string, unknown>;
     } catch {
         return {};
     }
@@ -59,9 +59,9 @@ export async function storeResponse(property: string, fileName: string, response
     try {
         const filePath = await getFilePath(fileName);
         await fs.promises.writeFile(filePath, JSON.stringify({ [property]: response }, null, 2), 'utf-8');
-        console.log('[AUT]', `Stored "${property}" in ${fileName}.json`);
+        process.stdout.write(chalk.green(`[AUT] Stored "${property}" in ${fileName}.json\n`));
     } catch (error) {
-        console.error(chalk.red(`Error writing ${fileName}.json:`), error);
+        process.stderr.write(chalk.red(`Error writing ${fileName}.json: ${error instanceof Error ? error.message : String(error)}\n`));
     }
 }
 
@@ -83,14 +83,14 @@ export async function storeResponse(property: string, fileName: string, response
  * // And I set "closeBatch" data as request from "input/batchData" json file
  * this.requestBody = await readJson("input/batchData", "closeBatch");
  */
-export async function readJson(fileName: string, property: string): Promise<any> {
+export async function readJson(fileName: string, property: string): Promise<unknown> {
     try {
         const filePath = `${FIXTURES_PATH}/${fileName}.json`;
         const content = await fs.promises.readFile(filePath, 'utf-8');
-        const data = JSON.parse(content);
+        const data = JSON.parse(content) as Record<string, unknown>;
         return data[property] ?? null;
     } catch (error) {
-        console.error(chalk.red(`Error reading ${fileName}.json:`), error);
+        process.stderr.write(chalk.red(`Error reading ${fileName}.json: ${error instanceof Error ? error.message : String(error)}\n`));
         return null;
     }
 }
@@ -122,9 +122,9 @@ export async function readWriteJson(property: string, fileName: string, value: s
         const data = await readJsonFile(filePath);
         data[property] = value;
         await fs.promises.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
-        console.log('[AUT]', `Saved "${property}": "${value}"`);
+        process.stdout.write(chalk.green(`[AUT] Saved "${property}": "${value}"\n`));
     } catch (error) {
-        console.error(chalk.red(`Error saving ${property}:`), error);
+        process.stderr.write(chalk.red(`Error saving ${property}: ${error instanceof Error ? error.message : String(error)}\n`));
     }
 }
 
@@ -149,15 +149,15 @@ export async function readWriteJson(property: string, fileName: string, value: s
  * //   | batchId  |
  * this.keys = extractKeysFromJson(this.params, ["userId", "batchId"]);
  */
-export function extractKeysFromJson(jsonData: any, keyPaths: string[]): Record<string, any> {
-    const result: Record<string, any> = {};
+export function extractKeysFromJson(jsonData: Record<string, unknown>, keyPaths: string[]): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
 
     for (const keyPath of keyPaths) {
         const keys = keyPath.replace(/\[(\d+)\]/g, '.$1').split('.');
-        let value: any = jsonData;
+        let value: unknown = jsonData;
 
         for (const key of keys) {
-            value = value?.[key];
+            value = (value as Record<string, unknown>)?.[key];
             if (value === undefined) break;
         }
 

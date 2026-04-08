@@ -47,8 +47,12 @@ export default class InvOrdersPage {
 
   async checkOrderStatus(orderStatus: string) {
     await this.orderSavedNotification.waitFor();
-    const orderNumber = (await this.orderSavedNotification.textContent()).split(" ")[2];
-    console.log(chalk.blue(`Extracted order number: ${orderNumber}`));
+    const notificationText = await this.orderSavedNotification.textContent();
+    if (!notificationText) {
+      throw new Error('Order saved notification text is empty');
+    }
+    const orderNumber = notificationText.split(" ")[2];
+    process.stdout.write(chalk.blue(`Extracted order number: ${orderNumber}\n`));
     await expect(this.page.locator(`a:has(p:text-is("PO#${orderNumber}")) span:text-is("${orderStatus}")`)).toBeVisible();
   }
 

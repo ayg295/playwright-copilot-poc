@@ -1,7 +1,3 @@
----
-applyTo: "**/*.{ts,tsx}"
----
-
 # Copilot PR Code Review Guide
 
 ## Framework & Technology Stack
@@ -613,7 +609,7 @@ Business/technical reason for changes
 ```bash
 pnpm run lint               # Check linting issues
 pnpm exec eslint src/ --fix # Auto-fix linting issues
-pnpm run dev:head           # Run tests in UI mode
+pnpm run dev:ui             # Run tests in UI mode
 ```
 
 ### Common Pitfalls to Avoid

@@ -26,7 +26,7 @@ export default class NewJobDrawerPage {
     modelTextbox: this.page.locator('//input[@name="model"]'),
   }
   
-  async verifyMakeDropdownList(characters, expectedOptions) {
+  async verifyMakeDropdownList(characters: string, expectedOptions: string[]) {
     await this.actionHelper.click(this.Elements.make);
     await this.actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
     await this.actionHelper.type(this.Elements.makeTextbox, characters);
@@ -36,13 +36,13 @@ export default class NewJobDrawerPage {
     expect(actualOptions).toEqual(expect.arrayContaining(expectedOptions));
   }
 
-  async enterMakeText(make) {
+  async enterMakeText(make: string) {
     await this.actionHelper.click(this.Elements.make);
     await this.actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
     await this.actionHelper.type(this.Elements.makeTextbox, make);
   }
 
-  async selectMakeByTypingAndChooseFromDropdown(make) {
+  async selectMakeByTypingAndChooseFromDropdown(make: string) {
     await this.actionHelper.click(this.Elements.make);
     await this.actionHelper.clearTextIfPresent(this.Elements.makeTextbox);
     await this.actionHelper.type(this.Elements.makeTextbox, make);
@@ -64,7 +64,7 @@ export default class NewJobDrawerPage {
     expect(value).toBe('');
   }
 
-  async assertMakeOrModelValue(makeOrModel, expectedValue) {
+  async assertMakeOrModelValue(makeOrModel: string, expectedValue: string) {
     if (makeOrModel.toLowerCase() === "make") {
       const makeValue = await this.actionHelper.getInputValue(this.Elements.make);
       expect(makeValue).toBe(expectedValue);
@@ -146,7 +146,7 @@ export default class NewJobDrawerPage {
     await this.actionHelper.customWait(1);
   }
 
-  async isDateInRange(dateStr) {
+  async isDateInRange(dateStr: string) {
     // Input expected in 'MM/DD/YYYY' format
     const userDate = new Date(dateStr);
     const today = new Date();

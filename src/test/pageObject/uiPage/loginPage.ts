@@ -45,14 +45,22 @@ export default class LoginPage {
 
 
   async goToPaintIQLoginPage() {
-    await this.actionHelper.navigateTo(process.env.login);
+    const loginUrl = process.env.login;
+    const darwinRedirectUrl = process.env.DarwinRedirectLogin;
+    if (!loginUrl) {
+      throw new Error('Environment variable login is not set');
+    }
+    if (!darwinRedirectUrl) {
+      throw new Error('Environment variable DarwinRedirectLogin is not set');
+    }
+    await this.actionHelper.navigateTo(loginUrl);
     await this.actionHelper.waitForSelector(this.Elements.loginButton, 30000);
     const isVisible = await this.assertHelper.isVisible(this.Elements.loginButton);
     if (!isVisible) {
       throw new Error("Login button is not visible on the page.");
     }
     await this.actionHelper.click(this.Elements.loginButton);
-    await this.page.waitForURL(process.env.DarwinRedirectLogin, { waitUntil: 'commit', timeout: 30000 });
+    await this.page.waitForURL(darwinRedirectUrl, { waitUntil: 'commit', timeout: 30000 });
   }
 
   async goToPaintIQHomePage() {
@@ -66,7 +74,11 @@ export default class LoginPage {
   }
 
   async checkDarwinUrl() {
-    return await this.assertHelper.isContainURL(process.env.DarwinRedirectLogin)
+    const darwinRedirectUrl = process.env.DarwinRedirectLogin;
+    if (!darwinRedirectUrl) {
+      throw new Error('Environment variable DarwinRedirectLogin is not set');
+    }
+    return await this.assertHelper.isContainURL(darwinRedirectUrl);
   }
 
   async paintIQLogin(username: string, maxRetries = 3) {
@@ -78,9 +90,17 @@ export default class LoginPage {
       throw new Error(`Environment variable for username "${username}" not found. Skipping login attempts.`);
     }
 
+    if (!CodyPass) {
+      throw new Error('Environment variable CodyPass is not set');
+    }
+
+    if (!CodyPass1) {
+      throw new Error('Environment variable CodyPass1 is not set');
+    }
+
     while (attempt < maxRetries) {
       try {
-        console.log(chalk.green(`Attempt ${attempt + 1}: Trying to log in...`));
+        process.stdout.write(chalk.green(`Attempt ${attempt + 1}: Trying to log in...\n`));
         // Fill in login form
         if (userName.startsWith('cody')) {
           await this.enterMsoCredentials(userName, CodyPass);
@@ -90,7 +110,7 @@ export default class LoginPage {
         await this.actionHelper.waitforLoadPage();
         return; // Exit if successful
       } catch (error) {
-        console.error(chalk.red(`Login attempt ${attempt + 1} failed:`, error.message));
+        process.stderr.write(chalk.red(`Login attempt ${attempt + 1} failed: ${(error as Error).message}\n`));
         attempt++;
         if (attempt >= maxRetries) {
           throw new Error(`Login failed after ${maxRetries} attempts`);
@@ -100,15 +120,19 @@ export default class LoginPage {
   }
 
   async enterMsoCredentials(username: string, password: string) {
+    const baseUrl = process.env.BASEURL;
+    if (!baseUrl) {
+      throw new Error('Environment variable BASEURL is not set');
+    }
     await this.enterUsername(username);
     await this.enterPassword(password);
-    await this.page.waitForURL(process.env.BASEURL, { timeout: 30000 });
+    await this.page.waitForURL(baseUrl, { timeout: 30000 });
     await this.actionHelper.customWait(6);
 
     // Handle login failure
     if (await this.assertHelper.isVisible(this.Elements.errorMessage)) {
       await this.loginFailureMso();
-      console.error(chalk.red("Unable to Login due to incorrect Username or Password"));
+      process.stderr.write(chalk.red("Unable to Login due to incorrect Username or Password\n"));
       throw new Error('Unable to Login due to incorrect Username or Password');
     }
     //await this.actionHelper.waitforLoadPage();
@@ -127,8 +151,8 @@ export default class LoginPage {
 
   async msoCookie() {
     if (await this.assertHelper.isVisible(this.Elements.cookieBanner) === true) {
-      await this.actionHelper.click(this.Elements.acceptCookie)
-      console.log(chalk.green("Cookie banner accepted."));
+      await this.actionHelper.click(this.Elements.acceptCookie);
+      process.stdout.write(chalk.green("Cookie banner accepted.\n"));
     }
   }
 
@@ -139,33 +163,33 @@ export default class LoginPage {
   async authenticateWithCredentials(username: string, password: string, maxRetries = 3): Promise<'success' | 'invalid_credentials'> {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        console.log(chalk.green(`Attempt ${attempt}: Trying to log in...`));
+        process.stdout.write(chalk.green(`Attempt ${attempt}: Trying to log in...\n`));
         await this.enterMsoCredentials(username, password);
         await this.actionHelper.waitforLoadPage();
 
         if (await this.isInvalidCredentialsErrorVisible()) {
-          console.error(chalk.red('Invalid username or password.'));
+          process.stderr.write(chalk.red('Invalid username or password.\n'));
           return 'invalid_credentials';
         }
 
         if (await this.isLoginSuccessful()) {
-          console.log(chalk.green('Login successful.'));
+          process.stdout.write(chalk.green('Login successful.\n'));
           return 'success';
         }
 
         if (await this.isDistributorLoginSuccessful()) {
-          console.log(chalk.green('Distributor Login successful.'));
+          process.stdout.write(chalk.green('Distributor Login successful.\n'));
           return 'success';
         }
 
-        console.warn(chalk.yellow('Login not successful, retrying...'));
+        process.stdout.write(chalk.yellow('Login not successful, retrying...\n'));
         await this.goToPaintIQLoginPage();
       } catch (error) {
         if (await this.isInvalidCredentialsErrorVisible()) {
-          console.error(chalk.red('Invalid username or password (detected after error).'));
+          process.stderr.write(chalk.red('Invalid username or password (detected after error).\n'));
           return 'invalid_credentials';
         }
-        console.error(chalk.red(`Login attempt ${attempt} failed: ${error.message}`));
+        process.stderr.write(chalk.red(`Login attempt ${attempt} failed: ${(error as Error).message}\n`));
         await this.goToPaintIQLoginPage();
       }
       // Optional: wait before retrying
@@ -189,7 +213,11 @@ export default class LoginPage {
   }
 
   async navigateToPreLoginScreen() {
-    await this.actionHelper.navigateTo(process.env.login);
+    const loginUrl = process.env.login;
+    if (!loginUrl) {
+      throw new Error('Environment variable login is not set');
+    }
+    await this.actionHelper.navigateTo(loginUrl);
     await this.actionHelper.waitForSelector(this.Elements.loginButton);
   }
 
@@ -296,7 +324,15 @@ export default class LoginPage {
   }
 
   async goToDistributorLoginPage() {
-    await this.actionHelper.navigateTo(process.env.DistributorPreLogin);
+    const distributorPreLoginUrl = process.env.DistributorPreLogin;
+    const distributorLoginUrl = process.env.DistributorLogin;
+    if (!distributorPreLoginUrl) {
+      throw new Error('Environment variable DistributorPreLogin is not set');
+    }
+    if (!distributorLoginUrl) {
+      throw new Error('Environment variable DistributorLogin is not set');
+    }
+    await this.actionHelper.navigateTo(distributorPreLoginUrl);
     await this.actionHelper.waitforLoadPage();
     const isVisible = await this.assertHelper.isVisible(this.Elements.loginButton);
     if (!isVisible) {
@@ -304,7 +340,7 @@ export default class LoginPage {
     }
     await this.actionHelper.click(this.Elements.loginButton);
     await this.actionHelper.waitforLoadPage();
-    await this.page.waitForURL(process.env.DistributorLogin, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await this.page.waitForURL(distributorLoginUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   }
 
   async isUserSignedInToDistributorApplication() {
