@@ -27,8 +27,8 @@ importers:
         specifier: 2.2.11
         version: 2.2.11(axe-core@4.10.3)
       axios:
-        specifier: 1.7.9
-        version: 1.7.9
+        specifier: 1.13.5
+        version: 1.13.5
       chalk:
         specifier: 4.1.2
         version: 4.1.2
@@ -259,8 +259,8 @@ packages:
     peerDependencies:
       axe-core: '>=3'
 
-  axios@1.7.9:
-    resolution: {integrity: sha512-LhLcE7Hbiryz8oMDdDptSrWowmB4Bl6RCt6sIJKpRB4XtVf0iEgewX3au/pJqm+Py1kCASkb/FFKjxQaLtxJvw==}
+  axios@1.13.5:
+    resolution: {integrity: sha512-cz4ur7Vb0xS4/KUN0tPWe44eqxrIu31me+fbang3ijiNscE129POzipJJA6zniq2C/Z6sJCjMimjS8Lc/GAs8Q==}
 
   balanced-match@1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
@@ -1462,7 +1462,7 @@ snapshots:
       axe-core: 4.10.3
       mustache: 4.2.0
 
-  axios@1.7.9:
+  axios@1.13.5:
     dependencies:
       follow-redirects: 1.15.11
       form-data: 4.0.5
@@ -2199,7 +2199,7 @@ snapshots:
     dependencies:
       '@types/adm-zip': 0.5.7
       adm-zip: 0.5.16
-      axios: 1.7.9
+      axios: 1.13.5
       picocolors: 1.1.1
       table: 6.9.0
     transitivePeerDependencies:
