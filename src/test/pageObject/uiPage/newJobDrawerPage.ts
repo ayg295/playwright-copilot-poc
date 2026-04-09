@@ -33,7 +33,7 @@ export default class NewJobDrawerPage {
     const optionLocator = this.page.locator('li[role="option"]');
     await optionLocator.first().waitFor({ state: 'visible', timeout: 5000 });
     const actualOptions = (await optionLocator.allTextContents()).map(opt => opt.trim());
-    expect(actualOptions).toEqual(expect.arrayContaining(expectedOptions));
+    expect.soft(actualOptions).toEqual(expect.arrayContaining(expectedOptions));
   }
 
   async enterMakeText(make: string) {
@@ -61,16 +61,16 @@ export default class NewJobDrawerPage {
   async expectModelFieldToBeReset() {
     const modelInput = this.Elements.modelTextbox;
     const value = await modelInput.inputValue();
-    expect(value).toBe('');
+    expect.soft(value).toBe('');
   }
 
   async assertMakeOrModelValue(makeOrModel: string, expectedValue: string) {
     if (makeOrModel.toLowerCase() === "make") {
       const makeValue = await this.actionHelper.getInputValue(this.Elements.make);
-      expect(makeValue).toBe(expectedValue);
+      expect.soft(makeValue).toBe(expectedValue);
     } else {
       const modelValue = await this.actionHelper.getInputValue(this.Elements.model);
-      expect(modelValue).toBe(expectedValue);
+      expect.soft(modelValue).toBe(expectedValue);
     }
   }
 
@@ -82,7 +82,7 @@ export default class NewJobDrawerPage {
   async assertModelOptionDoesNotContain(value: string) {
     await this.actionHelper.click(this.Elements.model);
     const modelOptions = await this.page.locator('li[role="option"]').allTextContents();
-    expect(modelOptions.map(opt => opt.trim())).not.toContain(value.trim());
+    expect.soft(modelOptions.map(opt => opt.trim())).not.toContain(value.trim());
   }
 
   async clickOnCloseDrawerButton() {
@@ -178,7 +178,7 @@ export default class NewJobDrawerPage {
   async verifyROAsMandatoryField() {
     const roInput = this.Elements.roNumberTextbox;
     const isRequired = await roInput.getAttribute('required');
-    expect(isRequired).not.toBeNull();
+    expect.soft(isRequired).not.toBeNull();
   }
 
   async isPaintHoursWarningMessagePresent(paintHoursWarning: string) {
@@ -245,6 +245,6 @@ export default class NewJobDrawerPage {
       .map(t => t.trim())
       .filter(Boolean);
 
-    expect(options).toContain(expectedValue.trim());
+    expect.soft(options).toContain(expectedValue.trim());
   }
 }

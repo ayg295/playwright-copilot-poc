@@ -146,7 +146,7 @@ Then('I see application booth edit field', async function ({ createBatchPage }) 
 
 Then('the single active booth is preselected in the booth field', async function ({ createBatchPage }) {
   const selectedBooth = await createBatchPage.getSelectedApplicationBooth();
-  expect(selectedBooth).toBe('1'); // Right now only one booth '1' is active in test data
+  expect.soft(selectedBooth).toBe('1'); // Right now only one booth '1' is active in test data
 });
 
 Then('the application booth field editable', async function ({ createBatchPage }) {
@@ -156,7 +156,7 @@ Then('the application booth field editable', async function ({ createBatchPage }
 Then('the application booth field is blank and editable', async function ({ createBatchPage }) {
   await createBatchPage.verifyApplicationBoothFieldEditable();
   const selectedBooth = await createBatchPage.getSelectedApplicationBooth();
-  expect(selectedBooth).toBe('');
+  expect.soft(selectedBooth).toBe('');
 });
 
 When('I select application booth as {string}', async function ({ createBatchPage }, boothName: string) {
@@ -165,7 +165,7 @@ When('I select application booth as {string}', async function ({ createBatchPage
 
 Then('I see multiple booths', async function ({ createBatchPage }) {
   const boothCount = await createBatchPage.getApplicationBoothCount();
-  expect(boothCount).toBeGreaterThan(1);
+  expect.soft(boothCount).toBeGreaterThan(1);
 });
 
 When('I click on application booth edit field', async function ({ createBatchPage }) {
@@ -202,10 +202,6 @@ Given('I wait until my Enter Actuals are loaded', async function ({ createBatchP
   await page.waitForLoadState('load');
   await createBatchPage.continueButton.waitFor()
   await expect(page.getByRole('button', { name: 'BATCH NOTES' })).toBeVisible();
-})
-
-When('I fill in the actual amounts with the target amounts', async function ({ createBatchPage }) {
-  await createBatchPage.fillActualAmountsWithTargetAmounts();
 })
 
 Given('I wait until I see Minimum Ingredient Quantity Alert', async function ({ createBatchPage, page }) {

@@ -75,7 +75,7 @@ When('I change and verify the minimum ingredient quantity amount to be for {stri
     await settingsPage.minimumIngredientQuantityInput.fill(amount);
     await settingsPage.minimumIngredientQuantityInput.blur();
     await settingsPage.waitForFormulaBatchTab();
-    await expect(settingsPage.minimumIngredientQuantityInput).toHaveValue(amount);
+    await expect.soft(settingsPage.minimumIngredientQuantityInput).toHaveValue(amount);
 });
 
 Then('minimum ingredient quantity field is disabled', async function ({ settingsPage }) {
@@ -84,7 +84,7 @@ Then('minimum ingredient quantity field is disabled', async function ({ settings
 
 Then('I should see minimum ingredient quantity alert {string}', async function ({ settingsPage }, message: string) {
     await expect(settingsPage.minimumIngredientQuantityAlert).toBeVisible();
-    await expect(settingsPage.minimumIngredientQuantityAlert).toHaveText(message);
+    await expect.soft(settingsPage.minimumIngredientQuantityAlert).toHaveText(message);
 });
 
 Then('I should not see minimum ingredient quantity alert', async function ({ settingsPage }) {

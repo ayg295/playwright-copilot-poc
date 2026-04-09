@@ -87,19 +87,19 @@ export default class EditJobDrawerPage {
 
   async validateEditJobAutoPopulatedValues(expectedValue: { [key: string]: string }) {
     const colorCode = await this.actionHelper.getInputValue(this.basePage.Elements.colorCodeTextbox);
-    expect(colorCode).toBe(expectedValue['ColorCode']);
+    expect.soft(colorCode).toBe(expectedValue['ColorCode']);
 
     const make = await this.actionHelper.getInputValue(this.basePage.Elements.makeTextbox);
-    expect(make).toBe(expectedValue['Make']);
+    expect.soft(make).toBe(expectedValue['Make']);
 
     const model = await this.actionHelper.getInputValue(this.basePage.Elements.modelTextbox);
-    expect(model).toBe(expectedValue['Model']);
+    expect.soft(model).toBe(expectedValue['Model']);
 
     const year = await this.actionHelper.getInputValue(this.basePage.Elements.yearTextbox);
-    expect(year).toBe(expectedValue['Year']);
+    expect.soft(year).toBe(expectedValue['Year']);
 
     const assignee = await this.actionHelper.getText(this.basePage.Elements.assignPainterDropdown);
-    expect(assignee?.trim()).toBe(expectedValue['Assignee']);
+    expect.soft(assignee?.trim()).toBe(expectedValue['Assignee']);
   }
 
   async assertUpdateAndCancelButton() {

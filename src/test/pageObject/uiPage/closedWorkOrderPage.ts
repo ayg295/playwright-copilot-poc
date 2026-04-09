@@ -33,12 +33,12 @@ export default class ClosedWorkOrderPage {
     const deliveryHeader = await this.actionHelper.getInnerText(this.Elements.deliveryText);
     const paintHoursHeader = await this.actionHelper.getInnerText(this.Elements.paintHoursText);
     const painterHeader = await this.page.getByText('Painter', { exact: true });
-    expect(orderDetailsHeader).toBe('Order Details');
-    expect(vehicleHeader).toBe('Vehicle');
-    expect(colorCodeHeader).toBe('Color Code');
-    expect(vinHeader).toBe('VIN (last 10)');
-    expect(deliveryHeader).toBe('Delivery');
-    expect(paintHoursHeader).toBe('Paint Hours');
+    expect.soft(orderDetailsHeader).toBe('Order Details');
+    expect.soft(vehicleHeader).toBe('Vehicle');
+    expect.soft(colorCodeHeader).toBe('Color Code');
+    expect.soft(vinHeader).toBe('VIN (last 10)');
+    expect.soft(deliveryHeader).toBe('Delivery');
+    expect.soft(paintHoursHeader).toBe('Paint Hours');
     await expect(painterHeader).toBeVisible();
   }
 

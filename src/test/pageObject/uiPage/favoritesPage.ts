@@ -52,10 +52,10 @@ export default class FavoritesPage {
             const createDate = await this.actionHelper.getInnerText(this.Elements.createDate, i);
             await this.page.waitForTimeout(500);
             // Validate expected to actual result data
-            if (data[i]["favorite Name"]) { expect(favoriteName).toBe(data[i]["Favorite Name"]); }
-            if (data[i]["Quality"]) { expect(quality).toBe(data[i]["Quality"]); }
-            if (data[i]["Formula #"]) expect(formulaNumber).toBe(data[i]["Formula #"])
-            if (data[i]["Date Created"]) { expect(createDate).toBe(data[i]["Date Created"]); }
+            if (data[i]["favorite Name"]) { expect.soft(favoriteName).toBe(data[i]["Favorite Name"]); }
+            if (data[i]["Quality"]) { expect.soft(quality).toBe(data[i]["Quality"]); }
+            if (data[i]["Formula #"]) expect.soft(formulaNumber).toBe(data[i]["Formula #"])
+            if (data[i]["Date Created"]) { expect.soft(createDate).toBe(data[i]["Date Created"]); }
             await this.actionHelper.waitforLoadPage()
         }
     }

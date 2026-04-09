@@ -80,9 +80,9 @@ Then('I {string} see new work order created within work order list:', async func
     const presentOrNot = await dashboardPage.workOrderPresent(colorCode, roNumber, make, year);
 
     if (shouldOrShouldNot === 'should') {
-      expect(presentOrNot, 'Work Order not created').toBeTruthy();
+      expect.soft(presentOrNot, 'Work Order not created').toBeTruthy();
     } else if (shouldOrShouldNot === 'should not') {
-      expect(presentOrNot, 'Work Order created').toBeFalsy();
+      expect.soft(presentOrNot, 'Work Order created').toBeFalsy();
     }
   }
 });
@@ -96,7 +96,7 @@ Then('my jobs count should increment by 1', async function ({dashboardPage, work
         throw new Error('initialJobCount must be set by a previous step');
     }
     const newJobCount = await dashboardPage.getJobCount();
-    expect(newJobCount).toBe(workOrderContext.initialJobCount + 1);
+  expect.soft(newJobCount).toBe(workOrderContext.initialJobCount + 1);
 });
 
 Then('I should see RO number along with other fields in every card layout', async function ({dashboardPage, workOrderContext}){
@@ -131,9 +131,9 @@ Then('I {string} see new work order created with the given RO number for table v
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInTableView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} not found`).toBeTruthy();
+    expect.soft(presentOrNot, `Work Order with RO number ${roNumberToCheck} not found`).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} was found`).toBeFalsy();
+    expect.soft(presentOrNot, `Work Order with RO number ${roNumberToCheck} was found`).toBeFalsy();
   }
 });
 
@@ -146,9 +146,9 @@ Then('I {string} see new work order created with the given RO number for card vi
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(roNumberToCheck);
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} not found`).toBeTruthy();
+    expect.soft(presentOrNot, `Work Order with RO number ${roNumberToCheck} not found`).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot, `Work Order with RO number ${roNumberToCheck} was found`).toBeFalsy();
+    expect.soft(presentOrNot, `Work Order with RO number ${roNumberToCheck} was found`).toBeFalsy();
   }
 });
 
@@ -157,9 +157,9 @@ Then('I {string} see view job button', async function ({dashboardPage}, shouldOr
   const presentOrNot = await dashboardPage.isViewJobButtonDisplayed();
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot, `View Job button not found`).toBeTruthy();
+    expect.soft(presentOrNot, `View Job button not found`).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot, `View Job button found`).toBeFalsy();
+    expect.soft(presentOrNot, `View Job button found`).toBeFalsy();
   }
 });
 
@@ -169,7 +169,7 @@ When('I open the card view layout and wait for order details', async function ({
 
 Then('I should not see action bar displayed', async function ({dashboardPage}) {
   const isActionBarDisplayed = await dashboardPage.isActionBarDisplayed();
-  expect(isActionBarDisplayed, 'Action bar displayed').toBeFalsy();
+  expect.soft(isActionBarDisplayed, 'Action bar displayed').toBeFalsy();
 });
 
 
@@ -193,12 +193,12 @@ When("I save the RO number for the first created WO", async function ({dashboard
   const roFromUi = await dashboardPage.getFirstCardRoNumber();
   this.savedRoNumber = roFromUi;
 
-  if (this.roNumber) expect(this.savedRoNumber).toBe(this.roNumber);
+  if (this.roNumber) expect.soft(this.savedRoNumber).toBe(this.roNumber);
 });
 
 Then("I should see only the master work order exists for the RO", async function ({dashboardPage}) {
   const roFromUi = await dashboardPage.getFirstCardRoNumber();
-  expect(roFromUi).toBe(this.savedRoNumber);
+  expect.soft(roFromUi).toBe(this.savedRoNumber);
 });
 
 Then('I should not see the deselected work order in the dashboard page', async function ({ dashboardPage ,workOrderContext }) {
@@ -235,9 +235,9 @@ Then('I {string} see {string} BMS work order displayed with the given RO number 
   const presentOrNot = await dashboardPage.isWorkOrderWithRONumberPresentInCardView(ro!);
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot, `Work Order with RO number ${ro} not found`).toBeTruthy();
+    expect.soft(presentOrNot, `Work Order with RO number ${ro} not found`).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot, `Work Order with RO number ${ro} was found`).toBeFalsy();
+    expect.soft(presentOrNot, `Work Order with RO number ${ro} was found`).toBeFalsy();
   } else {
     throw new Error(`Invalid shouldOrShouldNot value: "${shouldOrShouldNot}" (use "should" or "should not")`);
   }

@@ -168,7 +168,7 @@ export default class AssertHelper {
             const element = this.page.getByRole("columnheader", { name: row["Header"], exact: true });
             await element.waitFor({ state: "attached", timeout });
             const column = await element.textContent({ timeout });
-            expect(column).toBe(row["Header"]);
+            expect.soft(column).toBe(row["Header"]);
             console.log("[AUT]", `${column} Header is Available`);
         }
     }
@@ -180,7 +180,7 @@ export default class AssertHelper {
             const element = locator.nth(i);
             await element.waitFor({ state: "attached", timeout });
             const column = await element.textContent({ timeout });
-            expect(column?.trim()).toBe(headers[i]["Header"]);
+            expect.soft(column?.trim()).toBe(headers[i]["Header"]);
             console.log("[AUT]", `${column?.trim()} Header is Available`);
         }
     }

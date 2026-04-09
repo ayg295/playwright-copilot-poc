@@ -40,7 +40,7 @@ Then('I should see warnings for year {string}', async function ({ newJobDrawerPa
 
 Then('I should see add new job submit button is {string}', async function ({ newJobDrawerPage }, enabledOrDisabled: string) {
   const isEnabledOrDisabled = await newJobDrawerPage.isAddNewJobSubmitButtonEnabledOrDisabled(enabledOrDisabled);
-  expect(isEnabledOrDisabled).toBeTruthy();
+  expect.soft(isEnabledOrDisabled).toBeTruthy();
 });
 
 Then('I {string} see RO already exists warning {string}', async function ({ newJobDrawerPage }, shouldOrShouldNot: string, roExistWarning: string) {
@@ -48,9 +48,11 @@ Then('I {string} see RO already exists warning {string}', async function ({ newJ
   const presentOrNot = await newJobDrawerPage.isRoAlreadyExistsErrorMessagePresent(roExistWarning);
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot).toBeTruthy();
+    expect.soft(presentOrNot).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot).toBeFalsy();
+    expect.soft(presentOrNot).toBeFalsy();
+  } else {
+    throw new Error(`Invalid expectation "${shouldOrShouldNot}". Expected "should" or "should not".`);
   }
 });
 
@@ -82,9 +84,9 @@ Then('I should see VIN, Paint hrs and delivery date field added to the drawer', 
   const isPaintHrsBoxVisible = await newJobDrawerPage.isPaintHoursTextboxVisible();
   const isVinBoxVisible = await newJobDrawerPage.isVINTextboxVisible();
 
-  expect(isDateBoxVisible).toBeTruthy();
-  expect(isPaintHrsBoxVisible).toBeTruthy();
-  expect(isVinBoxVisible).toBeTruthy();
+  expect.soft(isDateBoxVisible).toBeTruthy();
+  expect.soft(isPaintHrsBoxVisible).toBeTruthy();
+  expect.soft(isVinBoxVisible).toBeTruthy();
 });
 
 Then('RO Number field should have the required attribute', async function ({ newJobDrawerPage }) {
@@ -121,9 +123,9 @@ Then('I {string} see the {string} warning message {string}', async function ({ n
   }
 
   if (shouldOrShouldNot === 'should') {
-    expect(presentOrNot).toBeTruthy();
+    expect.soft(presentOrNot).toBeTruthy();
   } else if (shouldOrShouldNot === 'should not') {
-    expect(presentOrNot).toBeFalsy();
+    expect.soft(presentOrNot).toBeFalsy();
   } else {
     throw new Error(`Unknown expectation: ${shouldOrShouldNot}`);
   }

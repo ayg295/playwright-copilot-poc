@@ -227,7 +227,7 @@ export default class CreateBatchPage {
   async verifyMixBatchText(msg: string) {
     // Use a generic locator for the mix batch text since the class changes dynamically
     const mixBatchTextLocator = this.page.locator("//p[contains(@class, 'mix-batch') and contains(text(), '" + msg + "')]");
-    await expect(mixBatchTextLocator).toHaveText(msg);
+    await expect.soft(mixBatchTextLocator).toHaveText(msg);
   }
 
 

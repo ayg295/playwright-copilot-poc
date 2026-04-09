@@ -217,19 +217,19 @@ export default class SearchPage {
 
             // Assertions already handle the waiting/async logic
             if (row["Product Quality"]) {
-                await expect(this.productQuality.nth(i)).toHaveText(row["Product Quality"]);
+                await expect.soft(this.productQuality.nth(i)).toHaveText(row["Product Quality"]);
             }
             if (row["Color Name"]) {
-                await expect(this.colorName.nth(i)).toHaveText(row["Color Name"]);
+                await expect.soft(this.colorName.nth(i)).toHaveText(row["Color Name"]);
             }
             if (row["OEM"]) {
-                await expect(this.oem.nth(i)).toHaveText(row["OEM"]);
+                await expect.soft(this.oem.nth(i)).toHaveText(row["OEM"]);
             }
             if (row["Variant"]) {
-                await expect(this.variantDescription.nth(i)).toHaveText(row["Variant"]);
+                await expect.soft(this.variantDescription.nth(i)).toHaveText(row["Variant"]);
             }
             if (row["Coarseness"]) {
-                await expect(this.coarseness.nth(i)).toHaveText(row["Coarseness"]);
+                await expect.soft(this.coarseness.nth(i)).toHaveText(row["Coarseness"]);
             }
         }
     }
@@ -240,7 +240,7 @@ export default class SearchPage {
         const containers = this.page.locator(`[class="${containerClass}"]`); 
         for (let i = 0; i < variants.length; i++) {   
             const heading = containers.nth(i).getByRole('heading'); 
-            await expect(heading).toHaveText(variants[i]); 
+            await expect.soft(heading).toHaveText(variants[i]); 
         } 
     }
 }

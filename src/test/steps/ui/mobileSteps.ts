@@ -45,7 +45,7 @@ Then('I should see {int} menu items', async function ({ page }, expectedCount: n
 Then('I should see more than {int} sidebar items', async function ({ page }, minCount: number) {
     const sidebarItems = page.locator('.gcp-sidebar--links .gcp-sidebar-item');
     const actualCount = await sidebarItems.count();
-    expect(actualCount).toBeGreaterThan(minCount);
+    expect.soft(actualCount).toBeGreaterThan(minCount);
 });
 
 Then('I should see the left-side menu', async function ({assertHelper, page}) {

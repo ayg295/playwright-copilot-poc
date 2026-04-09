@@ -234,7 +234,7 @@ export default class SettingsPage {
         await input.click();
         await this.optionListItems.first().waitFor({ state: 'visible', timeout: 5000 });
         const actualOptions = (await this.optionListItems.allTextContents()).map(opt => opt.trim());
-        expect(actualOptions).toEqual(expectedOptions);
+        expect.soft(actualOptions).toEqual(expectedOptions);
     }
 
     /**

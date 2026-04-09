@@ -360,7 +360,7 @@ export default class LoginPage {
   async verifyUserMenuOptions() {
     const expectedOptions = ['My Profile', 'Support', 'Language', 'Logout'];
     const actualOptions = await this.page.locator('ul[role="menu"] li p').allTextContents();
-    expect(actualOptions).toEqual(expectedOptions);
+    expect.soft(actualOptions).toEqual(expectedOptions);
   }
 
   async clickLogout() {

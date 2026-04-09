@@ -259,9 +259,9 @@ export default class DashboardPage {
           .map(n => n.textContent?.trim())
           .filter(Boolean));
 
-    expect(roLabel).toBe('RO #');
-    expect(roValue).toBe(roNumber);
-    expect(actualOtherFields).toEqual(expectedOtherFields);
+    expect.soft(roLabel).toBe('RO #');
+    expect.soft(roValue).toBe(roNumber);
+    expect.soft(actualOtherFields).toEqual(expectedOtherFields);
   }
 
   async validatePaintHrsAndDeliveryDateInDashboardPage() {
@@ -405,7 +405,7 @@ export default class DashboardPage {
   async verifyAlertMessage(message: string) {
     await this.actionHelper.waitForSelector(this.Elements.alertMessageText);
     const alertText = await this.actionHelper.getText(this.Elements.alertMessageText);
-    expect((alertText ?? '').trim()).toBe(message);
+    expect.soft((alertText ?? '').trim()).toBe(message);
     await this.Elements.editDrawerDialogBox.waitFor({ state: 'hidden', timeout: 30000 });
   }
 
@@ -421,7 +421,7 @@ export default class DashboardPage {
         .filter(Boolean)
     );
 
-    expect(roLabel).toBe("RO #");
+    expect.soft(roLabel).toBe("RO #");
     expect(roValue, "RO value not found on first card").toBeTruthy();
 
     return roValue as string;
@@ -442,7 +442,7 @@ export default class DashboardPage {
 
   async expectRoNotPresent(targetRo: string) {
     const roNumbers = await this.getAllRoNumbersFromCards();
-    expect(roNumbers, `RO ${targetRo} should not be present`).not.toContain(targetRo);
+    expect.soft(roNumbers, `RO ${targetRo} should not be present`).not.toContain(targetRo);
   }
 
   async expectBothRoNumbersDisplayed(roNumbersToFind: string[]): Promise<void> {
@@ -452,7 +452,7 @@ export default class DashboardPage {
       const normalized = String(ro ?? '').trim();
       expect(normalized, 'RO number was empty/undefined').toBeTruthy();
 
-      expect(
+      expect.soft(
         roNumbersOnDashboard,
         `Expected RO ${normalized} on dashboard. Found: ${roNumbersOnDashboard.join(', ')}`
       ).toContain(normalized);
@@ -475,10 +475,10 @@ export default class DashboardPage {
     const card = this.cardByRo(expected.repairOrderId);
 
     await expect(card).toBeVisible();
-    await expect(card).toContainText(expected.repairOrderId);
+    await expect.soft(card).toContainText(expected.repairOrderId);
 
     const yearMakeModel = `${expected.modelYear} ${expected.makeDesc} ${expected.modelName}`.replace(/\s+/g, ' ').trim();
-    await expect(card).toContainText(yearMakeModel);
+    await expect.soft(card).toContainText(yearMakeModel);
 
     const ymd = expected.deliveryDateTime.slice(0, 10); // YYYY-MM-DD
     const [Y, M, D] = ymd.split('-');
@@ -487,11 +487,11 @@ export default class DashboardPage {
     const yy = Y.slice(-2);
 
     const expectedDeliveryDate = new RegExp(`0?${m}\\/0?${d}\\/(?:${yy}|${Y})`);
-    await expect(card).toContainText(expectedDeliveryDate);
+    await expect.soft(card).toContainText(expectedDeliveryDate);
 
     const paint = String(expected.paintHours).trim();
     const expectedPaintHours = new RegExp(`${paint}(?:\\.0+)?\\s*`);
-    await expect(card).toContainText(expectedPaintHours);
+    await expect.soft(card).toContainText(expectedPaintHours);
   }
 
   async assertOnlyOneWorkOrderCardForRO(ro: string): Promise<void> {

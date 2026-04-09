@@ -58,11 +58,11 @@ When('I enter 1001 characters into the note input field', async function ({ mixH
 });
 
 Then('I should see 1000 characters in the note input field', async function ({ mixHistoryPage }) {
-  await expect(mixHistoryPage.getBatchNoteTextbox()).toHaveValue(ONE_THOUSAND_CHARS);
+  await expect.soft(mixHistoryPage.getBatchNoteTextbox()).toHaveValue(ONE_THOUSAND_CHARS);
 });
 
 Then('I should see 999 characters in the note input field', async function ({ mixHistoryPage }) {
-  await expect(mixHistoryPage.getBatchNoteTextbox()).toHaveValue(NINE_HUNDRED_NINETY_NINE_CHARS);
+  await expect.soft(mixHistoryPage.getBatchNoteTextbox()).toHaveValue(NINE_HUNDRED_NINETY_NINE_CHARS);
 });
 
 Then('I should see {string} in the note field', async function ({ mixHistoryPage }, note) {

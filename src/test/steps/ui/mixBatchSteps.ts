@@ -1,6 +1,11 @@
 import { expect } from "@playwright/test";
 import { When, Then} from "../../../support/utils/fixtures";
 
+
+When('I fill in the actual amounts with the target amounts', async function ({ createBatchPage }) {
+  await createBatchPage.fillActualAmountsWithTargetAmounts();
+})
+
 When('I enter a value {int}% lower than the target amount in the first actuals field', async function ({ page, mixBatchPage }, percent: number) {
   const target = parseFloat((await page.locator('tbody tr:first-child td:nth-child(3)').innerText()).match(/\d+(?:\.\d+)?/)![0]);
   await mixBatchPage.actualsField.first().fill((target * (1 - percent / 100)).toFixed(2));
