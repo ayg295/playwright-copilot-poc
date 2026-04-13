@@ -1,5 +1,5 @@
 @invOrders @desktop @a11y @local
-Feature: Ordering Functionality
+Feature: Inventory Orders
 
   Background:
     Given I visit the inventory home page

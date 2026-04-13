@@ -1,4 +1,4 @@
 {
-    "data":{}
-
+    "Includes Ch": ["Chevrolet", "Chrysler", "Porsche"],
+    "Ford Only": ["Ford"]
 }

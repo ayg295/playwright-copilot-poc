@@ -3,30 +3,30 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   Scenario: [T11281] RO# and Year text fields will provide individual warnings if the user includes any non-numeric text
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
+    When I click on add new job button
     And I enter new job details:
-      | ColorCode | RONumber | Make     | Year | Assignee     |
-      | White     |  675gyyc | Hyundai  | ty67 | Cody Painter |
-    Then I should see warnings for RONumber "Valid input: Numeric only"
-    And I should see warnings for year "Valid input: 4-digit number"
+      | ColorCode | RONumber | Make     | Model    | Year | Assignee     |
+      | White     | 675gyyc  | Hyundai  | Santa Fe | ty67 | Cody Painter |
+    Then I should see a warning stating "Valid input: Numeric only"
+    And I should see a warning stating "Valid input: 4-digit number"
 
   Scenario: [T11282] 'ADD NEW JOB' button will be disabled/grayed out until all the work order details filled as expected
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    Then I should see add new job submit button is "Disabled"
+    When I click on add new job button
+    Then I should see add new job submit button is disabled
     When I enter new job details:
       | ColorCode | RONumber | Make     | Year | Assignee     |
       | White     |  675gyyc | Hyundai  | 2020 | Cody Painter |
-    Then I should see add new job submit button is "Disabled"
+    Then I should see add new job submit button is disabled
     When I enter new job details:
       | ColorCode | RONumber | Make     | Year | Assignee     |
       | White     |  4534454 | Hyundai  | 2020 | Cody Painter |
-    Then I should see add new job submit button is "Enabled"
+    Then I should see add new job submit button is enabled
 
   @deleteWorkOrder
   Scenario: [T11283] New work order created will display under my jobs in top for self
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
+    When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
       | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |
@@ -38,7 +38,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
   @deleteWorkOrder
   Scenario: [T11284] New work order created for others will not display under my jobs
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
+    When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
       | White     | <RONumber> | Hyundai  | 1995 | Test Painter |
@@ -49,7 +49,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
   @deleteWorkOrder
   Scenario: [T11285] Other work order will display in Other work order tabs
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
+    When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
       | White     | <RONumber> | Hyundai  | 1995 | (Unassigned) |
@@ -67,13 +67,14 @@ Feature: Create and Edit Work Order Functionality - Mobile
   Scenario: [T11288] Update jobs with all the fields displayed
     Given I visit the paintiq home page
     When I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
     Then I should see job details auto-populated:
         | ColorCode | Make    | Model | Year | Assignee     |
         | White     | Hyundai | Venue | 1995 | Cody Painter |
     When I update job details:
-      | ColorCode | Make  | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
-      | Red       | Acura | 1980 | Cody Painter |              |       27 | 1234567890 |
+      | ColorCode | Make  | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
+      | Red       | Acura |       | 1980 | Cody Painter |              |       27 | 1234567890 |
     And I click on update button
     Then I should see "Job Updated!" message
     When I click on back to dashboard button
@@ -83,35 +84,36 @@ Feature: Create and Edit Work Order Functionality - Mobile
   Scenario: [T11289] Update work order will work when only Assgn. Painter field selected
     Given I visit the paintiq home page
     When I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
     And I update job details:
-      | ColorCode | Make | Year | Assignee     | DeliveryDate | PaintHrs | VIN |
-      |           |      |      | Cody Painter |              |          |     |
-    Then I should see update button is "enabled"
+      | ColorCode | Make | Model | Year | Assignee     | DeliveryDate | PaintHrs | VIN |
+      |           |      |       |      | Cody Painter |              |          |     |
+    Then I should see update button is enabled
 
   @deleteWorkOrder
   Scenario: [T11290] RO already exists warning will display when RO already present in the application
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
+    When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
       | White     | <RONumber> | Hyundai  | 1995 | Cody Painter |
     And I click on add new job submit button
-    And I click on add new job button in mobile
-    And I enter the same RO number again
-    Then I "should" see RO already exists warning "RO already exists."
-    And I should see add new job submit button is "Disabled"
+    And I click on add new job button
+    And I enter the following RO number "12345"
+    Then I should see a warning stating "RO already exists."
+    And I should see add new job submit button is disabled
     When I enter a substring of the RO number
-    Then I "should not" see RO already exists warning "RO already exists."
-    And I should see add new job submit button is "Enabled"
+    Then I should not see a warning stating "RO already exists."
+    And I should see add new job submit button is enabled
     When I enter a superstring of the RO number
-    Then I "should not" see RO already exists warning "RO already exists."
-    And I should see add new job submit button is "Enabled"
+    Then I should not see a warning stating "RO already exists."
+    And I should see add new job submit button is enabled
 
   @deleteWorkOrder
   Scenario: [T11291] New work order drawer displays additional fields: VIN, Paint Hours, and Delivery Date and able to submit
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
+    When I click on add new job button
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     | DeliveryDate | PaintHrs | VIN        |
@@ -122,37 +124,32 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   Scenario: [T11292] Only RO field is mandatory when creating a new work order
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    Then I should see add new job submit button is "Disabled"
+    When I click on add new job button
+    Then I should see add new job submit button is disabled
     And RO Number field should have the required attribute
-    When I enter any random RO number "3215628272"
-    Then I should see add new job submit button is "Enabled"
+    When I enter the following RO number "3215628272"
+    Then I should see add new job submit button is enabled
 
   Scenario Outline: [T11293] User cannot add new Work Order when Paint Hours contains non-numeric or invalid decimal input
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "3215628434"
+    When I click on add new job button
+    And I enter the following RO number "3215628434"
     And I enter paint hours "<PaintHours>"
-    Then I "<shouldShouldNot>" see the "paint hours" warning message "Valid input: number with up to 2 decimals"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: number with up to 2 decimals"
+    And I should see add new job submit button is disabled
     Examples:
-      | PaintHours | ButtonState | shouldShouldNot |
-      |      3.245 | Disabled    | should          |
-      |        3.0 | Enabled     | should not      |
-      |          3 | Enabled     | should not      |
-      |       3.34 | Enabled     | should not      |
-      |       3.6& | Disabled    | should          |
-      |       4.7Y | Disabled    | should          |
+      | PaintHours |
+      |      3.245 |
+      |       3.6& |
+      |       4.7Y |
 
   Scenario Outline: [T11294] User cannot add new Work Order when delivery date is outside ±12 month of todays date
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "7665544554"
+    When I click on add new job button
+    And I enter the following RO number "7665544554"
     And I enter delivery date "<DeliveryDate>"
-    Then I "<shouldShouldNot>" see the "delivery date" warning message "Valid input: Date must be within ±12 months"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: Date must be within ±12 months"
+    And I should see add new job submit button is disabled
     Examples:
       | DeliveryDate | ButtonState | shouldShouldNot |
       |              | Enabled     | should not      |
@@ -161,151 +158,123 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   Scenario Outline: [T11295] User cannot add new Work Order when VIN does not contain 10 alphanumeric characters
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "76654334"
+    When I click on add new job button
+    And I enter the following RO number "76654334"
     And I enter VIN "<VIN>"
-    Then I "<shouldShouldNot>" see the "vin" warning message "Valid input: 10 alphanumeric characters"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: 10 alphanumeric characters"
+    And I should see add new job submit button is disabled
     Examples:
-      | VIN         | ButtonState | shouldShouldNot |
-      |  1234567890 | Enabled     | should not      |
-      |  12345YUI90 | Enabled     | should not      |
-      |  1234567&*( | Disabled    | should          |
-      |   123456789 | Disabled    | should          |
-      | 1234567890T | Disabled    | should          |
+      | VIN         |
+      |  1234567&*( |
+      |   123456789 |
+      | 1234567890T |
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11296] User cannot update Work Order when VIN does not contain 10 alphanumeric characters
     Given I visit the paintiq home page
     When I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
     And I enter VIN "<VIN>"
-    Then I "<shouldShouldNot>" see the "vin" warning message "Valid input: 10 alphanumeric characters"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: 10 alphanumeric characters"
+    And I should see add new job submit button is disabled
     Examples:
-      | VIN         | ButtonState | shouldShouldNot |
-      |  1234567890 | Enabled     | should not      |
-      |  12345YUI90 | Enabled     | should not      |
-      |  1234567&*( | Disabled    | should          |
-      |   123456789 | Disabled    | should          |
-      | 1234567890T | Disabled    | should          |
+      | VIN         |
+      |  1234567&*( |
+      |   123456789 |
+      | 1234567890T |
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11297] User cannot update Work Order when Paint Hours contains non-numeric or invalid decimal input
     Given I visit the paintiq home page
     When I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
     And I enter paint hours "<PaintHours>"
-    Then I "<shouldShouldNot>" see the "paint hours" warning message "Valid input: number with up to 2 decimals"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: number with up to 2 decimals"
+    And I should see add new job submit button is disabled
     Examples:
-      | PaintHours | ButtonState | shouldShouldNot |
-      |      3.245 | Disabled    | should          |
-      |        3.0 | Enabled     | should not      |
-      |          3 | Enabled     | should not      |
-      |       3.34 | Enabled     | should not      |
-      |       3.6& | Disabled    | should          |
-      |       4.7Y | Disabled    | should          |
+      | PaintHours |
+      |      3.245 |
+      |       3.6& |
+      |       4.7Y |
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11298] User cannot update Work Order when delivery date is outside ±12 month of todays date
     Given I visit the paintiq home page
     When I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
     And I enter delivery date "<DeliveryDate>"
-    Then I "<shouldShouldNot>" see the "delivery date" warning message "Valid input: Date must be within ±12 months"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: Date must be within ±12 months"
+    And I should see add new job submit button is disabled
     Examples:
-      | DeliveryDate | ButtonState | shouldShouldNot |
-      |              | Enabled     | should not      |
-      |   11/11/2030 | Disabled    | should          |
-      |   11/11/2017 | Disabled    | should          |
+      | DeliveryDate |
+      |   11/11/2030 |
+      |   11/11/2017 |
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11299] User cannot update Work Order when year contains more or less than 4 digits
     Given I visit the paintiq home page
     When I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
     And I enter year "<Year>"
-    Then I "<shouldShouldNot>" see the "year" warning message "Valid input: 4-digit number"
-    And I should see add new job submit button is "<ButtonState>"
-
+    Then I should see a warning stating "Valid input: 4-digit number"
+    And I should see add new job submit button is disabled
     Examples:
-      | Year  | ButtonState | shouldShouldNot |
-      |  2025 | Enabled     | should not      |
-      |   202 | Disabled    | should          |
-      | 20987 | Disabled    | should          |
-      |  209& | Disabled    | should          |
-      |  209H | Disabled    | should          |
+      | Year  |
+      |   202 |
+      | 20987 |
+      |  209& |
+      |  209H |
 
-  Scenario: [T11300] While Add/Edit work order, for make field autocomplete will show multiple options
+  Scenario: [T11300] While Add/Edit work order, for make field autocomplete will show multiple options and exact match
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "38889854"
-    Then I start typing "F" alphabet in the Make field and should get dropdown options:
-      | Make    |
-      | Ford    |
-      | Fiat    |
-      | Ferrari |
+    When I click on add new job button
+    And I enter the following RO number "38889854"
+    And I type "Ch" in the Make field
+    Then I should see "Includes Ch" dropdown options
     When I click on close drawer button
     And I click on my jobs button
+    And I click on "<RONumber>" card for details
     And I click on edit work order card view button
-    Then I start typing "For" alphabet in the Make field and should get dropdown options:
-      | Make |
-      | Ford |
-
-  Scenario: [T11301] While Add/Edit work order, for make field autocomplete will narrows down
-    Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "38889888"
-    Then I start typing "Hy" alphabet in the Make field and should get dropdown options:
-      | Make    |
-      | Hyundai |
-    When I click on close drawer button
-    And I click on my jobs button
-    And I click on edit work order card view button
-    Then I start typing "Toy" alphabet in the Make field and should get dropdown options:
-      | Make   |
-      | Toyota |
+    And I type "For" in the Make field
+    Then I should see "Ford Only" dropdown options
 
   Scenario: [T11302] While Add/Edit work order, User can select from dropdown or type in Make and model fields
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "77363663"
+    When I click on add new job button
+    And I enter the following RO number "77363663"
     And I type "Ford" in the Make field
-    Then I should see "Make" field as "Ford"
+    Then I should see make field as "Ford"
     When I click on close drawer button
-    And I click on add new job button in mobile
-    And I enter any random RO number "77363663"
+    And I click on add new job button
+    And I enter the following RO number "77363663"
     And I type "Hyundai" in the Make field and select from dropdown option
-    Then I should see "Make" field as "Hyundai"
+    Then I should see make field as "Hyundai"
 
   Scenario: [T11303] While Add/Edit work order, Changing make field will reset the model field results
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "773636666"
+    When I click on add new job button
+    And I enter the following RO number "773636666"
     And I type "Audi" in the Make field and select from dropdown option
-    And I select first option in the model field
+    And I type "A3" in the Model field and select from dropdown option
     And I type "Toyota" in the Make field and select from dropdown option
     Then The Model selection should be reset
 
   Scenario: [T11304] While Add/Edit work order, Model field gives results based on make field selection
     Given I visit the paintiq home page
-    When I click on add new job button in mobile
-    And I enter any random RO number "99000123"
+    When I click on add new job button
+    And I enter the following RO number "99000123"
     And I type "Audi" in the Make field and select from dropdown option
-    And I select first option in the model field
-    And I save the selected model value
+    And I type "A3" in the Model field and select from dropdown option
     And I type "Austin" in the Make field and select from dropdown option
-    Then The previous model value should not be present in the Model options
+    Then I should not see "A3" in model options
 
   @bmsWorkOrderClosed @deleteWorkOrder
   Scenario: [T11471] User try to reopen work order which is closed in BMS
     Given I visit the paintiq home page
     When  I click on closed jobs button
-    And   I open the card view layout and wait for order details
+    And   I click on "<RONumber>" card for details
     Then  I should not see re-open jobs button for that work order

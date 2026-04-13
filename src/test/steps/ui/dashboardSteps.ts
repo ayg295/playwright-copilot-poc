@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { Given, Then, When } from "../../../support/utils/fixtures";
+import { DataTable } from "playwright-bdd";
 
 
 Given('I click on logout button', async function ({dashboardPage}) {
@@ -7,20 +8,21 @@ Given('I click on logout button', async function ({dashboardPage}) {
 });
 
 When('I click on next page', async function ({dashboardPage}) {
-    await dashboardPage.clickOnNextPageButton();
+    await dashboardPage.nextPageButton.click();
 });
 
-When('I click on card view toggle button', async function ({dashboardPage}) {
-    await dashboardPage.clickOnCardViewToggleButton();
+When('I click on card view toggle button', async function ({dashboardPage, page}) {
+    await dashboardPage.cardViewToggleButton.click();
+    await page.locator('.MuiGrid-root').first().waitFor();
 });
 
-When('I click on table view toggle button', async function ({dashboardPage}) {
-    await dashboardPage.clickOnTableViewToggleButton();
+When('I click on table view toggle button', async function ({dashboardPage, page}) {
+    await dashboardPage.tableViewToggleButton.click();
+    await page.getByRole('table').waitFor();
 });
 
 Then('I should see Collision core logo in Painters Hub Application', async function ({dashboardPage}) {
-    const isLogoVisible = await dashboardPage.isCollisionCoreLogoVisible();
-    expect(isLogoVisible).toBeTruthy();
+    await expect(dashboardPage.collisionCoreLogo).toBeVisible();
 });
 
 Then('The user initials should match the logged-in user name {string}', async function ({dashboardPage}, loggedInUserName: string) {
@@ -31,12 +33,12 @@ Then('I should see 3 job header tabs', async function ({dashboardPage}){
     await dashboardPage.validateJobHeaderTabsCountAndText();
 });
 
-Then('I should see default {int} work order for {string} view', async function ({dashboardPage}, work_order_count, work_order_view) {
-  await dashboardPage.validateNumberOfWorkOrderForTableAndCardView(work_order_count, work_order_view);
+Then('I should see default {int} work order', async function ({dashboardPage}, workOrderCount: number) {
+  await expect(dashboardPage.defaultWorkOrderCountField).toHaveValue(workOrderCount.toString());
 });
 
-Then('I should see {string} message when no work order created', async function ({dashboardPage}, message:string) {
-    await dashboardPage.assertNoOpenJobsMessage(message);
+Then('I should see {string} message when no work order created', async function ({dashboardPage}, message: string) {
+    await expect(dashboardPage.noOpenJobsToDisplay_message).toHaveText(message)
 });
 
 When('I click on my jobs button', async function ({dashboardPage}) {
@@ -51,20 +53,31 @@ When('I click on closed jobs button', async function ({dashboardPage}) {
     await dashboardPage.clickOnClosedJobsButton();
 });
 
-When('I click on add new job button in UI', async function ({dashboardPage}) {
-    await dashboardPage.clickOnAddNewJobButtonInUI();
-});
-
-When('I click on add new job button in mobile', async function ({dashboardPage}) {
-    await dashboardPage.clickOnAddNewJobButtonInMobile();
+When('I click on add new job button', async function ({dashboardPage}) {
+    await dashboardPage.newJobButton.click();
 });
 
 Then('I should see view jobs button under Actions column', async function ({dashboardPage}) {
    await dashboardPage.validateViewJobsButtonDisplayed();
 });
 
-Then('I {string} see new work order created within work order list:', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot, dataTable) {
-  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
+Then('I should see new work order created within work order list:', async function ({ page, workOrderContext}, dataTable: DataTable) {
+  const jobDetails = dataTable.hashes();
+
+  if (!workOrderContext.roNumber) {
+    throw new Error('roNumber must be set by a previous step');
+  }
+
+  for (const jobDetail of jobDetails) {
+    const row = page.locator('tr', { has: page.getByText(workOrderContext.roNumber) });
+    await expect(row.locator('td').nth(1)).toHaveText(jobDetail['ColorCode']); // Column 2
+    await expect(row.locator('td').nth(3)).toHaveText(jobDetail['Make']); // Column 4
+    await expect(row.locator('td').nth(4)).toHaveText(jobDetail['Model']); // Column 5
+    await expect(row.locator('td').nth(5)).toHaveText(jobDetail['Year']);  // Column 6
+  }
+});
+
+Then('I should not see new work order created within work order list:', async function ({ page, workOrderContext}, dataTable: DataTable) {
   const jobDetails = dataTable.hashes();
 
   if (!workOrderContext.roNumber) {
@@ -75,35 +88,19 @@ Then('I {string} see new work order created within work order list:', async func
     const colorCode = jobDetail['ColorCode'];
     const roNumber = workOrderContext.roNumber;
     const make = jobDetail['Make'];
+    const model = jobDetail['Model'];
     const year = jobDetail['Year'];
 
-    const presentOrNot = await dashboardPage.workOrderPresent(colorCode, roNumber, make, year);
-
-    if (shouldOrShouldNot === 'should') {
-      expect.soft(presentOrNot, 'Work Order not created').toBeTruthy();
-    } else if (shouldOrShouldNot === 'should not') {
-      expect.soft(presentOrNot, 'Work Order created').toBeFalsy();
-    }
+    const row = page.getByRole('row').filter({ hasText: roNumber });
+    await expect(row.locator('td')).not.toHaveText([colorCode, roNumber, make, model, year]);
   }
-});
-
-When('I save my jobs counts', async function ({dashboardPage, workOrderContext}){
-    workOrderContext.initialJobCount = await dashboardPage.getJobCount();
-});
-
-Then('my jobs count should increment by 1', async function ({dashboardPage, workOrderContext}){
-    if (workOrderContext.initialJobCount === undefined) {
-        throw new Error('initialJobCount must be set by a previous step');
-    }
-    const newJobCount = await dashboardPage.getJobCount();
-  expect.soft(newJobCount).toBe(workOrderContext.initialJobCount + 1);
 });
 
 Then('I should see RO number along with other fields in every card layout', async function ({dashboardPage, workOrderContext}){
     if (!workOrderContext.roNumber) {
         throw new Error('roNumber must be set by a previous step');
     }
-    await dashboardPage.validateFirstCardFieldValues(workOrderContext.roNumber);
+    await dashboardPage.validateOrderExistsInCards(workOrderContext.roNumber);
 });
 
 Then('I should see delivery date and paint hrs for the new job created', async function ({dashboardPage}) {
@@ -111,7 +108,7 @@ Then('I should see delivery date and paint hrs for the new job created', async f
 });
 
 When('I click on view job button', async function ({dashboardPage}){
-    await dashboardPage.clickOnViewJobButton();
+    await dashboardPage.viewJobButton.first().click();
 });
 
 Then('I should see job order details screen {string}', async function ({dashboardPage}, orderDetailsText: string){
@@ -119,7 +116,7 @@ Then('I should see job order details screen {string}', async function ({dashboar
 });
 
 When('I click on edit work order card view button', async function ({dashboardPage}) {
-    await dashboardPage.clickOnEditWorkOrderCardViewButton();
+    await dashboardPage.editDetailsButton.click();
 });   
 
 Then('I {string} see new work order created with the given RO number for table view', async function ({dashboardPage, workOrderContext}, shouldOrShouldNot: string) {
@@ -152,24 +149,45 @@ Then('I {string} see new work order created with the given RO number for card vi
   }
 });
 
-Then('I {string} see view job button', async function ({dashboardPage}, shouldOrShouldNot: string) {
-  shouldOrShouldNot = shouldOrShouldNot.toLowerCase();
-  const presentOrNot = await dashboardPage.isViewJobButtonDisplayed();
+Then('I see view job button', async function ({dashboardPage}) {
+  await expect(dashboardPage.viewJobButton.first()).toBeVisible();
+});
 
-  if (shouldOrShouldNot === 'should') {
-    expect.soft(presentOrNot, `View Job button not found`).toBeTruthy();
-  } else if (shouldOrShouldNot === 'should not') {
-    expect.soft(presentOrNot, `View Job button found`).toBeFalsy();
+Then('I do not see view job button', async function ({dashboardPage}) {
+  await expect(dashboardPage.viewJobButton).not.toBeVisible();
+});
+
+When('I click on {string} card for details', async function ({dashboardPage, page, workOrderContext, bmsWorkOrderContext}, roNumber: string) {
+  // Handles default click on first order
+  if(roNumber.match('first')) {
+    await dashboardPage.roNumberCardView.first().click();
+  }
+  // Handles orders that were created as part of the test and storing the RO Number in workOrderContext
+  else if(roNumber.startsWith('<') && roNumber.endsWith('>')) {
+    await page.getByRole('heading').filter({ hasText: workOrderContext.roNumber }).click();
+  }
+  // Handles bms initial
+  else if(roNumber.match('bms initial')){
+    await page.getByRole('heading').filter({ hasText: bmsWorkOrderContext.initial?.expected?.repairOrderId }).click();
+  }
+  // Handles bms updated
+  else if(roNumber.match('bms updated')){
+    await page.getByRole('heading').filter({ hasText: bmsWorkOrderContext.updated?.expected?.repairOrderId }).click();
+  }
+  // Handles bms closed
+  else if(roNumber.match('bms closed')){
+    await page.getByRole('heading').filter({ hasText: bmsWorkOrderContext.closed?.expected?.repairOrderId }).click();
+  }
+  // Handles passing in specific RO Number
+  else {
+    await page.getByRole('heading').filter({ hasText: roNumber }).click();
   }
 });
 
-When('I open the card view layout and wait for order details', async function ({dashboardPage}) {
-  await dashboardPage.openCardViewAndWaitForOrderDetails();
-});
-
 Then('I should not see action bar displayed', async function ({dashboardPage}) {
-  const isActionBarDisplayed = await dashboardPage.isActionBarDisplayed();
-  expect.soft(isActionBarDisplayed, 'Action bar displayed').toBeFalsy();
+  await expect.soft(dashboardPage.addFavoriteButton).not.toBeVisible();
+  await expect.soft(dashboardPage.addFormulaButton).not.toBeVisible();
+  await expect.soft(dashboardPage.editDetailsButton).not.toBeVisible();
 });
 
 
@@ -189,24 +207,13 @@ Then('I should see {string} message', async function ({dashboardPage}, alertMess
    await dashboardPage.verifyAlertMessage(alertMessage);
 });
 
-When("I save the RO number for the first created WO", async function ({dashboardPage}) {
-  const roFromUi = await dashboardPage.getFirstCardRoNumber();
-  this.savedRoNumber = roFromUi;
-
-  if (this.roNumber) expect.soft(this.savedRoNumber).toBe(this.roNumber);
+When("I save the RO number for the first created WO", async function ({workOrderContext}) {
+  this.savedRoNumber = workOrderContext.roNumber;
 });
 
-Then("I should see only the master work order exists for the RO", async function ({dashboardPage}) {
-  const roFromUi = await dashboardPage.getFirstCardRoNumber();
-  expect.soft(roFromUi).toBe(this.savedRoNumber);
-});
-
-Then('I should not see the deselected work order in the dashboard page', async function ({ dashboardPage ,workOrderContext }) {
-  if (!workOrderContext.roNumber) {
-    throw new Error('roNumber must be set by a previous step');
-  }
-  await dashboardPage.expectRoNotPresent(workOrderContext.roNumber);
-  workOrderContext.roNumber = this.savedRoNumber;
+Then("I should see only the master work order exists after merging", async function ({page, workOrderContext}) {
+  await expect(page.getByRole('heading', { name: "RO #" + this.savedRoNumber, level: 6})).toBeVisible();
+  await expect(page.getByRole('heading', { name: "RO #" + workOrderContext.roNumber, level: 6})).not.toBeVisible();
 });
 
 Then('I should see both the RO number as merge is cancelled', async function ({ dashboardPage, workOrderContext }) {
@@ -248,7 +255,7 @@ Then('Home page work order fields match the BMS request with {string} data', asy
   const updatedExpectedData = bmsWorkOrderContext.updated?.expected;
 
   if(bmsData === 'Initial'){
-    expect(initialExpectedData, 'bmsWorkOrderContext.initial?.expected is missing').toBeTruthy();
+    expect(initialExpectedData, 'bmsWorkOrderContext initial data is missing').toBeTruthy();
 
     await dashboardPage.assertBmsCardInfo({
       repairOrderId: initialExpectedData!.repairOrderId!,
@@ -259,7 +266,7 @@ Then('Home page work order fields match the BMS request with {string} data', asy
       paintHours: initialExpectedData!.paintHours!,
     });
   } else if(bmsData === 'Updated'){
-    expect(updatedExpectedData, 'bmsWorkOrderContext.updated?.expected is missing').toBeTruthy();
+    expect(updatedExpectedData, 'bmsWorkOrderContext updated data is missing').toBeTruthy();
 
     await dashboardPage.assertBmsCardInfo({
       repairOrderId: updatedExpectedData!.repairOrderId!,

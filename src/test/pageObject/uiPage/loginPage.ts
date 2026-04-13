@@ -232,10 +232,6 @@ export default class LoginPage {
     await this.actionHelper.customWait(0.5);
   }
 
-  async assertEmailRequiredWarning(message = "This field is required") {
-    await this.assertHelper.toHaveText(this.Elements.fieldRequiredMessage, message);
-  }
-
   async enterUsername(username: string) {
     await this.actionHelper.type(this.Elements.usernameTextbox, username);
     await this.actionHelper.click(this.Elements.submitButton);

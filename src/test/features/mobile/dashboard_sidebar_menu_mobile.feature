@@ -27,19 +27,19 @@ Feature: Dashboard Panels mobile responsiveness
   Scenario: [T11273] Menu shows only 4 on iPhone 12
     Given I am using a "standard mobile" device
     And I am viewing the bottom menu
-    Then I verify "Dashboard" button exist for formula "true"
-    Then I verify "Search" button exist for formula "true"
-    Then I verify "Favorites" button exist for formula "true"
-    Then I verify "More" button exist for formula "true"
-    Then I verify "Mix History" button exist for formula "false"
-    Then I verify "Preferences" button exist for formula "false"
+    Then I verify "Dashboard" button exist for formula
+    Then I verify "Search" button exist for formula
+    Then I verify "Favorites" button exist for formula
+    Then I verify "More" button exist for formula
+    Then I verify "Mix History" button should not exist for formula
+    Then I verify "Preferences" button should not exist for formula
 
   Scenario: [T11274] Menu expands after clicking more on iPhone 12
     Given I am using a "standard mobile" device
     And I am viewing the bottom menu
-    And I verify "More" button exist for formula "true"
+    And I verify "More" button exist for formula
     When I click more button on bottom menu
-    Then I verify "Mix History" button exist for formula "true"
-    Then I verify "Preferences" button exist for formula "true"
-    Then I verify "Panels" button exist for formula "true"
-    Then I verify "Reports" button exist for formula "true"
+    Then I verify "Mix History" button exist for formula
+    Then I verify "Preferences" button exist for formula
+    Then I verify "Panels" button exist for formula
+    Then I verify "Reports" button exist for formula

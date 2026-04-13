@@ -101,10 +101,6 @@ Then('I should see the login screen', async function ({ loginPage }) {
     }
 });
 
-Then('I should see a warning message for required field', async function ({ loginPage }) {
-    await loginPage.assertEmailRequiredWarning();
-});
-
 Then('I should see a toast message for email sent', async function ({ loginPage }) {
     await loginPage.assertToastMessageForEmailSent();
 });

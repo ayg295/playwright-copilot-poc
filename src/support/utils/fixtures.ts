@@ -33,13 +33,10 @@ import fs from 'fs-extra';
 
 // Import UI Page Objects
 import CreateBatchPage from '../../test/pageObject/uiPage/createBatchPage';
-import ClosedWorkOrderPage from '../../test/pageObject/uiPage/closedWorkOrderPage';
 import DashboardPage from '../../test/pageObject/uiPage/dashboardPage';
-import EditJobDrawerPage from '../../test/pageObject/uiPage/editJobDrawerPage';
 import FavoritesPage from '../../test/pageObject/uiPage/favoritesPage';
-import JobDrawerBasePage from '../../test/pageObject/uiPage/jobDrawerBasePage';
+import FlyoutPage from '../../test/pageObject/uiPage/flyoutPage';
 import LoginPage from '../../test/pageObject/uiPage/loginPage';
-import NewJobDrawerPage from '../../test/pageObject/uiPage/newJobDrawerPage';
 import SearchPage from '../../test/pageObject/uiPage/formulaSearchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
@@ -97,13 +94,10 @@ type Fixtures = PageObjectMap & {
 
     // UI Page Objects
     createBatchPage: CreateBatchPage;
-    closedWorkOrderPage: ClosedWorkOrderPage;
     dashboardPage: DashboardPage;
-    editJobDrawerPage: EditJobDrawerPage;
     favoritesPage: FavoritesPage;
-    jobDrawerBasePage: JobDrawerBasePage;
+    flyoutPage: FlyoutPage;
     loginPage: LoginPage;
-    newJobDrawerPage: NewJobDrawerPage;
     searchPage: SearchPage;
     settingsPage: SettingsPage;
     sharedPage: SharedPage;
@@ -272,24 +266,16 @@ export const test = base.extend<Fixtures>({
         await use(new CreateBatchPage(page, actionHelper));
     },
 
-    closedWorkOrderPage: async ({ page, actionHelper, assertHelper }, use) => {
-        await use(new ClosedWorkOrderPage(page, actionHelper, assertHelper));
-    },
-
     loginPage: async ({ page, actionHelper, assertHelper }, use) => {
         await use(new LoginPage(page, actionHelper, assertHelper));
     },
 
-    dashboardPage: async ({ page, actionHelper, assertHelper, loginPage }, use) => {
-        await use(new DashboardPage(page, actionHelper, assertHelper, loginPage));
+    dashboardPage: async ({ page, loginPage }, use) => {
+        await use(new DashboardPage(page, loginPage));
     },
 
-    jobDrawerBasePage: async ({ page, actionHelper, assertHelper }, use) => {
-        await use(new JobDrawerBasePage(page, actionHelper, assertHelper));
-    },
-
-    editJobDrawerPage: async ({ page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
-        await use(new EditJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage));
+    flyoutPage: async ({ page }, use) => {
+        await use(new FlyoutPage(page));
     },
 
     favoritesPage: async ({ page, actionHelper, assertHelper }, use) => {
@@ -301,9 +287,7 @@ export const test = base.extend<Fixtures>({
     },
 
     downloadState: async ({ }, use) => {
-        await use({
-            lastDownloadedFilePath: null,
-        });
+        await use({lastDownloadedFilePath: null});
     },
 
     downloadTargetResolver: async ({ reportsPage, mixHistoryPage }, use) => {
@@ -324,10 +308,6 @@ export const test = base.extend<Fixtures>({
         };
 
         await use(resolver);
-    },
-
-    newJobDrawerPage: async ({ page, actionHelper, assertHelper, jobDrawerBasePage }, use) => {
-        await use(new NewJobDrawerPage(page, actionHelper, assertHelper, jobDrawerBasePage));
     },
 
     searchPage: async ({ page, actionHelper }, use) => {

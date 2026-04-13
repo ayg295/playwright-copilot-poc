@@ -23,7 +23,7 @@ Feature: Login Functionality - Chrome Browser
   Scenario: [T11244] User submit without entering email id in login screen
     Given I am on the Painters Hub login page
     When I click on submit button
-    Then I should see a warning message for required field
+    Then I should see a warning stating "This field is required"
 
   Scenario: [T11245] Employee Login screen seen through Sherwin Employee Login button
     Given I am on the Painters Hub login page

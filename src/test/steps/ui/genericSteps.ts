@@ -2,18 +2,22 @@ import { expect, Locator } from "@playwright/test";
 import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixtures";
 import chalk from "chalk";
 
-Then('I am on {string} page', async function ({ page }, page_name) {
+Then('I am on {string} page', async function ({ page }, pageName: string) {
   await page.waitForLoadState('load');
-  await expect(page).toHaveTitle(page_name);
+  await expect(page).toHaveTitle(pageName);
 });
 
 Then('the url contains {string}', async function ({ page }, url: string) {
   await page.waitForLoadState('load');
   expect(page.url()).toContain(url)
-})
+});
+
+Then('I should see a heading level {int} reading {string}', async function ({ page }, levelNum: number, heading: string) {
+  await expect(page.getByRole('heading', { level: levelNum, name: heading })).toBeVisible();
+});
 
 Then('I should see a {string} heading', async function ({ page }, heading: string) {
-  await expect(page.getByRole('heading', { name: heading })).toHaveText(heading)
+  await expect(page.getByRole('heading', { name: heading })).toHaveText(heading);
 });
 
 Then('I should not see the {string} heading', async function ({ page }, heading: string) {
@@ -22,25 +26,25 @@ Then('I should not see the {string} heading', async function ({ page }, heading:
 
 Given('I wait {int} seconds', async function ({ page }, seconds: number) {
   await page.waitForTimeout(seconds * 1000);
-})
+});
 
 Given('I wait for the page to be loaded', async function ({ page }) {
   await page.waitForLoadState('load');
-})
+});
 
 Then('I refresh browser', async function ({ page }) {
   await page.reload();
   await page.waitForLoadState('load');
-})
+});
 
 Then('I press {string} key', async function ({ page }, key: string) {
   await page.keyboard.press(key);
   await page.waitForLoadState('load');
-})
+});
 
 Then('I close any new tabs', async function ({ actionHelper }) {
   await actionHelper.closeExtraTabs();
-})
+});
 
 When('I navigate to {string}', async function ({ page }, url) {
   const toUrl = process.env[url];
@@ -49,7 +53,7 @@ When('I navigate to {string}', async function ({ page }, url) {
   }
   await page.goto(toUrl);
   await page.waitForLoadState('load');
-})
+});
 
 /**
  * Dynamically downloads a file from any page using a string-based button name.
@@ -85,37 +89,37 @@ Then('I verify a file was downloaded', async function ({ actionHelper }) {
     throw new Error('No download recorded. Ensure you run the download step before verifying.');
   }
   await actionHelper.verifyFileExists(this.lastDownloadedFileName);
-})
+});
 
 Then('I should be seeing following results Columns', async function ({ assertHelper }, data) {
   await assertHelper.verifyColumnHeadersByRole(data)
-})
+});
 
 When('I click the {string} icon on the sidebar', async function ({ sharedPage }, iconName) {
   await sharedPage.clickSidebarIcon(iconName);
   //ex:sidebarFavoritesButton
-})
+});
 
 When('I click the {string} tab', async function ({ page }, tabName: string) {
   await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();
   await page.waitForTimeout(200)
-})
+});
 
 When('I click the {string} button', async function ({ page }, buttonName: string) {
   await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();  
-})
+});
 
 When('I click the {string} icon', async function ({ page }, iconName: string) {
   await page.getByRole('img', { name: new RegExp(iconName, 'i') }).click();  
-})
+});
 
 When('I click the {string} radio button', async function ({ page }, radioButtonName: string) {
   await page.getByRole('radio', { name: new RegExp(radioButtonName, 'i') }).click();  
-})
+});
 
 When('I click the {string} link on the navbar', async function ({ page }, name) {
   await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
-})
+});
 
 Then('I verify {string} button to be exist {string}', async function ({ page }, button: string, status: string) {
   const isExist = status.toLowerCase() === "true";
@@ -124,21 +128,29 @@ Then('I verify {string} button to be exist {string}', async function ({ page }, 
   } else {
     await expect(page.getByRole('button', { name: button })).not.toBeVisible();
   }
-})
+});
+
+Then('I should see a warning stating {string}', async function ({ page }, warning: string) {
+  await expect(page.getByText(warning)).toBeVisible();
+});
+
+Then('I should not see a warning stating {string}', async function ({ page }, warning: string) {
+  await expect(page.getByText(warning)).not.toBeVisible();
+});
 
 Then('I click the {string} button on batch number {string}', async function ({ sharedPage }, button: string, batch: string){
   await sharedPage.clickRowButtonByField(batch, button);
-}) 
+});
 
 //See if this can be used to click {string} {role} on batch number {number}
 Then('I click the {string} icon on batch number {string}', async function ({ sharedPage }, icon: string, batch: string){
   await sharedPage.clickRowIconByField(batch, icon);
-}) 
+});
 
 Then('I click the {string} option', async function ({ page }, option: string){
   await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
-})
+});
 
 Then('I should see the {string} icon on the sidebar', async function ({ sharedPage }, iconName: string) {
     await sharedPage.assertSidebarIconVisible(iconName);
-})
+});

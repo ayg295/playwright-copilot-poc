@@ -64,7 +64,10 @@ When('I click more button on bottom menu', async function ({actionHelper, page})
     await actionHelper.click(page.locator('[aria-label="More"]'));
 })
 
-Then('I verify {string} button exist for formula {string}', async function ({ dashboardPage }, button: string, status: string) {
-    const shouldExist = status.toLowerCase() === 'true';
-    await dashboardPage.dashboardButtonExist(button, shouldExist);
+Then('I verify {string} button exist for formula', async function ({ dashboardPage }, button: string) {
+    await expect(dashboardPage.getDashboardButton(button)).toBeVisible();
+});
+
+Then('I verify {string} button should not exist for formula', async function ({ dashboardPage }, button: string) {
+    await expect(dashboardPage.getDashboardButton(button)).not.toBeVisible();
 });
