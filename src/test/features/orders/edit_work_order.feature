@@ -1,4 +1,4 @@
-@order @desktop @a11y @local
+@order @desktop @a11y
 Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder

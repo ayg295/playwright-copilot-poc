@@ -1,4 +1,4 @@
-@mobile @a11y @local
+@mobile @a11y
 Feature: Edit Work Order Functionality - Chrome Browser
 
   @createWorkOrder @deleteWorkOrder

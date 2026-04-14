@@ -1,6 +1,7 @@
 import { expect, Locator } from "@playwright/test";
 import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixtures";
 import chalk from "chalk";
+import { DataTable } from "playwright-bdd";
 
 Then('I am on {string} page', async function ({ page }, pageName: string) {
   await page.waitForLoadState('load');
@@ -46,7 +47,7 @@ Then('I close any new tabs', async function ({ actionHelper }) {
   await actionHelper.closeExtraTabs();
 });
 
-When('I navigate to {string}', async function ({ page }, url) {
+When('I navigate to {string}', async function ({ page }, url: string) {
   const toUrl = process.env[url];
   if (!toUrl) {
     throw new Error(`Environment variable ${url} is not set`);
@@ -63,20 +64,20 @@ When('I navigate to {string}', async function ({ page }, url) {
  * @example When I click the "vocGenerateReports" button on the "Reports" page to download a file
  */
 When('I click the {string} button on the {string} page to download a file', async function ({ actionHelper, pageFactory }, buttonKey: string, pageName: string) {
-    // 1. Get the specific Page Object
-    const currentPage = pageFactory(pageName as keyof PageObjectMap);
-    // 2. FIX: Cast the key to the properties of THAT specific Page Object
-    const locatorKey = (buttonKey.endsWith('Button') ? buttonKey : `${buttonKey}Button`) as keyof typeof currentPage;
-    // 3. Access the property safely
-    const targetLocator = currentPage[locatorKey];
-    // 4. Validation: Ensure it's a real locator (has Playwright methods like .click)
-    if (!targetLocator || typeof (targetLocator as Locator).click !== 'function') {
-      throw new Error(`Locator "${String(locatorKey)}" not found or invalid on ${pageName} page.`);
-    }
-    // 5. Store and Download
-    this.lastDownloadedFileName = await actionHelper.downloadFile(targetLocator as Locator);
-    console.log(chalk.green(`[DOWNLOAD] Captured: ${this.lastDownloadedFileName}`));
-  });
+  // 1. Get the specific Page Object
+  const currentPage = pageFactory(pageName as keyof PageObjectMap);
+  // 2. FIX: Cast the key to the properties of THAT specific Page Object
+  const locatorKey = (buttonKey.endsWith('Button') ? buttonKey : `${buttonKey}Button`) as keyof typeof currentPage;
+  // 3. Access the property safely
+  const targetLocator = currentPage[locatorKey];
+  // 4. Validation: Ensure it's a real locator (has Playwright methods like .click)
+  if (!targetLocator || typeof (targetLocator as Locator).click !== 'function') {
+    throw new Error(`Locator "${String(locatorKey)}" not found or invalid on ${pageName} page.`);
+  }
+  // 5. Store and Download
+  this.lastDownloadedFileName = await actionHelper.downloadFile(targetLocator as Locator);
+  console.log(chalk.green(`[DOWNLOAD] Captured: ${this.lastDownloadedFileName}`));
+});
 
 /**
  * Verifies the success of a preceding download action.
@@ -91,14 +92,10 @@ Then('I verify a file was downloaded', async function ({ actionHelper }) {
   await actionHelper.verifyFileExists(this.lastDownloadedFileName);
 });
 
-Then('I should be seeing following results Columns', async function ({ assertHelper }, data) {
+Then('I should be seeing following results Columns', async function ({ assertHelper }, data: DataTable) {
   await assertHelper.verifyColumnHeadersByRole(data)
 });
 
-When('I click the {string} icon on the sidebar', async function ({ sharedPage }, iconName) {
-  await sharedPage.clickSidebarIcon(iconName);
-  //ex:sidebarFavoritesButton
-});
 
 When('I click the {string} tab', async function ({ page }, tabName: string) {
   await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();
@@ -106,19 +103,33 @@ When('I click the {string} tab', async function ({ page }, tabName: string) {
 });
 
 When('I click the {string} button', async function ({ page }, buttonName: string) {
-  await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();  
+  await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();
 });
 
 When('I click the {string} icon', async function ({ page }, iconName: string) {
-  await page.getByRole('img', { name: new RegExp(iconName, 'i') }).click();  
+  await page.getByRole('img', { name: new RegExp(iconName, 'i') }).click();
 });
 
 When('I click the {string} radio button', async function ({ page }, radioButtonName: string) {
-  await page.getByRole('radio', { name: new RegExp(radioButtonName, 'i') }).click();  
+  await page.getByRole('radio', { name: new RegExp(radioButtonName, 'i') }).click();
 });
 
-When('I click the {string} link on the navbar', async function ({ page }, name) {
+/**
+ * Clicks a from the left navigation menu by its name.
+ * @param 'Dashboard', 'Formula Search', 'Preferences', 'Favorites', 'Mix History', 'Orders', 'Shop Catalog'
+ */
+When('I select the {string} from the left navigation menu', async function ({ page }, name: string) {
   await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
+  await page.waitForLoadState();
+})
+
+/**
+ * Clicks a sub menu from the left navigation menu by its name after expanding the correct left nav accordion.
+ * Automatically expands the parent accordion menu if it is collapsed.
+ * @param 'Invoices', 'Repair Kits', 'Formula Search', 'Favorites', 'Mix History'
+ */
+When('I select {string} sub menu from the left navigation menu', async function ({ sharedPage }, name: string) {
+  await sharedPage.selectSubMenuFromLeftNav(name);
 });
 
 Then('I verify {string} button to be exist {string}', async function ({ page }, button: string, status: string) {
@@ -138,19 +149,15 @@ Then('I should not see a warning stating {string}', async function ({ page }, wa
   await expect(page.getByText(warning)).not.toBeVisible();
 });
 
-Then('I click the {string} button on batch number {string}', async function ({ sharedPage }, button: string, batch: string){
+Then('I click the {string} button on batch number {string}', async function ({ sharedPage }, button: string, batch: string) {
   await sharedPage.clickRowButtonByField(batch, button);
 });
 
 //See if this can be used to click {string} {role} on batch number {number}
-Then('I click the {string} icon on batch number {string}', async function ({ sharedPage }, icon: string, batch: string){
+Then('I click the {string} icon on batch number {string}', async function ({ sharedPage }, icon: string, batch: string) {
   await sharedPage.clickRowIconByField(batch, icon);
 });
 
-Then('I click the {string} option', async function ({ page }, option: string){
+Then('I click the {string} option', async function ({ page }, option: string) {
   await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
-});
-
-Then('I should see the {string} icon on the sidebar', async function ({ sharedPage }, iconName: string) {
-    await sharedPage.assertSidebarIconVisible(iconName);
 });

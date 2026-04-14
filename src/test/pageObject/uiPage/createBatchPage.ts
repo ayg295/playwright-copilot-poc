@@ -7,8 +7,8 @@ export default class CreateBatchPage {
   constructor(private readonly page: Page, private commands: ActionHelper) { }
 
   // Buttons
+  readonly attachROButton = this.page.getByTestId('add-repair-order');
   readonly addAnotherROButton = this.page.locator('//button[normalize-space()="Add Another RO#"]');
-  readonly applicationBoothEditButton = this.page.getByTestId('application-booth-icon-button');
   readonly cancelButtonInModal = this.page.locator('#split-batch-cancel-button');
   readonly confirmButtonInModal = this.page.locator('#split-batch-confirm-button');
   readonly editBatchDetailsButton = this.page.getByTestId('edit-batch-details');
@@ -16,32 +16,36 @@ export default class CreateBatchPage {
   readonly viewBatchDetailsButton = this.page.getByTestId('view-batch-details');
   readonly formulaDetailsButton = this.page.getByRole('button', { name: /DETAILS/i });
   readonly mixABatchButton = this.page.getByRole('button', { name: /MIX A BATCH/i });
-  readonly mixBatchButton = this.page.getByRole('button', { name: /MIX BATCH/i });
+  readonly manualMixButton = this.page.getByRole('button', { name: /MANUAL MIX/i });
   readonly mixBatchButtonOnMixBatch = this.page.getByTestId('mix-batch-button');
-  mixMoreButton(){return this.page.getByRole('button', { name: new RegExp(`MIX MORE`, 'i') });}
+  readonly selectBatchAction = this.page.getByRole('button', { name: /SELECT BATCH ACTION/i });
+  readonly sendToScaleButton = this.page.getByRole('button', { name: /SEND TO SCALE/i });
+  readonly mixMoreButton = this.page.getByRole('button', { name: new RegExp(`MIX MORE`, 'i') });
   readonly removeAllSplits = this.page.locator('#remove-all-splits-button');
   readonly removeRowSymbol = this.page.getByTestId('remove-ro-button2');
   readonly splitBatchButton = this.page.getByTestId('split-batch-button');
-  readonly unitOfMeasure = this.page.getByTestId('uom-icon-button');
+  readonly unitOfMeasure = this.page.getByTestId('uom-outlined-input');
   readonly adjustButton = this.page.getByTestId('adjust-button');
   readonly continueButton = this.page.getByTestId('continue-button');
+  readonly mixRatioButton = this.page.getByTestId('mix-ratio-outlined-input');
+  readonly mixRatioConfirm = this.page.getByTestId('responsive-modal-submit-button');
+  readonly mixRatioCancel = this.page.getByTestId('responsive-modal-cancel-button');
+  readonly mixLaterButton = this.page.getByTestId('mix-later-button');
 
   // Fields & Inputs
   readonly actionsButton = this.page.locator('.MuiDataGrid-row > [data-field="actions"] button');
-  readonly amount = this.page.locator("//label[@id='«r5»-label']");
-  readonly applicationBoothField = this.page.locator('//div[@data-testid="application-booth-outlined-input"]//input');
-  readonly firstAmountInput = this.page.locator("div[data-testid=\"split-batch-dialog-amount-text-field0\"] input[type=\"number\"]");
+  readonly applicationBoothField = this.page.locator('#application-booth-select');
+  readonly firstAmountInput = this.page.getByTestId('split-batch-dialog-amount-text-field0').locator('input');
   readonly firstRepairOrderOption = this.page.locator('//ul[@role="listbox"]/li[1]');
   readonly formulaName = this.page.locator("//div[@class='MuiBox-root mui-45mq27']//h6[1]");
   readonly formulaNumber = this.page.locator("//div[@class='MuiBox-root mui-45mq27']//h6[2]");
-  readonly mixRatioInput = this.page.locator("#mix-ratio-outlined-input");
   readonly product = this.page.locator("//div[@class='MuiBox-root mui-45mq27']//h6[3]");
-  readonly repairOrderCombobox = this.page.locator('//div[@data-testid="split-batch-dialog-autocomplete0"]');
-  readonly secondAmountInput = this.page.locator("div[data-testid=\"split-batch-dialog-amount-text-field1\"] input[type=\"number\"]");
-  readonly secondRepairOrderCombobox = this.page.locator('//div[@data-testid="split-batch-dialog-autocomplete1"]');
+  readonly repairOrder = this.page.getByTestId('split-batch-dialog-autocomplete0');
+  readonly secondAmountInput = this.page.getByTestId('split-batch-dialog-amount-text-field1').locator('input');
+  readonly secondRepairOrder = this.page.getByTestId('split-batch-dialog-autocomplete1');
   readonly secondRepairOrderOption = this.page.locator('//ul[@role="listbox"]/li[2]');
-  readonly thirdAmountInput = this.page.locator("div[data-testid=\"split-batch-dialog-amount-text-field2\"] input[type=\"number\"]");
-  readonly thirdRepairOrderCombobox = this.page.locator('//div[@data-testid="split-batch-dialog-autocomplete2"]');
+  readonly thirdAmountInput = this.page.getByTestId('split-batch-dialog-amount-text-field2').locator('input');
+  readonly thirdRepairOrder = this.page.getByTestId('split-batch-dialog-autocomplete2');
   readonly totalAmountToMix = this.page.locator("//input[@class='MuiInputBase-input MuiOutlinedInput-input mui-1pk1fka']");
   readonly totalAmountToMixValue = this.page.locator("//input[@class='MuiInputBase-input MuiOutlinedInput-input Mui-disabled mui-1pk1fka']");
 
@@ -58,13 +62,26 @@ export default class CreateBatchPage {
   readonly roColumn = this.page.locator(".MuiDataGrid-row > [data-field='workOrders']");
 
   // Tabs
-  readonly openBatchesTab = this.page.locator('//a[normalize-space()="Open Batches"]');
+  readonly openBatchesTab = this.page.getByRole('tab', { name: 'Open Batches' });
 
   // Text Elements
   readonly completedMixText = this.page.getByRole("heading", { name: "Completed Mix" });
   readonly mixBatchText = this.page.getByRole("heading", { name: "Mix Batch" });
   readonly mixHistoryHeading = this.page.getByRole("heading", { name: "Mix History" });
   readonly splitBatchAmountText = this.page.getByRole("heading", { name: "Orders Splitting Amount" });
+
+
+  selectOption(uom: string) {
+    return this.page.getByRole('option', { name: uom, exact: true });
+  }
+
+  /**
+   * @param ratio  '16 : 16 : 1', '16 : 16 : 2'
+   * @returns 
+   */
+  selectMixRatio(ratio: string) {
+    return this.page.getByRole('radio', { name: new RegExp(ratio, 'i') });
+  }
 
   // ==================== NAVIGATION & CLICKS ====================
 
@@ -73,7 +90,7 @@ export default class CreateBatchPage {
   }
 
   async clickApplicationBoothEditField() {
-    await this.applicationBoothEditButton.click();
+    await this.applicationBoothField.click();
   }
 
   async clickConfirmInModal() {
@@ -91,31 +108,18 @@ export default class CreateBatchPage {
     await this.editBatchDetailsButton.nth(rowIndex).click();
   }
 
-  async clickMakeBatch() { // only use this method when making a batch after filling all required fields like amount and uom
-    await this.mixBatchButton.click();
-    await this.page.waitForLoadState('load');
-    // Wait for the BFF batch create API call (POST) to complete, which may take up to 50 seconds
-    // TO-DO Optional wait using bff
-    // await this.page.waitForResponse(response =>
-    //   response.url().includes("/api/batch/create") &&
-    //   response.request().method() === "POST" &&
-    //   response.status() === 200,
-    //   { timeout: 50000 }
-    // );
-  }
-
-  async clickMakeBatchOnMultipleOrders(RONumber: string) {
+  async clickMakeBatchOnMultipleOrders(roNumber: string) {
     await this.openBatchesTab.click();
     await this.batchColumn.first().waitFor();
     // Find the row containing the batch number
-    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.roColumn, RONumber);
+    const rowIndex = await this.commands.getRowIndexOfAnyObj(this.roColumn, roNumber);
     // Click the dots menu in the row
     await this.editBatchDetailsDots.nth(rowIndex).click();
     await this.editBatchDetailsButton.nth(rowIndex).click();
-    await this.mixBatchButton.click();
+    await this.manualMixButton.click();
   }
 
-  async clickMixABatch() { 
+  async clickMixABatch() {
     await this.mixABatchButton.click();
     await this.page.waitForLoadState('load');
     await this.mixBatchButtonOnMixBatch.waitFor();
@@ -128,14 +132,10 @@ export default class CreateBatchPage {
     await this.mixBatchButtonOnMixBatch.nth(rowIndex).click();
   }
 
-  async clickMixHistory() {
-    await this.mixHistorySidebar.click();
-  }
-
   async clickMixMoreByBatchNumber(batchNumber: string) {
     await this.batchColumn.first().waitFor();
     const rowIndex = await this.commands.getRowIndexOfAnyObj(this.batchColumn, batchNumber);
-    await this.mixMoreButton().nth(rowIndex).click();
+    await this.mixMoreButton.nth(rowIndex).click();
   }
 
   async clickSplitBatch() {
@@ -167,7 +167,7 @@ export default class CreateBatchPage {
   }
 
   async selectApplicationBooth(boothName: string) {
-    await this.page.getByRole('radio', { name: boothName, exact: true }).click();
+    await this.page.getByRole('option', { name: boothName, exact: true }).click();
   }
 
   async selectCodyPainterUserMenu() {
@@ -176,11 +176,11 @@ export default class CreateBatchPage {
 
   async selectRepairOrderAndEnterAmount(comboboxPosition: string, amount: string) {
     if (comboboxPosition === "first") {
-      await this.repairOrderCombobox.click();
+      await this.repairOrder.click();
       await this.firstRepairOrderOption.click();
       await this.firstAmountInput.fill(amount);
     } else if (comboboxPosition === "second") {
-      await this.secondRepairOrderCombobox.click();
+      await this.secondRepairOrder.click();
       await this.secondRepairOrderOption.click();
       await this.secondAmountInput.fill(amount);
     }
@@ -188,11 +188,7 @@ export default class CreateBatchPage {
 
   async selectUOM(uom: string) {//"gal gallon", "kg kg"
     await this.unitOfMeasure.click();
-    // Find the label containing a <p> with the UOM abbreviation (e.g., 'g', 'gal')
-    const labelLocator = this.page.locator('label:has(p:text-is("' + uom + '"))');
-    await labelLocator.first().waitFor({ state: 'visible', timeout: 5000 });
-    await labelLocator.first().click();
-    // }
+    await this.selectOption(uom).click();
   }
 
   // ==================== VALIDATION ====================
@@ -207,17 +203,13 @@ export default class CreateBatchPage {
 
   async verifyAnotherROCombobox() {
     // Implementation for verifying another RO combobox with Amount and remove row symbol
-    await expect(this.thirdRepairOrderCombobox).toBeVisible();
+    await expect(this.thirdRepairOrder).toBeVisible();
     await expect(this.thirdAmountInput).toBeVisible();
     await expect(this.removeRowSymbol).toBeVisible();
   }
 
   async verifyApplicationBoothEditField() {
     await expect(this.applicationBoothField).toBeVisible();
-  }
-
-  async verifyApplicationBoothFieldEditable() {
-    await expect(this.applicationBoothField).toBeEnabled();
   }
 
   async verifyConfirmButtonIsDisabled() {

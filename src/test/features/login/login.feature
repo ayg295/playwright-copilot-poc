@@ -1,8 +1,8 @@
-@noSSlogin @a11y @local
+@noSSlogin @a11y 
 Feature: Login Functionality - Chrome Browser
 
   Scenario: [T11216] Shared User Menu Options and Logout
-    Given I click the "Search" icon on the sidebar
+    Given I select the "Search" from the left navigation menu
     When I click on Cody Painter user icon on right corner side
     Then I should see user menu options are My Profile, Support, Language, Logout
     #When I click on logout button

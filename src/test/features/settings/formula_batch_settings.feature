@@ -1,4 +1,4 @@
-@desktop @settings @a11y @local
+@desktop @settings @a11y
 Feature: User Settings
 #======== Settings =================================================================
 # I switch to the formula and batch tab
@@ -10,7 +10,7 @@ Feature: User Settings
 
   Background:
     Given I visit the paintiq home page
-    When I click the "Settings" icon on the sidebar
+    When I select the "Preferences" from the left navigation menu
     And I click on the formula and batch tab
 
   Scenario: [T11335] I switch to the formula and batch tab
@@ -20,7 +20,7 @@ Feature: User Settings
   Scenario: [T11336] I fill out the UOM settings
     When I select "g" for "Primary UOM" on settings page
     And I select "g" for "Secondary UOM" on settings page
-    And I select "g" for "Batch UOM" on settings page
+    And I select "g" for "Batch / Total UOM" on settings page
 
   Scenario: [T11337] User can view application booths
     Then I should see application booths section
@@ -124,7 +124,7 @@ Feature: User Settings
       | oz/384  |
 
   Scenario: [T13119] Verify List of Batch Total UOM
-    Then I should be seeing following "Batch UOM" on settings
+    Then I should be seeing following "Batch / Total UOM" on settings
       | Header  |
       | g       |
       | gal     |

@@ -24,7 +24,7 @@ export default class InvHomePage {
     await this.page.waitForURL('**/selectorganization');
   }
 
-  async clickOnOrgFromHomePage(orgName: string) {
+  async selectOrgFromHomePage(orgName: string) {
     await this.organization(orgName).click();
     await this.page.waitForURL('');
     await expect(this.page).not.toHaveURL(/selectorganization/i);

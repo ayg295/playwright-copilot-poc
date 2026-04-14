@@ -1,4 +1,4 @@
-@order @desktop @a11y @local
+@order @desktop @a11y
 Feature: Closed work order
 
   Scenario: [T11218] For closed jobs, the details page is read-only and displays a RE-OPEN JOB button

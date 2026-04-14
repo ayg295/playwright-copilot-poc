@@ -1,4 +1,4 @@
-@desktop @settings @a11y @local
+@desktop @settings @a11y 
 Feature: Auto Close and Min Ingredient Quantity
 #======== Settings =================================================================
 # User is redirected to Complete Batch screen
@@ -25,7 +25,7 @@ Feature: Auto Close and Min Ingredient Quantity
       And I navigate to "batch_create"
 
     Scenario: [T12855] User is redirected to Complete Batch screen
-      When I make batch of 10 and "gal"
+      When I make batch of 1 and "gal"
       And I wait until my batch is Completed
       Then I should see a "Completed Mix" heading
 

@@ -1,4 +1,4 @@
-@desktop @formula @a11y @local
+@desktop @formula @a11y 
 Feature: Formula Favorites
 #======== Favorites ==================================================================
 # Add to favorites
@@ -10,7 +10,7 @@ Feature: Formula Favorites
 
   Scenario: [T11232] Add to favorites
     Given I visit the paintiq home page
-    And I click the "Search" icon on the sidebar
+    And I select the "Search" from the left navigation menu
     And I search for '101958100'
     And I select formula number '101958100' from the result
     When I click Add to Favorites

@@ -1,4 +1,4 @@
-@desktop @batch @a11y @local
+@desktop @batch @a11y 
 Feature: Create Batch Mix
 #======== Batch ==================================================================
 # Create Batch through formula compare
@@ -8,7 +8,7 @@ Feature: Create Batch Mix
 
   Background:
     Given I visit the paintiq home page
-    And I click the "Search" icon on the sidebar
+    And I select the "Search" from the left navigation menu
     When I search for 'Red'
 
   Scenario: [T11214] Create Batch through formula compare

@@ -1,4 +1,4 @@
-@mergeorder @desktop @a11y @local @order
+@mergeorder @desktop @a11y @order
 Feature: Review & Merge
 
   @createWorkOrder @deleteWorkOrder

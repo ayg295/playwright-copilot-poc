@@ -1,4 +1,4 @@
-@mobile @a11y @local
+@mobile @a11y
 Feature: Create and Edit Work Order Functionality - Mobile
 
   Scenario: [T11281] RO# and Year text fields will provide individual warnings if the user includes any non-numeric text

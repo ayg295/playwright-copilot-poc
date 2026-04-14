@@ -1,4 +1,4 @@
-@desktop @report @a11y @local
+@desktop @report @a11y 
 Feature: Reports
 #======== Reports =================================================================
 # Verify Reports Page Displays Correctly (GCP-17103)

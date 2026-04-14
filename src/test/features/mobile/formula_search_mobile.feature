@@ -1,4 +1,4 @@
-@mobile @a11y @local
+@mobile @a11y 
 Feature: Formula Search Mobile
 #======== Search ==================================================================
 # I search and see formula results
@@ -13,7 +13,7 @@ Feature: Formula Search Mobile
 
   Background:
     Given I visit the paintiq home page
-    And I click the 'Search' icon on the sidebar
+    And I select the "Search" from the left navigation menu
     When I search for '3R3'
 
   Scenario: [T11277] I search and see formula results

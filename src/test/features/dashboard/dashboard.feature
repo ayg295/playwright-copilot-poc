@@ -1,4 +1,4 @@
-@desktop @dashboard @a11y @local
+@desktop @dashboard @a11y 
 Feature: Dashboard Functionality - Chrome Browser
 
   Scenario: [T11224] Collision Core Logo, logged in user initials and 3 work order header tabs

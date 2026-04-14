@@ -1,15 +1,19 @@
-@desktop @settings @a11y @local
+@desktop @settings @a11y
 Feature: User Settings
 #======== Settings =================================================================
-
 #===================================================================================
 
   Background:
     Given I visit the paintiq home page
-    When I click the "Settings" icon on the sidebar
+    When I select the "Preferences" from the left navigation menu
     Then I should be on the Settings page
 
   Scenario: I am on General Tab
-    Then I should see a "Settings" heading
     Then I should see a "General" heading
     Then I should see a "Printer Settings" heading
+
+  Scenario: Timezone dropdown function
+    When I select "(UTC -04:00) America/New_York" for "Timezone" on settings page
+    Then I should be seeing following "Timezone" on settings
+      | Header                        |
+      | (UTC -04:00) America/New_York |

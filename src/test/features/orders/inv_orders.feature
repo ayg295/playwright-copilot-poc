@@ -1,10 +1,10 @@
-@invOrders @desktop @a11y @local
-Feature: Inventory Orders
+@invOrders @desktop @a11y 
+Feature: Ordering Functionality
 
   Background:
     Given I visit the inventory home page
     And I select "Clooney Collision Repair" as my organization
-    And I select "Orders" main menu from the left navigation menu
+    And I select the "Orders" from the left navigation menu
 
   Scenario: [T4742] Save an order as a draft
     And I will click on Create Order button in orders page
@@ -15,13 +15,13 @@ Feature: Inventory Orders
   Scenario: [T4738] Unsaved changes dialog shown when navigating away from create order
     And I will click on Create Order button in orders page
     And add "1-1051" product to the order
-    When I select "Shop Catalog" main menu from the left navigation menu
+    When I select the "Shop Catalog" from the left navigation menu
     Then I will see "Unsaved changes" popup
 
   Scenario: [T4804] Click cancel on unsaved changes for order creation
     And I will click on Create Order button in orders page
     And add "U9101LH" product to the order
-    When I select "Shop Catalog" main menu from the left navigation menu
+    When I select the "Shop Catalog" from the left navigation menu
     Then I will see "Unsaved changes" popup
     When I click on "Cancel" option from the pop up
     Then I should land on "Create Order" order page
@@ -29,7 +29,7 @@ Feature: Inventory Orders
   Scenario: [T4741] Save order as draft from unsaved changes dialog
     And I will click on Create Order button in orders page
     And add "1-1051" product to the order
-    When I select "Shop Catalog" main menu from the left navigation menu
+    When I select the "Shop Catalog" from the left navigation menu
     Then I will see "Unsaved changes" popup
     When I click on "Save Draft" option from the pop up
     Then I should see the order in the orders list with status as "Draft"

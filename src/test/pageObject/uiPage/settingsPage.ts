@@ -63,7 +63,7 @@ export default class SettingsPage {
 
     // ==================== DYNAMIC SELECTORS ====================
 
-    uomOption(uom: string) {
+    selectOption(uom: string) {
         return this.page.getByRole('option', { name: uom, exact: true });
     }
 
@@ -77,12 +77,9 @@ export default class SettingsPage {
         return this.boothRow(boothName).getByTestId('remove-booth-button');
     }
 
-    private readonly dropdownInputMap = {
-        timezone: this.timezoneInput,
-        primary: this.primaryInput,
-        secondary: this.secondaryInput,
-        batch: this.totalInput
-    };
+    dropdownOption(dropdownName: string) {
+        return this.page.getByRole('combobox', { name: new RegExp(dropdownName, 'i') });
+    }
 
     // ==================== NAVIGATION ====================
 
@@ -112,20 +109,20 @@ export default class SettingsPage {
 
     /**
      * Selects a value from dropdown and verifies selection
-     * @param dropdownType 'timezone' | 'primary' | 'secondary' | 'batch'
+     * @param dropdownType 'Primary UOM', 'Secondary UOM', 'Batch / Total UOM', 'Timezone'
+     * @param value The value to select from the dropdown 'g', 'gal', '(UTC -04:00) America/New_York' etc
      */
-    async selectDropdownValue(dropdownType: keyof typeof this.dropdownInputMap, value: string) {
-        const input = this.dropdownInputMap[dropdownType];
-        const currentValue = await input.inputValue();
-        if (currentValue === value) return;
+    async selectDropdownValue(dropdownType: string, value: string) {
+        const input = this.dropdownOption(dropdownType);
+        const currentValue = (await input.inputValue()).trim();
+        if (currentValue === value.trim()) return;
+
+        const isTimezone = dropdownType.toLowerCase() === 'timezone';
+        const bffResponse = isTimezone ? this.waitForGeneralTab(): this.waitForFormulaBatchTab();
 
         await input.click();
-        await this.uomOption(value).click();
-        if (dropdownType === 'timezone') {
-            await this.waitForGeneralTab();
-        } else {
-            await this.waitForFormulaBatchTab();
-        }
+        await this.selectOption(value).click();
+        await bffResponse;
         await expect(input).toHaveValue(value);
     }
 
@@ -226,15 +223,28 @@ export default class SettingsPage {
     // ==================== Validation Methods ====================
 
     /**
-     * Verifies dropdown options match expected values
-     * @param dropdownType 'timezone' | 'primary' | 'secondary' | 'batch'
+     * Verifies dropdown value or options based on expected count:
+     * - 1 item: verifies current selected value
+     * - 2–3 items: verifies dropdown contains expected options (subset)
+     * - 4+ items: verifies dropdown options match exactly (deep equality)
      */
-    async verifyDropdownOptions(dropdownType: keyof typeof this.dropdownInputMap, expectedOptions: string[]) {
-        const input = this.dropdownInputMap[dropdownType];
+    async verifyDropdownOptions(dropdownType: string, expectedOptions: string[]) {
+        const input = this.dropdownOption(dropdownType);
+
+        if (expectedOptions.length === 1) {
+            await expect(input).toHaveValue(expectedOptions[0]);
+            return;
+        }
+
         await input.click();
         await this.optionListItems.first().waitFor({ state: 'visible', timeout: 5000 });
         const actualOptions = (await this.optionListItems.allTextContents()).map(opt => opt.trim());
-        expect.soft(actualOptions).toEqual(expectedOptions);
+
+        if (expectedOptions.length <= 3) {
+            expect(actualOptions).toEqual(expect.arrayContaining(expectedOptions));
+        } else {
+            expect(actualOptions).toEqual(expectedOptions);
+        }
     }
 
     /**

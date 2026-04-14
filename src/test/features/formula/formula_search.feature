@@ -1,4 +1,4 @@
-@desktop @formula @a11y @local
+@desktop @formula @a11y 
 Feature: Formula Search
 #======== Search ==================================================================
 # I cannot search an empty value
@@ -14,11 +14,11 @@ Feature: Formula Search
 
   Background:
     Given I visit the paintiq home page
-    And I click the 'Search' icon on the sidebar
+    And I select the "Search" from the left navigation menu
     When I search for '3R3'
 
   Scenario: [T11340] I cannot search an empty value
-    When I click the 'Search' icon on the sidebar
+    When I select the "Search" from the left navigation menu
     Then the search button should be disabled
 
   Scenario: [T11237] I search and see formula results

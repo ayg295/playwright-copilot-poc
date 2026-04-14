@@ -3,7 +3,7 @@ import { Then, When, Given } from "../../../support/utils/fixtures";
 import { DataTable } from "playwright-bdd";
 
 Then('I should be on the Settings page', async function ({ settingsPage }) {
-    await expect(settingsPage.timezoneInput).toBeVisible();
+    await expect(settingsPage.dropdownOption('Timezone')).toBeVisible();
 });
 
 When('I click on the formula and batch tab', async function ({ settingsPage }) {
@@ -11,7 +11,7 @@ When('I click on the formula and batch tab', async function ({ settingsPage }) {
 });
 
 Then('I should be viewing the formula and batch settings', async function ({ settingsPage }) {
-    await expect(settingsPage.primaryInput).toBeVisible();
+    await expect(settingsPage.dropdownOption('Primary UOM')).toBeVisible();
 });
 
 Then('I should see application booths section', async function ({ settingsPage }) {
@@ -39,8 +39,8 @@ When('I click on add button in add application booths dialog', async function ({
     await expect(settingsPage.addApplicationBoothsDialog).toBeHidden();
 });
 
-Then('I see {string} added in application booths list', async function ({ page }, boothName: string) {
-    await expect(page.getByText(boothName, { exact: true })).toBeVisible();
+Then('I see {string} added in application booths list', async function ({ settingsPage }, boothName: string) {
+    await expect(settingsPage.boothRow(boothName)).toBeVisible();
 });
 
 When('I make all application booths inactive', async function ({ settingsPage }) {
@@ -91,32 +91,18 @@ Then('I should not see minimum ingredient quantity alert', async function ({ set
     await expect(settingsPage.minimumIngredientQuantityAlert).not.toBeVisible({ timeout: 10000 });
 });
 
-type DropdownType = 'primary' | 'secondary' | 'batch' | 'timezone';
 
-const DROPDOWN_TYPE_MAP = {
-    'Primary UOM': 'primary',
-    'Secondary UOM': 'secondary',
-    'Batch UOM': 'batch',
-    'Timezone': 'timezone'
-} as const satisfies Record<string, DropdownType>;
-
-type DropdownKey = keyof typeof DROPDOWN_TYPE_MAP;
-
-Then('I should be seeing following {string} on settings', async function ({ settingsPage }, item: string, data: DataTable) {
-    if (!(item in DROPDOWN_TYPE_MAP)) throw new Error(`Unknown item type='${item}'`);
-    const dropdownType = DROPDOWN_TYPE_MAP[item as DropdownKey];
+Then('I should be seeing following {string} on settings', async function ({ settingsPage }, item: 'Primary UOM' | 'Secondary UOM' | 'Batch / Total UOM' | 'Timezone', data: DataTable) {
     const expectedOptions = data.hashes().map((row) => row['Header'].trim());
-    await settingsPage.verifyDropdownOptions(dropdownType, expectedOptions);
+    await settingsPage.verifyDropdownOptions(item, expectedOptions);
 });
 
-Then('I select {string} for {string} on settings page', async function ({ settingsPage }, value: string, item: string) {
-    if (!(item in DROPDOWN_TYPE_MAP)) throw new Error(`Unknown item type='${item}'`);
-    const dropdownType = DROPDOWN_TYPE_MAP[item as DropdownKey];
-    await settingsPage.selectDropdownValue(dropdownType, value);
+When('I select {string} for {string} on settings page', async function ({ settingsPage }, value: string, item: 'Primary UOM' | 'Secondary UOM' | 'Batch / Total UOM' | 'Timezone') {
+    await settingsPage.selectDropdownValue(item, value);
 });
 
 Then('I should not see {string} in application booths list', async function ({ settingsPage }, booth: string) {
-  await expect(settingsPage.boothRow(booth)).not.toBeVisible();
+    await expect(settingsPage.boothRow(booth)).not.toBeVisible();
 });
 
 When('I delete {string} from application booths list', async function ({ settingsPage }, booth: string) {

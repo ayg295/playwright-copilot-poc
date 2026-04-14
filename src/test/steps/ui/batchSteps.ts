@@ -3,7 +3,7 @@ import { Then, When, Given } from "../../../support/utils/fixtures";
 import { DataTable } from "playwright-bdd";
 
 Then('I click Mix Batch button', async function ({ createBatchPage }) {
-  await createBatchPage.clickMakeBatch();
+  await createBatchPage.manualMixButton.click();
 });
 
 When('I click on Cody Painter user icon on right corner side', async function ({ createBatchPage }) {
@@ -17,7 +17,7 @@ Then('I add Total Amount to Mix {int}', async function ({ createBatchPage }, int
 Then('I make batch of {int} and {string}', async function ({ createBatchPage }, int: number, uom: string) {
   await createBatchPage.addTotalAmountToMix(int);
   await createBatchPage.selectUOM(uom);
-  await createBatchPage.clickMakeBatch();
+  await createBatchPage.manualMixButton.click();
 });
 
 Then('I select UOM as {string}', async function ({ createBatchPage }, uom: string) {
@@ -44,10 +44,6 @@ Then('I should be seeing the following formula details on Create Batch page', as
   }
 });
 
-When('I choose Mix History from the sidebar', async function ({ createBatchPage }) {
-  await createBatchPage.clickMixHistory();
-});
-
 When('I click on Mix A Batch button', async function ({ createBatchPage }) {
   await createBatchPage.clickMixABatch();
 });
@@ -64,14 +60,14 @@ Then('I should be seeing following options on Batch page', async function ({ pag
   await page.keyboard.press("Escape");
 });
 
-When('I click on mix more on {string} complete batch', async function ({ sharedPage  }, batchNumber: string) {
+When('I click on mix more on {string} complete batch', async function ({ sharedPage }, batchNumber: string) {
   await sharedPage.clickRowButtonByField(batchNumber, 'Mix More');
 });
 
 Then('I am navigated to the create batch page with the formula populated with mix ratio {string}', async function ({ createBatchPage, page }, mixRatio: string) {
   await expect(page).toHaveURL(/batch\/create/);
   await page.waitForLoadState('load');
-  const mixRatioValue = await createBatchPage.mixRatioInput.inputValue();
+  const mixRatioValue = await createBatchPage.mixRatioButton.inputValue();
   expect(mixRatioValue).toBe(mixRatio);
 });
 
@@ -80,7 +76,7 @@ Then('I am navigated to the create batch page with the formula populated with mi
   // await commands.waitForBffResponse("batch/create",'POST',200,1000); 
   expect(page.url()).toContain('batch/create');
   expect(page.url()).toContain(expectedRO);
-  const mixRatioValue = await createBatchPage.mixRatioInput.inputValue();
+  const mixRatioValue = await createBatchPage.mixRatioButton.inputValue();
   expect(mixRatioValue).toBe(mixRatio);
 });
 
@@ -149,12 +145,9 @@ Then('the single active booth is preselected in the booth field', async function
   expect.soft(selectedBooth).toBe('1'); // Right now only one booth '1' is active in test data
 });
 
-Then('the application booth field editable', async function ({ createBatchPage }) {
-  await createBatchPage.verifyApplicationBoothFieldEditable();
-});
 
 Then('the application booth field is blank and editable', async function ({ createBatchPage }) {
-  await createBatchPage.verifyApplicationBoothFieldEditable();
+  await createBatchPage.verifyApplicationBoothEditField();
   const selectedBooth = await createBatchPage.getSelectedApplicationBooth();
   expect.soft(selectedBooth).toBe('');
 });
@@ -194,18 +187,17 @@ When('I select continue batch', async function ({ createBatchPage }) {
 
 Given('I wait until my batch is Completed', async function ({ createBatchPage, page }) {
   await page.waitForLoadState('load');
-  await createBatchPage.continueButton.waitFor()
+  await page.getByRole('button', { name: 'BATCH NOTES' }).waitFor();
   await expect(page.getByRole('heading', { name: 'Completed Mix' })).toHaveText('Completed Mix')
 })
 
 Given('I wait until my Enter Actuals are loaded', async function ({ createBatchPage, page }) {
   await page.waitForLoadState('load');
-  await createBatchPage.continueButton.waitFor()
-  await expect(page.getByRole('button', { name: 'BATCH NOTES' })).toBeVisible();
+  await page.getByRole('button', { name: 'BATCH NOTES' }).waitFor();
 })
 
 Given('I wait until I see Minimum Ingredient Quantity Alert', async function ({ createBatchPage, page }) {
   await page.waitForLoadState('load');
-  await createBatchPage.continueButton.waitFor()
+  await createBatchPage.continueButton.waitFor();
   await expect(page.getByRole('heading', { name: 'Minimum Ingredient Quantity' })).toHaveText('Minimum Ingredient Quantity')
 })

@@ -9,7 +9,7 @@ Feature: Panel Library
 
   Background:
     Given I visit the paintiq home page
-    And I click the 'Search' icon on the sidebar
+    And I select the "Search" from the left navigation menu
     And I click the Spectro Reading button
 
   Scenario: [T13205] I open the panel library

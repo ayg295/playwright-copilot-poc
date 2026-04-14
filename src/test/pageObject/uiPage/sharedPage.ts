@@ -1,33 +1,29 @@
-import { expect, Locator, Page } from "@playwright/test";
+import { Page } from "@playwright/test";
 
 export default class SharedPage {
 
     constructor(private page: Page) { }
+    readonly expandSideNav = this.page.locator('button[aria-label="open"]');
+    readonly closeSideNav = this.page.getByRole('button', { name: /close/i });
+    readonly billingRepairsAccordion = this.page.getByRole('button', { name: /billing & repairs/i });
+    readonly painterToolsAccordion = this.page.getByRole('button', { name: /painter tools/i });
 
-    // Sidebar Buttons
-    private readonly sidebarButtons: Record<string, Locator> = {
-        'favorites': this.page.getByRole('link', { name: /favorites/i }),
-        'search': this.page.getByRole('link', { name: /search/i }),
-        'settings': this.page.getByRole('link', { name: /settings/i }),
-        'mixhistory': this.page.getByRole('link', { name: /mix history/i }),
-    };
-
-    async clickSidebarIcon(iconName: string) {
-        const locator = this.sidebarButtons[iconName.replace(/\s/g, '').toLowerCase()];
-        if (!locator) {
-            throw new Error(`Unknown sidebar icon: "${iconName}". Valid: ${Object.keys(this.sidebarButtons).join(', ')}`);
+    /**
+     * Expands the sidebar, opens the correct parent accordion if collapsed,
+     * clicks the sub menu link, then closes the sidebar.
+     */
+    async selectSubMenuFromLeftNav(name: string): Promise<void> {
+        const previousUrl = this.page.url();
+        await this.expandSideNav.click();
+        for (const accordion of [this.billingRepairsAccordion, this.painterToolsAccordion]) {
+            if (await accordion.getAttribute('aria-expanded') === 'false') {
+                await accordion.click();
+            }
         }
-        await locator.click({ timeout: 15000 });
+        await this.page.getByRole('link', { name: new RegExp(name, 'i') }).click();
+        await this.page.waitForURL(url => url.href !== previousUrl);
+        await this.closeSideNav.click();
     }
-
-    async assertSidebarIconVisible(iconName: string) {
-        const locator = this.sidebarButtons[iconName.replace(/\s/g, '').toLowerCase()];
-        if (!locator) {
-            throw new Error(`Unknown sidebar icon: "${iconName}". Valid: ${Object.keys(this.sidebarButtons).join(', ')}`);
-        }
-        await expect(locator).toBeVisible();
-    }
-
 
     rowByBatchNumber(batchNumber: string) {
         return this.page
