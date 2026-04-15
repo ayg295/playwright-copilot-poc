@@ -5,40 +5,31 @@ import AssertHelper from "../../../support/commands/assertHelper";
 
 export default class FavoritesPage {
 
-    constructor(private page: Page, private actionHelper: ActionHelper, private assertHelper: AssertHelper) { }
+    constructor(private readonly page: Page, private actionHelper: ActionHelper, private assertHelper: AssertHelper) { }
 
-    private Elements = {
+    
         //Table column locators
-        favoriteName: this.page.locator('.MuiDataGrid-row > [data-field="name"]'),
-        quality: this.page.locator('.MuiDataGrid-row > [data-field="association.quality"]'),
-        formulaNumber: this.page.locator('.MuiDataGrid-row > [data-field="association.formulaNumber"]'),
-        createDate: this.page.locator('.MuiDataGrid-row > [data-field="association.createDate"]'),
+        readonly favoriteName= this.page.locator('.MuiDataGrid-row > [data-field="name"]');
+        readonly quality= this.page.locator('.MuiDataGrid-row > [data-field="association.quality"]');
+        readonly formulaNumber= this.page.locator('.MuiDataGrid-row > [data-field="association.formulaNumber"]');
+        readonly createDate= this.page.locator('.MuiDataGrid-row > [data-field="association.createDate"]');
 
         // Buttons
-        favoritesTabs: this.page.locator('[type="button"][role="tab"]'), //locator
+        readonly favoritesTabs= this.page.getByRole('button',{name: /org favorites/i}); //locator
 
         // Inputs
-        filterInput: this.page.locator('[class="MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputAdornedEnd mui-qwdxx6"]'), //locator
+        readonly filterInput= this.page.getByRole('textbox', { name: ''}); //create a bug card to name the field
 
         // Dropdown
-        categoryDropdown: this.page.locator('[class="MuiSelect-select MuiSelect-outlined MuiInputBase-input MuiOutlinedInput-input mui-mp9f0v"]'), //locator 
+        readonly categoryDropdown= this.page.getByRole('combobox', { name: ''}); //create a bug card to name the field
 
         // Grid
-        favoritesGrid: this.page.locator('[role="grid"]'), //locator
-    }
-
-    async filterFavorites(filterText: string) {
-        await this.actionHelper.type(this.Elements.filterInput, filterText);
-    };
-
+        readonly favoritesGrid= this.page.locator('[role="grid"]'); //locator
+    
     async filterCategory(category: string) {
-        await this.actionHelper.click(this.Elements.categoryDropdown);
-        const options = this.page.locator(`[role="option"][data-value="${category}"]`);
-        const optionCount = await options.count();
-        if (optionCount === 0) {
-            throw new Error('Invalid category name.');
-        }
-        await this.actionHelper.click(this.page.locator(`[role="option"][data-value="${category}"]`));
+        await this.categoryDropdown.click();
+        const filterOption = this.page.getByRole('option', { name: new RegExp(category, 'i')}) 
+        await filterOption.click();
     }
 
     async validateFavoriteTableRow(dataTable: DataTable) {
@@ -46,10 +37,10 @@ export default class FavoritesPage {
         const data = dataTable.hashes();
         for (let i = 0; i < data.length; i++) {
             //Get text for favorite name, quality, formula number, created date
-            const favoriteName = await this.actionHelper.getInnerText(this.Elements.favoriteName, i)
-            const quality = await this.actionHelper.getInnerText(this.Elements.quality, i);
-            const formulaNumber = await this.actionHelper.getInnerText(this.Elements.formulaNumber, i);
-            const createDate = await this.actionHelper.getInnerText(this.Elements.createDate, i);
+            const favoriteName = await this.actionHelper.getInnerText(this.favoriteName, i)
+            const quality = await this.actionHelper.getInnerText(this.quality, i);
+            const formulaNumber = await this.actionHelper.getInnerText(this.formulaNumber, i);
+            const createDate = await this.actionHelper.getInnerText(this.createDate, i);
             await this.page.waitForTimeout(500);
             // Validate expected to actual result data
             if (data[i]["favorite Name"]) { expect.soft(favoriteName).toBe(data[i]["Favorite Name"]); }
@@ -60,7 +51,4 @@ export default class FavoritesPage {
         }
     }
 
-    getElements() {
-        return this.Elements;
-    }
 }

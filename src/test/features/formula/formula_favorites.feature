@@ -21,10 +21,10 @@ Feature: Formula Favorites
 
   Scenario: [T11233] I navigate to favorites
     When I click the See All Favorites button
-    Then I should be on the Favorites page
+    Then I should be on the "Favorites" page
 
   Scenario: [T11234] I view the My Favorites tab
-    When I click the My Favorites tab
+    When I click the "My Favorites" tab
     Then the favorites table should be displayed
 
   Scenario: [T11235] I filter the results by name

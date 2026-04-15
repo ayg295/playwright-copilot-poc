@@ -16,3 +16,4 @@ playwright/.auth
 pnpm-debug.log*
 .env
 downloads
+

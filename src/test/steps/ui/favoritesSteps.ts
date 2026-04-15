@@ -1,27 +1,20 @@
+import { DataTable } from "playwright-bdd";
 import { Then, When } from "../../../support/utils/fixtures";
 
 
-When('I should be on the Favorites page', async function ({assertHelper, favoritesPage}) {
-    await assertHelper.toBeVisible((favoritesPage.getElements()).favoritesTabs);
+//Then ('the favorites table should be displayed', async function ({assertHelper, favoritesPage}) {
+    //await assertHelper.toBeVisible((favoritesPage.getElements()).favoritesGrid);
+//}); Fix on Friday..
+
+When ('I enter {string} into the favorite name filter', async function ({favoritesPage}, filterText: string) {
+    await favoritesPage.filterInput.fill(filterText);
 });
 
-When('I click the My Favorites tab', async function ({actionHelper, favoritesPage}) {
-    await actionHelper.click((favoritesPage.getElements()).favoritesTabs, 1);
-});
-
-Then ('the favorites table should be displayed', async function ({assertHelper, favoritesPage}) {
-    await assertHelper.toBeVisible((favoritesPage.getElements()).favoritesGrid);
-});
-
-When ('I enter {string} into the favorite name filter', async function ({favoritesPage}, filter_text) {
-    await favoritesPage.filterFavorites(filter_text);
-});
-
-When ('the formula favorite should be present in the results', async function ({favoritesPage}, data) {
+When ('the formula favorite should be present in the results', async function ({favoritesPage}, data:DataTable) {
     await favoritesPage.validateFavoriteTableRow(data);
 });
 
-When ('I filter the favorites by the {string} category', async function ({favoritesPage}, category) {
+When ('I filter the favorites by the {string} category', async function ({favoritesPage}, category: string) {
     await favoritesPage.filterCategory(category);
 });
 

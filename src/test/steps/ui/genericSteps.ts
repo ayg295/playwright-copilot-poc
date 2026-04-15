@@ -3,9 +3,9 @@ import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixture
 import chalk from "chalk";
 import { DataTable } from "playwright-bdd";
 
-Then('I am on {string} page', async function ({ page }, pageName: string) {
-  await page.waitForLoadState('load');
+Then('I should be on the {string} page', async function ({ page }, pageName: string) {
   await expect(page).toHaveTitle(pageName);
+  await expect(page.getByRole('heading', { name: pageName })).toHaveText(pageName);
 });
 
 Then('the url contains {string}', async function ({ page }, url: string) {
@@ -160,4 +160,8 @@ Then('I click the {string} icon on batch number {string}', async function ({ sha
 
 Then('I click the {string} option', async function ({ page }, option: string) {
   await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
+});
+
+Then('I type {string} into the {string} textField', async function ({ page }, input: string, textField: string){
+  await page.getByRole('textbox', { name: new RegExp(textField, 'i') }).fill(input);
 });
