@@ -9,7 +9,7 @@ Feature: Reports
 #===================================================================================
 
   Background:
-    Given I navigate to "reports"
+    Given I navigate to "/reports"
     Then I should be on the Reports page
 
   Scenario: [T12974] Verify Reports Page Displays Correctly (GCP-17103)

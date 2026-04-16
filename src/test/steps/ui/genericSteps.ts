@@ -25,18 +25,13 @@ Then('I should not see the {string} heading', async function ({ page }, heading:
   await expect(page.getByRole('heading', { name: heading })).not.toBeVisible();
 });
 
-Given('I wait {int} seconds', async function ({ page }, seconds: number) {
+Given('I wait {float} seconds', async function ({ page }, seconds: number) {
   await page.waitForTimeout(seconds * 1000);
 });
 
-Given('I wait for the page to be loaded', async function ({ page }) {
-  await page.waitForLoadState('load');
-});
-
-Then('I refresh browser', async function ({ page }) {
+Then('I reload the page', async function ({ page }) {
   await page.reload();
-  await page.waitForLoadState('load');
-});
+})
 
 Then('I press {string} key', async function ({ page }, key: string) {
   await page.keyboard.press(key);
@@ -48,13 +43,8 @@ Then('I close any new tabs', async function ({ actionHelper }) {
 });
 
 When('I navigate to {string}', async function ({ page }, url: string) {
-  const toUrl = process.env[url];
-  if (!toUrl) {
-    throw new Error(`Environment variable ${url} is not set`);
-  }
-  await page.goto(toUrl);
-  await page.waitForLoadState('load');
-});
+  await page.goto(url);
+})
 
 /**
  * Dynamically downloads a file from any page using a string-based button name.

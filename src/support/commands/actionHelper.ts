@@ -34,28 +34,9 @@ export default class ActionHelper {
 
     // ==================== NAVIGATION ====================
 
-    /** Navigates to relative URL by appending to base URL. */
-    async goto(pageUrl: string, timeout = 30000): Promise<void> {
-        const url = `${this.baseUrl}${pageUrl}`;
-        console.log('[AUT]', "Navigating to: " + url);
-        await this.page.goto(url, { waitUntil: "domcontentloaded" });
-        await this.page.waitForURL(url, { timeout, waitUntil: "domcontentloaded" });
-        await this.waitforLoadPage();
-    }
+   
 
-    /** Navigates to absolute URL. */
-    async navigateTo(pageUrl: string, timeout = 60000): Promise<void> {
-        await this.page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout });
-        await this.page.waitForURL(pageUrl, { timeout });
-        await this.waitforLoadPage();
-    }
-
-    /** Reloads current page. */
-    async reloadPage(): Promise<void> {
-        await this.page.reload({ timeout: 30000 });
-        await this.waitforLoadPage();
-    }
-
+   
     // ==================== ELEMENT ACTIONS ====================
 
     /** Clicks element after waiting for visibility. */
@@ -183,9 +164,7 @@ export default class ActionHelper {
             const cellText = await cell.innerText({ timeout });
             if (cellText === obj) {
                 console.log('[AUT]', `Found matching cell at row ${i}: ${obj}`);
-                await this.waitforLoadPage();
                 await cell.click({ timeout });
-                await this.waitforLoadPage();
                 return;
             }
         }
@@ -374,13 +353,6 @@ export default class ActionHelper {
         await selector.nth(index).waitFor({ state: 'visible', timeout });
     }
 
-    /** Waits for page to be fully loaded. */
-    async waitforLoadPage(timeout = 60000): Promise<void> {
-        await this.page.waitForLoadState('domcontentloaded', { timeout });
-        await this.page.waitForLoadState('load', { timeout });
-        await this.page.waitForFunction(() => document.readyState === 'complete', null, { timeout });
-        await this.page.waitForSelector('body', { state: 'attached', timeout });
-    }
 
     // ==================== BFF/API RESPONSE TRACKING ====================
 

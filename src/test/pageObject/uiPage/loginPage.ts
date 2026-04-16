@@ -53,7 +53,7 @@ export default class LoginPage {
     if (!darwinRedirectUrl) {
       throw new Error('Environment variable DarwinRedirectLogin is not set');
     }
-    await this.actionHelper.navigateTo(loginUrl);
+    await this.page.goto(loginUrl);
     await this.actionHelper.waitForSelector(this.Elements.loginButton, 30000);
     const isVisible = await this.assertHelper.isVisible(this.Elements.loginButton);
     if (!isVisible) {
@@ -107,7 +107,6 @@ export default class LoginPage {
         } else {
           await this.enterMsoCredentials(userName, CodyPass1);
         }
-        await this.actionHelper.waitforLoadPage();
         return; // Exit if successful
       } catch (error) {
         process.stderr.write(chalk.red(`Login attempt ${attempt + 1} failed: ${(error as Error).message}\n`));
@@ -165,7 +164,6 @@ export default class LoginPage {
       try {
         process.stdout.write(chalk.green(`Attempt ${attempt}: Trying to log in...\n`));
         await this.enterMsoCredentials(username, password);
-        await this.actionHelper.waitforLoadPage();
 
         if (await this.isInvalidCredentialsErrorVisible()) {
           process.stderr.write(chalk.red('Invalid username or password.\n'));
@@ -217,7 +215,7 @@ export default class LoginPage {
     if (!loginUrl) {
       throw new Error('Environment variable login is not set');
     }
-    await this.actionHelper.navigateTo(loginUrl);
+    await this.page.goto(loginUrl);
     await this.actionHelper.waitForSelector(this.Elements.loginButton);
   }
 
@@ -328,14 +326,12 @@ export default class LoginPage {
     if (!distributorLoginUrl) {
       throw new Error('Environment variable DistributorLogin is not set');
     }
-    await this.actionHelper.navigateTo(distributorPreLoginUrl);
-    await this.actionHelper.waitforLoadPage();
+    await this.page.goto(distributorPreLoginUrl);
     const isVisible = await this.assertHelper.isVisible(this.Elements.loginButton);
     if (!isVisible) {
       throw new Error("Login button is not visible on the page.");
     }
     await this.actionHelper.click(this.Elements.loginButton);
-    await this.actionHelper.waitforLoadPage();
     await this.page.waitForURL(distributorLoginUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   }
 

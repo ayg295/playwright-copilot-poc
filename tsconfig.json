@@ -12,8 +12,8 @@
     "useDefineForClassFields": false, 
 
     /* Module Resolution */
-    "module": "commonjs",
-    "moduleResolution": "bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "resolveJsonModule": true,
     "esModuleInterop": true,
 

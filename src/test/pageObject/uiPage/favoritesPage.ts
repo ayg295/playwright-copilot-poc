@@ -33,7 +33,6 @@ export default class FavoritesPage {
     }
 
     async validateFavoriteTableRow(dataTable: DataTable) {
-        await this.actionHelper.waitforLoadPage()
         const data = dataTable.hashes();
         for (let i = 0; i < data.length; i++) {
             //Get text for favorite name, quality, formula number, created date
@@ -47,7 +46,6 @@ export default class FavoritesPage {
             if (data[i]["Quality"]) { expect.soft(quality).toBe(data[i]["Quality"]); }
             if (data[i]["Formula #"]) expect.soft(formulaNumber).toBe(data[i]["Formula #"])
             if (data[i]["Date Created"]) { expect.soft(createDate).toBe(data[i]["Date Created"]); }
-            await this.actionHelper.waitforLoadPage()
         }
     }
 

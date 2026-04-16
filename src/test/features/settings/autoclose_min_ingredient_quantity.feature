@@ -22,7 +22,7 @@ Feature: Auto Close and Min Ingredient Quantity
       When I send a "PATCH" request with Header
         | userId | 118840 |
       Then I should receive a 200 status code
-      And I navigate to "batch_create"
+      And I navigate to "batch/create/123456"
 
     Scenario: [T12855] User is redirected to Complete Batch screen
       When I make batch of 1 and "gal"
@@ -72,10 +72,10 @@ Feature: Auto Close and Min Ingredient Quantity
       Then I should see a "Completed Mix" heading
 
     Scenario: [T12860] No Violation Alert when Minimum Ingredient Quantity is 0 amount and User is redirected to Complete Batch screen
-      And I navigate to "formula_batch"
+      And I navigate to "settings/formula-batch"
       And I change and verify the minimum ingredient quantity amount to be for "0"
       Then I should see minimum ingredient quantity is "enabled"
-      And I navigate to "batch_create"
+      And I navigate to "batch/create/123456"
       When I make batch of 100 and "g"
       And I wait until my batch is Completed
       Then I should see a "Completed Mix" heading
@@ -89,7 +89,7 @@ Feature: Auto Close and Min Ingredient Quantity
       When I send a "PATCH" request with Header
         | userId | 118840 |
       Then I should receive a 200 status code
-      And I navigate to "batch_create"
+      And I navigate to "batch/create/123456"
 
     Scenario: [T12861] User is redirected to Mix Batch screen
       When I make batch of 1 and "gal"
@@ -110,10 +110,10 @@ Feature: Auto Close and Min Ingredient Quantity
       When I send a "PATCH" request with Header
         | userId | 118840 |
       Then I should receive a 200 status code
-      And I navigate to "batch_create"
+      And I navigate to "batch/create/123456"
 
     Scenario: [T12863] No Violation Alert and User is redirected to Complete Batch screen
-      And I navigate to "batch_create"
+      And I navigate to "batch/create/123456"
       When I make batch of 1000 and "g"
       And I wait until my batch is Completed
       Then I should see a "Completed Mix" heading
@@ -128,7 +128,7 @@ Feature: Auto Close and Min Ingredient Quantity
   Rule: Auto Close Batch is disabled and Minimum Ingredient Quantity options is enabled
 
     Scenario: [T12865] Violation Alert and User is redirected to Mix Batch screen
-      Given I navigate to "formula_batch"
+      Given I navigate to "settings/formula-batch"
       And I should see a "Auto-Close Batch" heading
       When I "disable" auto close batch
       Then I should see auto close batch is "disabled"
@@ -136,7 +136,7 @@ Feature: Auto Close and Min Ingredient Quantity
       When I "enable" minimum ingredient quantity
       And I change and verify the minimum ingredient quantity amount to be for "100"
       Then I should see minimum ingredient quantity is "enabled"
-      And I navigate to "batch_create"
+      And I navigate to "batch/create/123456"
       When I make batch of 10 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
       When I select continue batch
