@@ -1,11 +1,9 @@
 import { expect, Page } from "@playwright/test";
-import ActionHelper from "../../../support/commands/actionHelper";
 import { DataTable } from "playwright-bdd";
-import AssertHelper from "../../../support/commands/assertHelper";
 
 export default class FavoritesPage {
 
-    constructor(private readonly page: Page, private actionHelper: ActionHelper, private assertHelper: AssertHelper) { }
+    constructor(private readonly page: Page) { }
 
     
         //Table column locators
@@ -35,12 +33,10 @@ export default class FavoritesPage {
     async validateFavoriteTableRow(dataTable: DataTable) {
         const data = dataTable.hashes();
         for (let i = 0; i < data.length; i++) {
-            //Get text for favorite name, quality, formula number, created date
-            const favoriteName = await this.actionHelper.getInnerText(this.favoriteName, i)
-            const quality = await this.actionHelper.getInnerText(this.quality, i);
-            const formulaNumber = await this.actionHelper.getInnerText(this.formulaNumber, i);
-            const createDate = await this.actionHelper.getInnerText(this.createDate, i);
-            await this.page.waitForTimeout(500);
+            const favoriteName = await this.favoriteName.innerText();
+            const quality = await this.quality.innerText();
+            const formulaNumber = await this.formulaNumber.innerText();
+            const createDate = await this.createDate.innerText();
             // Validate expected to actual result data
             if (data[i]["favorite Name"]) { expect.soft(favoriteName).toBe(data[i]["Favorite Name"]); }
             if (data[i]["Quality"]) { expect.soft(quality).toBe(data[i]["Quality"]); }

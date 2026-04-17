@@ -17,14 +17,13 @@
  *    specifically validating the manual login flow.
  * 
  * AVAILABLE FIXTURES:
- * - Helper Classes: actionHelper, assertHelper, apiHelper
+ * - Helper Classes: actionHelper, apiHelper
  * - UI Page Objects: loginPage, dashboardPage, inventoryPage, reportsPage, etc.
  * - API Page Objects: orderManagementApiPage, userProfileApiPage
  */
 
 import { test as base, createBdd } from 'playwright-bdd';
 import ActionHelper from '../commands/actionHelper';
-import AssertHelper from '../commands/assertHelper';
 import ApiHelper from '../commands/apiHelper';
 import AccessibilityHelper from '../commands/accessibilityHelper';
 import { ensureValidSession, USERS } from './globalSetup';
@@ -87,7 +86,6 @@ type Fixtures = PageObjectMap & {
     pageFactory: (name: keyof PageObjectMap) => PageObjectMap[keyof PageObjectMap];
     // Helper Classes
     actionHelper: ActionHelper;
-    assertHelper: AssertHelper;
     apiHelper: ApiHelper;
     axePage: AccessibilityHelper;
     request: import('@playwright/test').APIRequestContext;
@@ -235,10 +233,6 @@ export const test = base.extend<Fixtures>({
         await use(new ActionHelper(page));
     },
 
-    assertHelper: async ({ page }, use) => {
-        await use(new AssertHelper(page));
-    },
-
     apiHelper: async ({ request }, use) => {
         await use(new ApiHelper(request));
     },
@@ -254,7 +248,7 @@ export const test = base.extend<Fixtures>({
      * Fixture: createBatchPage
      * 
      * Fixture Key: "createBatchPage" - use this name in step definitions { createBatchPage }
-     * Dependencies: {page, actionHelper, assertHelper } - other fixtures this one needs
+     * Dependencies: {page, actionHelper } - other fixtures this one needs
      * Local Variable: const createBatchPage - temporary variable (name doesn't matter)
      * use(): passes value to test; code before use() = setup, code after = teardown
      * 
@@ -266,8 +260,8 @@ export const test = base.extend<Fixtures>({
         await use(new CreateBatchPage(page, actionHelper));
     },
 
-    loginPage: async ({ page, actionHelper, assertHelper }, use) => {
-        await use(new LoginPage(page, actionHelper, assertHelper));
+    loginPage: async ({ page, actionHelper }, use) => {
+        await use(new LoginPage(page, actionHelper));
     },
 
     dashboardPage: async ({ page, loginPage }, use) => {
@@ -278,8 +272,8 @@ export const test = base.extend<Fixtures>({
         await use(new FlyoutPage(page));
     },
 
-    favoritesPage: async ({ page, actionHelper, assertHelper }, use) => {
-        await use(new FavoritesPage(page, actionHelper, assertHelper));
+    favoritesPage: async ({ page }, use) => {
+        await use(new FavoritesPage(page));
     },
 
     reportsPage: async ({ page }, use) => {

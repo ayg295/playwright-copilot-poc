@@ -1,17 +1,14 @@
 import { expect, Page } from "@playwright/test";
 import chalk from "chalk";
 import ActionHelper from "../../../support/commands/actionHelper";
-import AssertHelper from "../../../support/commands/assertHelper";
-
 
 export default class LoginPage {
 
 
-  constructor(private page: Page, private actionHelper: ActionHelper, private assertHelper: AssertHelper) {
+  constructor(private page: Page, private actionHelper: ActionHelper) {
   }
 
   private Elements = {
-
     //PCG
     loginButton: this.page.locator('button[data-testid="loginButton"]'),
     //CDC Login Elements
@@ -43,7 +40,6 @@ export default class LoginPage {
     logout: this.page.locator('//p[normalize-space()="Logout"]')
   }
 
-
   async goToPaintIQLoginPage() {
     const loginUrl = process.env.login;
     const darwinRedirectUrl = process.env.DarwinRedirectLogin;
@@ -54,12 +50,8 @@ export default class LoginPage {
       throw new Error('Environment variable DarwinRedirectLogin is not set');
     }
     await this.page.goto(loginUrl);
-    await this.actionHelper.waitForSelector(this.Elements.loginButton, 30000);
-    const isVisible = await this.assertHelper.isVisible(this.Elements.loginButton);
-    if (!isVisible) {
-      throw new Error("Login button is not visible on the page.");
-    }
-    await this.actionHelper.click(this.Elements.loginButton);
+    await expect(this.Elements.loginButton).toBeVisible({ timeout: 30000 });
+    await this.Elements.loginButton.click();
     await this.page.waitForURL(darwinRedirectUrl, { waitUntil: 'commit', timeout: 30000 });
   }
 
@@ -70,7 +62,7 @@ export default class LoginPage {
   }
 
   async checkUserFieldExist() {
-    return await this.assertHelper.isVisible(this.Elements.usernameTextbox);
+    return await this.Elements.usernameTextbox.isVisible();
   }
 
   async checkDarwinUrl() {
@@ -78,7 +70,7 @@ export default class LoginPage {
     if (!darwinRedirectUrl) {
       throw new Error('Environment variable DarwinRedirectLogin is not set');
     }
-    return await this.assertHelper.isContainURL(darwinRedirectUrl);
+    return expect(this.page).toHaveURL(darwinRedirectUrl);
   }
 
   async paintIQLogin(username: string, maxRetries = 3) {
@@ -129,34 +121,34 @@ export default class LoginPage {
     await this.actionHelper.customWait(6);
 
     // Handle login failure
-    if (await this.assertHelper.isVisible(this.Elements.errorMessage)) {
+    if (await this.Elements.errorMessage.isVisible()) {
       await this.loginFailureMso();
       process.stderr.write(chalk.red("Unable to Login due to incorrect Username or Password\n"));
       throw new Error('Unable to Login due to incorrect Username or Password');
     }
     //await this.actionHelper.waitforLoadPage();
-    if (await this.assertHelper.isVisible(this.Elements.userMenu) === true) {
+    if (await this.Elements.userMenu.isVisible() === true) {
       //await this.actionHelper.waitForSelector(this.Elements.userMenu, 30000);
       await this.msoCookie();
     }
-    if (await this.assertHelper.isVisible(this.Elements.userMenuDistributor) === true) {
+    if (await this.Elements.userMenuDistributor.isVisible() === true) {
       //await this.actionHelper.waitForSelector(this.Elements.userMenuDistributor, 30000);
     }
   }
 
   async loginFailureMso(message = "Invalid login or password") {
-    await this.assertHelper.containsText(this.Elements.loginFailure, message);
+    await expect(this.Elements.loginFailure).toHaveText(message);
   }
 
   async msoCookie() {
-    if (await this.assertHelper.isVisible(this.Elements.cookieBanner) === true) {
+    if (await this.Elements.cookieBanner.isVisible() === true) {
       await this.actionHelper.click(this.Elements.acceptCookie);
       process.stdout.write(chalk.green("Cookie banner accepted.\n"));
     }
   }
 
   async signedIn() {
-    return await this.assertHelper.isVisible(this.Elements.userMenu);
+    return await this.Elements.userMenu.isVisible();
   }
 
   async authenticateWithCredentials(username: string, password: string, maxRetries = 3): Promise<'success' | 'invalid_credentials'> {
@@ -197,17 +189,17 @@ export default class LoginPage {
   }
 
   async isInvalidCredentialsErrorVisible(): Promise<boolean> {
-    return await this.assertHelper.isVisible(this.Elements.loginFailure);
+    return await this.Elements.loginFailure.isVisible();
   }
 
   async isLoginSuccessful(): Promise<boolean> {
     // Check for a reliable post-login element, e.g., user menu or dashboard
-    return await this.assertHelper.isVisible(this.Elements.userMenu);
+    return await this.Elements.userMenu.isVisible();
   }
 
   async isDistributorLoginSuccessful(): Promise<boolean> {
     // Check for a reliable post-login element, e.g., user menu or dashboard
-    return await this.assertHelper.isVisible(this.Elements.userMenuDistributor);
+    return await this.Elements.userMenuDistributor.isVisible();
   }
 
   async navigateToPreLoginScreen() {
@@ -220,14 +212,11 @@ export default class LoginPage {
   }
 
   async isLoginScreenVisible(): Promise<boolean> {
-    await this.actionHelper.waitForSelector(this.Elements.loginButton);
-    return await this.assertHelper.isVisible(this.Elements.loginButton);
+    return await this.Elements.loginButton.isVisible();
   }
 
   async selectSubmitButton() {
-    await this.assertHelper.isVisible(this.Elements.submitButton);
-    await this.actionHelper.click(this.Elements.submitButton);
-    await this.actionHelper.customWait(0.5);
+    await this.Elements.submitButton.click();
   }
 
   async enterUsername(username: string) {
@@ -238,7 +227,7 @@ export default class LoginPage {
 
   async enterPassword(password: string) {
     await this.actionHelper.customWait(1);
-    if (await this.assertHelper.isVisible(this.Elements.selectPassButton)) {
+    if (await this.Elements.selectPassButton.isVisible()) {
       await this.actionHelper.click(this.Elements.selectPassButton);
     }
     await this.actionHelper.type(this.Elements.passwordTextbox, password);
@@ -246,13 +235,13 @@ export default class LoginPage {
   }
 
   async selectForgotPassword(username: string) {
-    if (await this.assertHelper.isVisible(this.Elements.selectPassButton)) {
+    if (await this.Elements.selectPassButton.isVisible()) {
       await this.actionHelper.click(this.Elements.selectPassButton);
       await this.actionHelper.customWait(0.5);
     }
-    await this.actionHelper.click(this.Elements.forgotPasswordButton);
+    await this.Elements.forgotPasswordButton.click();
     await this.actionHelper.type(this.Elements.usernameTextbox, username);
-    await this.actionHelper.click(this.Elements.submitButton);
+    await this.Elements.submitButton.click();
   }
 
   async initiateForgotPassword(username: string) {
@@ -262,16 +251,16 @@ export default class LoginPage {
   }
 
   async assertToastMessageForEmailSent(message = 'An email regarding your password change has been sent to your email address.') {
-    await this.assertHelper.toHaveText(this.Elements.resetEmailMessage, message);
+    await expect(this.Elements.resetEmailMessage).toHaveText(message);
   }
 
   async selectChangeLoginMethod() {
-    if (await this.assertHelper.isVisible(this.Elements.selectPassButton)) {
-      await this.actionHelper.click(this.Elements.selectPassButton);
+    if (await this.Elements.selectPassButton.isVisible()) {
+      await this.Elements.selectPassButton.click();
       await this.actionHelper.customWait(0.5);
     }
     await this.actionHelper.waitForSelector(this.Elements.changeLoginMethodLink);
-    await this.actionHelper.click(this.Elements.changeLoginMethodLink);
+    await this.Elements.changeLoginMethodLink.click();
     await this.actionHelper.customWait(0.5);
   }
 
@@ -283,10 +272,10 @@ export default class LoginPage {
   async clickOnEmailCodeOrPassword(methodType: string) {
     switch (methodType) {
       case 'email code':
-        await this.actionHelper.click(this.Elements.selectCodeButton);
+        await this.Elements.selectCodeButton.click();
         break;
       case 'password':
-        await this.actionHelper.click(this.Elements.selectPassButton);
+        await this.Elements.selectPassButton.click();
         await this.actionHelper.customWait(0.5);
         break;
       default:
@@ -297,24 +286,24 @@ export default class LoginPage {
   async isAuthTextboxDisplayed(textBoxType: string) {
     switch (textBoxType) {
       case 'email code':
-        return await this.assertHelper.isVisible(this.Elements.emailCodeTextbox);
+        return await this.Elements.emailCodeTextbox.isVisible();
       case 'password':
-        return await this.assertHelper.isVisible(this.Elements.passwordTextbox);
+        return await this.Elements.passwordTextbox.isVisible();
       default:
         throw new Error(`Unknown textBoxType: ${textBoxType}`);
     }
   }
 
   async clickChangeLoginMethod() {
-    await this.actionHelper.click(this.Elements.changeLoginMethodLink);
+    await this.Elements.changeLoginMethodLink.click();
   }
 
   async clickBackToLoginScreenLink() {
-    await this.actionHelper.click(this.Elements.backToLoginScreenLink);
+    await this.Elements.backToLoginScreenLink.click();
   }
 
   async isUserNameTextboxDisplayed() {
-    return await this.assertHelper.isVisible(this.Elements.usernameTextbox);
+    return await this.Elements.usernameTextbox.isVisible();
   }
 
   async goToDistributorLoginPage() {
@@ -327,7 +316,7 @@ export default class LoginPage {
       throw new Error('Environment variable DistributorLogin is not set');
     }
     await this.page.goto(distributorPreLoginUrl);
-    const isVisible = await this.assertHelper.isVisible(this.Elements.loginButton);
+    const isVisible = await this.Elements.loginButton.isVisible();
     if (!isVisible) {
       throw new Error("Login button is not visible on the page.");
     }
@@ -337,12 +326,12 @@ export default class LoginPage {
 
   async isUserSignedInToDistributorApplication() {
     await this.actionHelper.waitForSelector(this.Elements.userMenuDistributor);
-    return await this.assertHelper.isVisible(this.Elements.userMenuDistributor);
+    return await this.Elements.userMenuDistributor.isVisible();
   }
 
   async clickEmployeeLoginButton() {
     await this.actionHelper.waitForSelector(this.Elements.employeeLoginButton);
-    await this.actionHelper.click(this.Elements.employeeLoginButton);
+    await this.Elements.employeeLoginButton.click();
   }
 
   async verifyNewWindowTitle(expectedTitle: string) {

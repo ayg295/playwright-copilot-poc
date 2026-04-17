@@ -21,19 +21,19 @@ Given('I am using a {string} device', async function ({ page }, deviceType: stri
     await page.setViewportSize(viewport);
 });
 
-When('I open the bottom menu', async function ({assertHelper, page}) {
+When('I open the bottom menu', async function ({page}) {
     // Bottom menu should be visible by default on mobile
-    await assertHelper.toBeVisible(page.locator('.gcp-sidebar, .layout_sidebar__IapsG'));
+    await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
-When('I view the sidebar', async function ({assertHelper, page}) {
+When('I view the sidebar', async function ({page}) {
     // Sidebar should be visible by default on tablet view
-    await assertHelper.toBeVisible(page.locator('.gcp-sidebar, .layout_sidebar__IapsG'));
+    await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
-When('I view the menu', async function ({assertHelper, page}) {
+When('I view the menu', async function ({page}) {
     // Menu should be visible by default
-    await assertHelper.toBeVisible(page.locator('.gcp-sidebar, .layout_sidebar__IapsG'));
+    await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
 // Then steps
@@ -48,20 +48,20 @@ Then('I should see more than {int} sidebar items', async function ({ page }, min
     expect.soft(actualCount).toBeGreaterThan(minCount);
 });
 
-Then('I should see the left-side menu', async function ({assertHelper, page}) {
-    await assertHelper.toBeVisible(page.locator('.gcp-sidebar, .layout_sidebar__IapsG'));
+Then('I should see the left-side menu', async function ({page}) {
+    await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
-Given('I am viewing the bottom menu', async function ({assertHelper, page}) {
-    await assertHelper.toBeVisible(page.locator('.gcp-sidebar, .layout_sidebar__IapsG'));
+Given('I am viewing the bottom menu', async function ({page}) {
+    await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
-Then('the Preferences menu item should use the gear icon', async function ({assertHelper, page}) {
-    await assertHelper.toBeVisible(page.locator('.gcp-sidebar-item[aria-label="Settings"] svg'));
+Then('the Preferences menu item should use the gear icon', async function ({page}) {
+    await expect(page.locator('.gcp-sidebar-item[aria-label="Settings"] svg')).toBeVisible();
 });
 
 When('I click more button on bottom menu', async function ({actionHelper, page}) {
-    await actionHelper.click(page.locator('[aria-label="More"]'));
+    await page.locator('[aria-label="More"]').click();
 })
 
 Then('I verify {string} button exist for formula', async function ({ dashboardPage }, button: string) {

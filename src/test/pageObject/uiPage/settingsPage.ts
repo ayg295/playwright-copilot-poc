@@ -94,11 +94,6 @@ export default class SettingsPage {
         );
     }
 
-    async clickGeneralTab() {
-        await this.generalTab.click();
-        await this.waitForGeneralTab();
-    }
-
     async waitForGeneralTab() {
         await this.page.waitForResponse(
             response => response.url().endsWith('/settings/general') && response.status() === 200 && response.request().method() === 'POST'
@@ -176,10 +171,6 @@ export default class SettingsPage {
      */
     async deactivateApplicationBooths(boothsToDeactivate?: number) {
         await this.setBoothsActiveState(false, boothsToDeactivate);
-    }
-
-    async getTotalApplicationBooths() {
-        return await this.activeRows.count();
     }
 
     async deleteBoothByName(boothName: string) {

@@ -244,24 +244,6 @@ export default class DashboardPage {
     await this.editDrawerDialogBox.waitFor({ state: 'hidden', timeout: 30000 });
   }
 
-  async getFirstCardRoNumber(): Promise<string> {
-    await this.page.waitForTimeout(2000);
-    const [roLabel, roValue] = await this.workOrderListCardView
-      .locator("h6")
-      .first()
-      .evaluate((node) =>
-        Array.from(node.childNodes)
-          .filter((n) => n.nodeType === Node.TEXT_NODE)
-          .map((n) => (n.textContent ?? "").trim())
-          .filter(Boolean)
-      );
-
-    expect.soft(roLabel).toBe("RO #");
-    expect(roValue, "RO value not found on first card").toBeTruthy();
-
-    return roValue as string;
-  }
-
   async getAllRoNumbersFromCards(): Promise<string[]> {
     const roTexts = await this.workOrderListCardView.locator("h6");
 
@@ -273,11 +255,6 @@ export default class DashboardPage {
     );
 
     return roNumbers;
-  }
-
-  async expectRoNotPresent(targetRo: string) {
-    const roNumbers = await this.getAllRoNumbersFromCards();
-    expect.soft(roNumbers, `RO ${targetRo} should not be present`).not.toContain(targetRo);
   }
 
   async expectBothRoNumbersDisplayed(roNumbersToFind: string[]): Promise<void> {

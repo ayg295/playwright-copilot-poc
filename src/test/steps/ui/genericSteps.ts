@@ -82,11 +82,6 @@ Then('I verify a file was downloaded', async function ({ actionHelper }) {
   await actionHelper.verifyFileExists(this.lastDownloadedFileName);
 });
 
-Then('I should be seeing following results Columns', async function ({ assertHelper }, data: DataTable) {
-  await assertHelper.verifyColumnHeadersByRole(data)
-});
-
-
 When('I click the {string} tab', async function ({ page }, tabName: string) {
   await page.getByRole('tab', { name: new RegExp(tabName, 'i') }).click();
   await page.waitForTimeout(200)

@@ -1,9 +1,10 @@
+import { expect } from "@playwright/test";
 import { DataTable } from "playwright-bdd";
 import { Then, When } from "../../../support/utils/fixtures";
 
 
-//Then ('the favorites table should be displayed', async function ({assertHelper, favoritesPage}) {
-    //await assertHelper.toBeVisible((favoritesPage.getElements()).favoritesGrid);
+//Then ('the favorites table should be displayed', async function ({favoritesPage}) {
+    //await expect((favoritesPage.getElements()).favoritesGrid).toBeVisible();
 //}); Fix on Friday..
 
 When ('I enter {string} into the favorite name filter', async function ({favoritesPage}, filterText: string) {
@@ -18,6 +19,6 @@ When ('I filter the favorites by the {string} category', async function ({favori
     await favoritesPage.filterCategory(category);
 });
 
-Then ('the favorite filter results should be empty', async function ({assertHelper, page}) {
-    await assertHelper.isVisible(page.getByText('No rows'));
+Then ('the favorite filter results should be empty', async function ({page}) {
+    await expect(page.getByText('No rows')).toBeVisible();
 });
