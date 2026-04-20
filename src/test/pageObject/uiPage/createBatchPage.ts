@@ -198,7 +198,7 @@ export default class CreateBatchPage {
     // Extract only the batch ID (e.g., 52867145) from the text
     const match = text?.match(/batch ID is #(\d+)/i);
     const batchId = match ? match[1] : null;
-    console.log(`Batch ID saved: ${batchId}`);
+    process.stdout.write(`Batch ID saved: ${batchId}\n`);
   }
 
   async verifyAnotherROCombobox() {

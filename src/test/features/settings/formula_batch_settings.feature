@@ -9,7 +9,7 @@ Feature: User Settings
 #===================================================================================
 
   Background:
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I select the "Preferences" from the left navigation menu
     And I click on the formula and batch tab
 

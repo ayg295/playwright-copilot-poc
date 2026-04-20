@@ -61,14 +61,14 @@ export const USERS: Record<string, AuthUser> = {
     password: (['qa', 'dev'].some(env => process.env.ENV?.includes(env))) ? process.env.CodyPass : process.env.ProdPass,
     storagePath: path.join(AUTH_DIR, 'CodyUser.json'),
     label: 'Cody (Default/Tech)',
-    dashboardUrl: process.env.BASEURL!
+    dashboardUrl: process.env.BASEURL || ''
   },
   DISTRIBUTOR: {
     email: process.env.DistributorUser,
     password: (['qa', 'dev'].some(env => process.env.ENV?.includes(env))) ? process.env.DistributorPass : process.env.ProdDistPass,
     storagePath: path.join(AUTH_DIR, 'DistributorUser.json'),
     label: 'Distributor Admin',
-    dashboardUrl: process.env.DistributorHome!
+    dashboardUrl: process.env.DistributorHome || ''
   }
 };
 
@@ -113,7 +113,7 @@ export async function ensureValidSession(userTag: string, forceCreate = false): 
   // 2. QUEUE SYSTEM: Wait if another worker is already logging in.
   let waitAttempts = 0;
   while (fs.existsSync(lockFile) && waitAttempts < 30) {
-    if (waitAttempts === 0) console.log(chalk.blue(`[AUTH] ${user.label} is being prepared by another worker. Waiting...`));
+    if (waitAttempts === 0) process.stdout.write(chalk.blue(`[AUTH] ${user.label} is being prepared by another worker. Waiting...`) + '\n');
     await new Promise(res => setTimeout(res, 2000));
     waitAttempts++;
   }
@@ -129,7 +129,7 @@ export async function ensureValidSession(userTag: string, forceCreate = false): 
     fs.writeFileSync(lockFile, process.pid.toString(), { flag: 'wx' });
 
     const reason = forceCreate ? 'CI Environment' : 'Expired/Missing Session';
-    console.log(chalk.yellow(`[AUTH] Preparing ${user.label} (${reason})...`));
+    process.stdout.write(chalk.yellow(`[AUTH] Preparing ${user.label} (${reason})...`) + '\n');
     await createFreshStorageState(user);
 
   } catch (err: unknown) {
@@ -162,7 +162,7 @@ async function globalSetup(): Promise<void> {
   const isUIMode = process.argv.includes('--ui') || process.env.UI_MODE === '1';
 
   if (isUIMode) {
-    console.log(chalk.cyan('UI Mode: Skipping pre-login (Fixture handles on-demand)'));
+    process.stdout.write(chalk.cyan('UI Mode: Skipping pre-login (Fixture handles on-demand)') + '\n');
     return;
   }
 
@@ -174,14 +174,14 @@ async function globalSetup(): Promise<void> {
   for (const userKeyOrTag of usersToPrepare) {
     try {
       await ensureValidSession(userKeyOrTag, isCI);
-      console.log(chalk.green(`[SETUP] Success: ${userKeyOrTag}`));
+      process.stdout.write(chalk.green(`[SETUP] Success: ${userKeyOrTag}`) + '\n');
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       failures.push(`Failed setup for ${userKeyOrTag}: ${message}`);
     }
   }
   if (failures.length > 0) {
-    console.error(chalk.bgRed.white.bold('\n GLOBAL SETUP FAILED '));
+    process.stderr.write(chalk.bgRed.white.bold('\n GLOBAL SETUP FAILED ') + '\n');
     throw new Error(`Global Setup failed: \n- ${failures.join('\n- ')}`);
   }
 }
@@ -218,7 +218,7 @@ async function paintIQLogin(page: Page, user: AuthUser): Promise<void> {
 
   // 2. Proceed with login flow
   await goToPaintIQLoginPage(page, user);
-  console.log(chalk.dim(`[AUTH] Logging in as ${user.email}...`));
+  process.stdout.write(chalk.dim(`[AUTH] Logging in as ${user.email}...`) + '\n');
 
   await page.getByRole('textbox', { name: 'Email' }).fill(user.email);
   await page.getByRole('button', { name: /submit/i }).click();
@@ -228,18 +228,20 @@ async function paintIQLogin(page: Page, user: AuthUser): Promise<void> {
   await page.getByRole('button', { name: /submit/i }).click();
 
   await page.waitForURL(user.dashboardUrl);
-  console.log(chalk.green(`[AUTH] ${user.label} Login successful!`));
+  process.stdout.write(chalk.green(`[AUTH] ${user.label} Login successful!`) + '\n');
 }
 
 /**
  * Navigates to PaintIQ login page and clicks login button.
  */
 async function goToPaintIQLoginPage(page: Page, user: AuthUser): Promise<void> {
-  await page.goto(process.env.login!, { waitUntil: 'commit' });
+  if (!process.env.login) throw new Error('[AUTH] process.env.login is not set. Check your .env file.');
+  if (!process.env.DarwinRedirectLogin) throw new Error('[AUTH] process.env.DarwinRedirectLogin is not set. Check your .env file.');
+  await page.goto(process.env.login, { waitUntil: 'commit' });
   const loginButton = page.getByTestId('loginButton');
   await loginButton.waitFor({ state: 'visible' });
   await loginButton.click();
-  await page.waitForURL(process.env.DarwinRedirectLogin!, { waitUntil: 'commit' });
+  await page.waitForURL(process.env.DarwinRedirectLogin, { waitUntil: 'commit' });
 }
 
 /**
@@ -278,7 +280,7 @@ function isStorageStateExpired(filePath: string): boolean {
     const isExpired = expiryTimeMs < (Date.now() + bufferMs);
     return isExpired;
   } catch (error) {
-    console.error(chalk.red(`[AUTH] Error parsing ${filePath}:`), error);
+    process.stderr.write(chalk.red(`[AUTH] Error parsing ${filePath}: ${error instanceof Error ? error.message : String(error)}`) + '\n');
     return true; // If corrupted, recreate it
   }
 }

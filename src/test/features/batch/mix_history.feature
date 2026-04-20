@@ -7,7 +7,7 @@ Feature: Mix History
 #==================================================================================
 
   Background: I visit the Mix History page
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I select the "Mix History" from the left navigation menu
     Then I should see a "Mix History" heading
 

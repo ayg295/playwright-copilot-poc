@@ -65,21 +65,34 @@ When('I click the {string} button on the {string} page to download a file', asyn
     throw new Error(`Locator "${String(locatorKey)}" not found or invalid on ${pageName} page.`);
   }
   // 5. Store and Download
-  this.lastDownloadedFileName = await actionHelper.downloadFile(targetLocator as Locator);
-  console.log(chalk.green(`[DOWNLOAD] Captured: ${this.lastDownloadedFileName}`));
+  this.lastDownloadedFilePath = await actionHelper.downloadFile(targetLocator as Locator);
+  process.stdout.write(chalk.green(`[DOWNLOAD] Captured: ${this.lastDownloadedFilePath}`) + '\n');
 });
 
 /**
  * Verifies the success of a preceding download action.
- * Uses 'this.lastDownloadedFileName' captured in the 'When' step to confirm the file 
+ * Uses 'this.lastDownloadedFilePath' captured in the 'When' step to confirm the file 
  * exists on the disk, ensuring scenario-isolated verification without hardcoding filenames.
  * @example Then I verify a file was downloaded
  */
 Then('I verify a file was downloaded', async function ({ actionHelper }) {
-  if (!this.lastDownloadedFileName) {
+  if (!this.lastDownloadedFilePath) {
     throw new Error('No download recorded. Ensure you run the download step before verifying.');
   }
-  await actionHelper.verifyFileExists(this.lastDownloadedFileName);
+  await actionHelper.verifyFileExists(this.lastDownloadedFilePath);
+});
+
+/**
+ * Validates column headers exist in the table via ARIA role selectors (default).
+ * Pass { locator, strictOrder: true } for positional validation when column order matters.
+ * @example
+ * // Flexible (default) — verifies headers exist anywhere by role:
+ * await actionHelper.verifyColumnHeaders(data);
+ * // Strict — verifies headers at exact positions using a locator:
+ * await actionHelper.verifyColumnHeaders(data, { locator: page.locator('th'), strictOrder: true });
+ */
+Then('I should be seeing following results Columns', async function ({ actionHelper }, data: DataTable) {
+  await actionHelper.verifyColumnHeaders(data);
 });
 
 When('I click the {string} tab', async function ({ page }, tabName: string) {
@@ -147,6 +160,22 @@ Then('I click the {string} option', async function ({ page }, option: string) {
   await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
 });
 
-Then('I type {string} into the {string} textField', async function ({ page }, input: string, textField: string){
+Then('I type {string} into the {string} textField', async function ({ page }, input: string, textField: string) {
   await page.getByRole('textbox', { name: new RegExp(textField, 'i') }).fill(input);
+});
+
+/**
+ * Asserts the title of a popup captured by actionHelper.clickAndCaptureNewPage().
+ * The When step must store the popup in this.newPage before this Then step runs.
+ * @example
+ * // loginSteps.ts
+ * When('I click on Employee login button', async function ({ loginPage, actionHelper }) {
+ *     this.newPage = await actionHelper.clickAndCaptureNewPage(loginPage.employeeLoginButton);
+ * });
+ * // Then reuse this generic step:
+ * Then I should see a new window with 'Sign in to your account' title
+ */
+Then('I should see a new window with {string} title', async function ({ }, title: string) {
+  await expect(this.newPage).toHaveTitle(title);
+  await this.newPage.close();
 });

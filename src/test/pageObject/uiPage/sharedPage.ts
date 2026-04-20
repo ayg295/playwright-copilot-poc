@@ -68,4 +68,5 @@ export default class SharedPage {
             .getByRole("img", { name: new RegExp(`${fieldName}`, "i") })
             .click();
     }
+
 }

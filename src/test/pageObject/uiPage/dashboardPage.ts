@@ -1,13 +1,13 @@
 import { Page, expect } from "@playwright/test";
-import LoginPage from "./loginPage";
 
 export default class DashboardPage {
 
 
-  constructor(private page: Page, private loginPage: LoginPage) { }
+  constructor(private readonly page: Page) { }
 
   readonly userMenuButton = this.page.locator('div.gcp-user-menu--chevron[aria-label="Open User Menu"]');
   readonly logoutMenuItem = this.page.getByRole('menuitem', { name: new RegExp('Logout', 'i') });
+  readonly previousPageButton = this.page.locator('[aria-label="Go to previous page"]');
   readonly nextPageButton = this.page.locator('[aria-label="Go to next page"]');
   readonly cardViewToggleButton = this.page.locator('[value="cards"]');
   readonly tableViewToggleButton = this.page.locator('[value="table"]');
@@ -22,7 +22,7 @@ export default class DashboardPage {
   readonly collisionCoreLogo = this.page.locator('[alt="My Collision Core Logo"]');
   readonly loggedInUsernameText = this.page.locator('span.gcp-user-menu--name');
   readonly loggedInUserInitialsText = this.page.locator('div.gcp-user-menu--avatar');
-  readonly workOrderHeader = this.page.locator('[class*="WorkOrderTabs_tabLabel"]');
+  readonly workOrderHeader = this.page.getByRole('tab');
   readonly workOrderListTableView = this.page.locator('[class*="MuiTable-root"] tbody tr');
   readonly workOrderListCardView = this.page.locator('.MuiCard-root[class*="work-order-table-module"]');
   readonly roNumberCardView = this.page.locator('[class*="MuiCardActionArea-root"] h6');
@@ -36,7 +36,7 @@ export default class DashboardPage {
   readonly paintHrsText = this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(7)');
   readonly deliveryDateText = this.page.locator('[class*="MuiTableBody-root"] tr:nth-child(1) td:nth-child(8)');
   readonly cardViewField = this.page.locator('p[contains(@class, "_cardHeader")]');
-  readonly defaultWorkOrderCountField = this.page.getByRole('combobox').getByLabel("Jobs per page:");
+  readonly defaultWorkOrderCountField = this.page.locator('.MuiTablePagination-root input.MuiSelect-nativeInput');
   readonly orderDetailsText = this.page.locator('h6:has-text("Order Details")');
   readonly repairOrderText = this.page.locator('//*[contains(text(), "Repair Order:")]');
   readonly orderDetailsFormCloseButton = this.page.locator('//h6[contains(text(),"Repair Order:")]//..//following-sibling::div');
@@ -54,14 +54,6 @@ export default class DashboardPage {
   //dialog box
   readonly editDrawerDialogBox = this.page.locator('div[role="dialog"]').filter({ hasText: 'Review & Merge ROs' });
 
-  async clickLogoutButton() {
-    if (!(await this.loginPage.isLoginSuccessful())) {
-      throw new Error("User is not logged in.");
-    }
-    await this.userMenuButton.click();
-    await this.logoutMenuItem.waitFor();
-    await this.logoutMenuItem.click();
-  }
 
   async validateLoggedInUserDetails(expectedFullName: string) {
     const displayedFullName = (await this.loggedInUsernameText.innerText()).trim();
@@ -81,34 +73,11 @@ export default class DashboardPage {
 
   async validateJobHeaderTabsCountAndText() {
     const expectedHeaders = ['My Jobs', 'Other Jobs', 'Closed Jobs'];
-    const headerElements = this.workOrderHeader;
-    const actualCount = await headerElements.count();
-
-    if (actualCount !== expectedHeaders.length) {
-      throw new Error(`Expected headers "${expectedHeaders.length}", but found "${actualCount}"`);
+    const tabs = this.workOrderHeader;
+    await expect(tabs).toHaveCount(expectedHeaders.length);
+    for (let i = 0; i < expectedHeaders.length; i++) {
+      await expect(tabs.nth(i)).toContainText(expectedHeaders[i]);
     }
-
-    for (let i = 0; i < actualCount; i++) {
-      const headerText = await headerElements.nth(i).innerText();
-      if (!headerText) {
-        throw new Error(`Could not retrieve header text at index ${i}`);
-      }
-      let headerOnly = headerText;
-      const parentIndex = headerText.indexOf(' (');
-      if (parentIndex !== -1) {
-        headerOnly = headerText.substring(0, parentIndex);
-      }
-      headerOnly = headerOnly.trim();
-
-      if (headerOnly !== expectedHeaders[i]) {
-        throw new Error(`Expected header "${expectedHeaders[i]}", but found "${headerOnly}"`);
-      }
-    }
-  }
-
-  async clickOnClosedJobsButton() {
-    await this.closedJobsButton.waitFor();
-    await this.closedJobsButton.click();
   }
 
   async validateViewJobsButtonDisplayed() {
@@ -121,15 +90,6 @@ export default class DashboardPage {
     }
   }
 
-  async clickOnMyJobsButton() {
-    await this.myJobsButton.waitFor();
-    await this.myJobsButton.click();
-  }
-
-  async clickOnOtherJobsButton() {
-    await this.otherJobsButton.waitFor();
-    await this.otherJobsButton.click();
-  }
 
   async validateOrderExistsInCards(roNumber: string) {
     const expectedOtherFields = ['Car Details', 'Color Code', 'Delivery', 'Paint Hrs.'];
@@ -174,14 +134,6 @@ export default class DashboardPage {
     }
   }
 
-  async assertOrderDetailsText(expectedText: string) {
-    await this.orderDetailsText.waitFor();
-    const orderDetailsText = await this.orderDetailsText.innerText();
-    const orderDetailsTextClean = orderDetailsText?.trim();
-    if (!orderDetailsTextClean?.startsWith(expectedText)) {
-      throw new Error(`Text should start with "${expectedText}" but found "${orderDetailsTextClean}"`);
-    }
-  }
 
   async isWorkOrderWithRONumberPresentInTableView(roNumber: string): Promise<boolean> {
     await this.page.waitForTimeout(1000);
@@ -219,31 +171,6 @@ export default class DashboardPage {
     return this.page.locator(`span.gcp-sidebar-item--title:has-text("${button}")`);
   }
 
-  async clickMoreButton() {
-    await this.moreButton.click();
-  }
-
-  async clickOnClosedWorkOrderButton() {
-    await this.closedWorkOrderButton.click();
-    await this.page.waitForTimeout(2000);
-  }
-
-  async clickOnOrderDetailsFormCloseButton() {
-    await this.orderDetailsFormCloseButton.click();
-  }
-
-  async clickOnBackToDashboardButton() {
-    await this.backToDashboardButton.waitFor();
-    await this.backToDashboardButton.click();
-  }
-
-  async verifyAlertMessage(message: string) {
-    await this.alertMessageText.waitFor();
-    const alertText = await this.alertMessageText.innerText();
-    expect((alertText ?? '').trim()).toBe(message);
-    await this.editDrawerDialogBox.waitFor({ state: 'hidden', timeout: 30000 });
-  }
-
   async getAllRoNumbersFromCards(): Promise<string[]> {
     const roTexts = await this.workOrderListCardView.locator("h6");
 
@@ -271,7 +198,7 @@ export default class DashboardPage {
     }
   }
 
-  private cardByRo(ro: string) {
+  cardByRo(ro: string) {
     return this.page.locator('//button[contains(@class,"MuiCardActionArea-root")]')
       .filter({ hasText: ro });
   }
@@ -305,9 +232,5 @@ export default class DashboardPage {
     const paint = String(expected.paintHours).trim();
     const expectedPaintHours = new RegExp(`${paint}(?:\\.0+)?\\s*`);
     await expect.soft(card).toContainText(expectedPaintHours); */
-  }
-
-  async assertOnlyOneWorkOrderCardForRO(ro: string): Promise<void> {
-    await expect(this.cardByRo(ro), `Expected exactly 1 work order card for RO ${ro}`).toHaveCount(1);
   }
 }

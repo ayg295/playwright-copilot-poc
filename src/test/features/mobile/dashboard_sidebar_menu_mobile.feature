@@ -5,7 +5,7 @@ Feature: Dashboard Panels mobile responsiveness
 #==================================================================================
 
   Scenario: [T11268] I visit the Dashboard page
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
 
   Scenario: [T11269] Standard mobile device shows 4 menu items
     Given I am using a "standard mobile" device

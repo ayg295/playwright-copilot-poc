@@ -48,21 +48,21 @@ Then('I should see more than {int} sidebar items', async function ({ page }, min
     expect.soft(actualCount).toBeGreaterThan(minCount);
 });
 
-Then('I should see the left-side menu', async function ({page}) {
+Then('I should see the left-side menu', async function ({ page }) {
     await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
-Given('I am viewing the bottom menu', async function ({page}) {
+Given('I am viewing the bottom menu', async function ({ page }) {
     await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
-Then('the Preferences menu item should use the gear icon', async function ({page}) {
+Then('the Preferences menu item should use the gear icon', async function ({ page }) {
     await expect(page.locator('.gcp-sidebar-item[aria-label="Settings"] svg')).toBeVisible();
 });
 
-When('I click more button on bottom menu', async function ({actionHelper, page}) {
+When('I click more button on bottom menu', async function ({ page }) {
     await page.locator('[aria-label="More"]').click();
-})
+});
 
 Then('I verify {string} button exist for formula', async function ({ dashboardPage }, button: string) {
     await expect(dashboardPage.getDashboardButton(button)).toBeVisible();

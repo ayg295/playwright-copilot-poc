@@ -105,7 +105,7 @@ export async function createBmsWorkOrderContext(
         };
 
         const initial = await bmsOrderManagementApiPage.sendEstimate(initialInput);
-        console.log(chalk.green(`[BMS Fixture] Created BMS work order: ${repairOrderId}`));
+        process.stdout.write(chalk.green(`[BMS Fixture] Created BMS work order: ${repairOrderId}`) + '\n');
 
         ctx.initial = {
             requestXml: initial.requestXml,
@@ -136,7 +136,7 @@ export async function createBmsWorkOrderContext(
             };
 
             const updated = await bmsOrderManagementApiPage.sendEstimate(updatedInput);
-            console.log(chalk.cyan(`[BMS Fixture] Updated BMS work order: ${repairOrderId}`));
+            process.stdout.write(chalk.cyan(`[BMS Fixture] Updated BMS work order: ${repairOrderId}`) + '\n');
 
             ctx.updated = {
                 requestXml: updated.requestXml,
@@ -162,7 +162,7 @@ export async function createBmsWorkOrderContext(
             };
 
             const closed = await bmsOrderManagementApiPage.sendEstimate(closeInput);
-            console.log(chalk.magenta(`[BMS Fixture] Closed BMS work order: ${repairOrderId}`));
+            process.stdout.write(chalk.magenta(`[BMS Fixture] Closed BMS work order: ${repairOrderId}`) + '\n');
 
             ctx.closed = {
                 requestXml: closed.requestXml,
@@ -197,11 +197,11 @@ export async function setupWorkOrderContext(
             workOrderContext.workOrderId = workOrderId;
             workOrderContext.workOrderData = workOrder;
 
-            console.log(chalk.green(`[Fixture] Work order ready for UI test:`));
-            console.log(chalk.cyan(`  RO Number: ${roNumber}`));
-            console.log(chalk.cyan(`  Work Order ID: ${workOrderId}`));
+            process.stdout.write(chalk.green(`[Fixture] Work order ready for UI test:`) + '\n');
+            process.stdout.write(chalk.cyan(`  RO Number: ${roNumber}`) + '\n');
+            process.stdout.write(chalk.cyan(`  Work Order ID: ${workOrderId}`) + '\n');
         } catch (error) {
-            console.error(chalk.red(`[Fixture] Failed to create work order:`), error);
+            process.stderr.write(chalk.red(`[Fixture] Failed to create work order: ${error instanceof Error ? error.message : String(error)}`) + '\n');
             throw error;
         }
     }
@@ -232,7 +232,7 @@ export async function cleanupWorkOrder(
                     bmsWorkOrderContext.closed?.expected?.repairOrderId;
 
     if (!roNumber) {
-        console.log(chalk.red('[Fixture] Cleanup skipped - no RO found'));
+        process.stdout.write(chalk.red('[Fixture] Cleanup skipped - no RO found') + '\n');
         return;
     }
 
@@ -240,13 +240,13 @@ export async function cleanupWorkOrder(
     const isBms = !workOrderContext.roNumber && !workOrderContext.updatedRO;
     const prefix = isBms ? '[BMS Fixture]' : '[WorkOrder Fixture]';
 
-    console.log(chalk.yellow(`${prefix} Delete requested. RO: ${roNumber}`));
+    process.stdout.write(chalk.yellow(`${prefix} Delete requested. RO: ${roNumber}`) + '\n');
 
     try {
         await orderManagementApiPage.deleteWorkOrder(roNumber);
-        console.log(chalk.green(`${prefix} Cleanup complete - deleted RO: ${roNumber}`));
+        process.stdout.write(chalk.green(`${prefix} Cleanup complete - deleted RO: ${roNumber}`) + '\n');
     } catch (error) {
-        console.error(chalk.red(`${prefix} Cleanup failed for RO: ${roNumber}`), error);
+        process.stderr.write(chalk.red(`${prefix} Cleanup failed for RO: ${roNumber} - ${error instanceof Error ? error.message : String(error)}`) + '\n');
     }
 }
  

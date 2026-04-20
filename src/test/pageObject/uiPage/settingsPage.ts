@@ -109,13 +109,10 @@ export default class SettingsPage {
      */
     async selectDropdownValue(dropdownType: string, value: string) {
         const input = this.dropdownOption(dropdownType);
-        const currentValue = (await input.inputValue()).trim();
-        if (currentValue === value.trim()) return;
-
-        const isTimezone = dropdownType.toLowerCase() === 'timezone';
-        const bffResponse = isTimezone ? this.waitForGeneralTab(): this.waitForFormulaBatchTab();
-
+        const currentValue = await input.inputValue();
+        if (currentValue.trim() === value.trim()) return;
         await input.click();
+        const bffResponse = dropdownType.toLowerCase() !== 'timezone' ? this.waitForFormulaBatchTab() : Promise.resolve();
         await this.selectOption(value).click();
         await bffResponse;
         await expect(input).toHaveValue(value);

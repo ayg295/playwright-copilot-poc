@@ -2,7 +2,7 @@ import chalk from 'chalk';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const FIXTURES_PATH = 'src/fixtures';
+const FIXTURES_PATH = path.resolve(__dirname, '..', '..', 'fixtures');
 
 /** 
  * Builds full path and ensures directory exists (handles race conditions).
@@ -10,7 +10,7 @@ const FIXTURES_PATH = 'src/fixtures';
  * @returns Full file path with .json extension
  */
 async function getFilePath(fileName: string): Promise<string> {
-    const filePath = `${FIXTURES_PATH}/${fileName}.json`;
+    const filePath = path.join(FIXTURES_PATH, `${fileName}.json`);
     try {
         await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
     } catch (error: unknown) {
@@ -37,19 +37,16 @@ async function readJsonFile(filePath: string): Promise<Record<string, unknown>> 
 // ==================== EXPORTED FUNCTIONS ====================
 
 /**
- * Store response in a JSON file under a property key.
- * Creates the file with a single property containing the response.
+ * storeResponse - Overwrites/Creates a JSON file with a single property.
+ * Ideal for storing the full result of an API call for a specific scenario.
  * 
- * File structure: src/fixtures/{fileName}.json
+ * @param property - Key name to store the data under
+ * @param fileName - Target file (e.g., "auth/token")
+ * @param response - The data object to store
  * 
- * @param property - The property key to store the response under
- * @param fileName - File path relative to fixtures (e.g., "output/pmpActuals")
- * @param response - The response data to store
- * 
- * @example
- * // Stores: { "actualsData": { ...responseData } } in src/fixtures/output/pmpActuals.json
- * await storeResponse("actualsData", "output/pmpActuals", responseData);
- * 
+ * @usage
+ * await storeResponse("token", "auth/accessToken", "eyJhbG...");
+ * // Result: src/fixtures/auth/accessToken.json -> { "token": "eyJhbG..." }
  * @example
  * // In step definitions:
  * // And I store response as "batchDetails" in "output/batchResponse"
@@ -58,10 +55,11 @@ async function readJsonFile(filePath: string): Promise<Record<string, unknown>> 
 export async function storeResponse(property: string, fileName: string, response: unknown): Promise<void> {
     try {
         const filePath = await getFilePath(fileName);
-        await fs.promises.writeFile(filePath, JSON.stringify({ [property]: response }, null, 2), 'utf-8');
-        process.stdout.write(chalk.green(`[AUT] Stored "${property}" in ${fileName}.json\n`));
+        const data = { [property]: response };
+        await fs.promises.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+        process.stdout.write(`[FS-Helper] Created: ${fileName}.json (Property: ${property})\n`);
     } catch (error) {
-        process.stderr.write(chalk.red(`Error writing ${fileName}.json: ${error instanceof Error ? error.message : String(error)}\n`));
+        process.stderr.write(chalk.red(`[FS-Helper] Error writing ${fileName}.json: ${error instanceof Error ? error.message : String(error)}\n`));
     }
 }
 
@@ -87,7 +85,7 @@ export async function readJson(fileName: string, property: string): Promise<unkn
     try {
         const filePath = `${FIXTURES_PATH}/${fileName}.json`;
         const content = await fs.promises.readFile(filePath, 'utf-8');
-        const data = JSON.parse(content) as Record<string, unknown>;
+        const data = JSON.parse(content);
         return data[property] ?? null;
     } catch (error) {
         process.stderr.write(chalk.red(`Error reading ${fileName}.json: ${error instanceof Error ? error.message : String(error)}\n`));
@@ -116,7 +114,7 @@ export async function readJson(fileName: string, property: string): Promise<unkn
  * // And I save "multiAbortStatus" as "processing" in "output/AbortClose"
  * await readWriteJson("multiAbortStatus", "output/AbortClose", "processing");
  */
-export async function readWriteJson(property: string, fileName: string, value: string): Promise<void> {
+export async function readWriteJson(property: string, fileName: string, value: unknown): Promise<void> {
     try {
         const filePath = await getFilePath(fileName);
         const data = await readJsonFile(filePath);
@@ -168,4 +166,3 @@ export function extractKeysFromJson(jsonData: Record<string, unknown>, keyPaths:
 
     return result;
 }
-

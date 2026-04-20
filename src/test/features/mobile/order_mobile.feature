@@ -2,7 +2,7 @@
 Feature: Create and Edit Work Order Functionality - Mobile
 
   Scenario: [T11281] RO# and Year text fields will provide individual warnings if the user includes any non-numeric text
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber | Make     | Model    | Year | Assignee     |
@@ -11,7 +11,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
     And I should see a warning stating "Valid input: 4-digit number"
 
   Scenario: [T11282] 'ADD NEW JOB' button will be disabled/grayed out until all the work order details filled as expected
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see add new job submit button is disabled
     When I enter new job details:
@@ -25,7 +25,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @deleteWorkOrder
   Scenario: [T11283] New work order created will display under my jobs in top for self
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
@@ -37,7 +37,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @deleteWorkOrder
   Scenario: [T11284] New work order created for others will not display under my jobs
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
@@ -48,7 +48,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @deleteWorkOrder
   Scenario: [T11285] Other work order will display in Other work order tabs
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
@@ -59,13 +59,13 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11287] Jobs details should display in every card layout
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     Then I should see RO number along with other fields in every card layout
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11288] Update jobs with all the fields displayed
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -82,7 +82,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11289] Update work order will work when only Assgn. Painter field selected
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -93,7 +93,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @deleteWorkOrder
   Scenario: [T11290] RO already exists warning will display when RO already present in the application
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make     | Year | Assignee     |
@@ -112,7 +112,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @deleteWorkOrder
   Scenario: [T11291] New work order drawer displays additional fields: VIN, Paint Hours, and Delivery Date and able to submit
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
@@ -123,7 +123,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Then I "should" see new work order created with the given RO number for card view
 
   Scenario: [T11292] Only RO field is mandatory when creating a new work order
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see add new job submit button is disabled
     And RO Number field should have the required attribute
@@ -131,7 +131,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Then I should see add new job submit button is enabled
 
   Scenario Outline: [T11293] User cannot add new Work Order when Paint Hours contains non-numeric or invalid decimal input
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "3215628434"
     And I enter paint hours "<PaintHours>"
@@ -144,7 +144,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
       |       4.7Y |
 
   Scenario Outline: [T11294] User cannot add new Work Order when delivery date is outside ±12 month of todays date
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "7665544554"
     And I enter delivery date "<DeliveryDate>"
@@ -157,7 +157,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
       |   11/11/2017 | Disabled    | should          |
 
   Scenario Outline: [T11295] User cannot add new Work Order when VIN does not contain 10 alphanumeric characters
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "76654334"
     And I enter VIN "<VIN>"
@@ -171,7 +171,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11296] User cannot update Work Order when VIN does not contain 10 alphanumeric characters
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -186,7 +186,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11297] User cannot update Work Order when Paint Hours contains non-numeric or invalid decimal input
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -201,7 +201,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11298] User cannot update Work Order when delivery date is outside ±12 month of todays date
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -215,7 +215,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11299] User cannot update Work Order when year contains more or less than 4 digits
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -230,7 +230,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
       |  209H |
 
   Scenario: [T11300] While Add/Edit work order, for make field autocomplete will show multiple options and exact match
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "38889854"
     And I type "Ch" in the Make field
@@ -243,7 +243,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Then I should see "Ford Only" dropdown options
 
   Scenario: [T11302] While Add/Edit work order, User can select from dropdown or type in Make and model fields
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "77363663"
     And I type "Ford" in the Make field
@@ -255,7 +255,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Then I should see make field as "Hyundai"
 
   Scenario: [T11303] While Add/Edit work order, Changing make field will reset the model field results
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "773636666"
     And I type "Audi" in the Make field and select from dropdown option
@@ -264,7 +264,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
     Then The Model selection should be reset
 
   Scenario: [T11304] While Add/Edit work order, Model field gives results based on make field selection
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "99000123"
     And I type "Audi" in the Make field and select from dropdown option
@@ -274,7 +274,7 @@ Feature: Create and Edit Work Order Functionality - Mobile
 
   @bmsWorkOrderClosed @deleteWorkOrder
   Scenario: [T11471] User try to reopen work order which is closed in BMS
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When  I click on closed jobs button
     And   I click on "<RONumber>" card for details
     Then  I should not see re-open jobs button for that work order

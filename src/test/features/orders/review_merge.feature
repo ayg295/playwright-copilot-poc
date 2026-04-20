@@ -3,7 +3,7 @@ Feature: Review & Merge
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11343] Prevent Duplicate RO Assignment Across Multiple Work Orders & Persist Selected WO and Delete Others
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I save the RO number for the first created WO
     And I click on add new job button
     And I enter new job details:
@@ -27,7 +27,7 @@ Feature: Review & Merge
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11344] User cancels the merge and should see both the RO in dashboard
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I save the RO number for the first created WO
     And I click on add new job button
     And I enter new job details:
@@ -49,7 +49,7 @@ Feature: Review & Merge
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11345] Merge prompt matches design specifications
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I save the RO number for the first created WO
     And I click on add new job button
     And I enter new job details:

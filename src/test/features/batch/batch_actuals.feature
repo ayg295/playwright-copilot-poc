@@ -5,7 +5,7 @@ Feature: Batch Actuals
 #==================================================================================
 
   Scenario: GCP-16675 Paint IQ MVP: Save / Record Actuals & Alerts on Batch    
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I select the "Mix History" from the left navigation menu
     Then I should see a "Mix History" heading
     And I click the "Completed Batches" tab

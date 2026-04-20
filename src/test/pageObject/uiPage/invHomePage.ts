@@ -12,11 +12,18 @@ export default class InvHomePage {
   organization(orgName: string) {
     return this.page.getByText(orgName, { exact: true });
   }
+
   pagePaths() {
     return this.page.locator('li');
   }
+
   orgPageHeader(orgName: string) {
     return this.page.locator('li').filter({ hasText: orgName });
+  }
+  
+  async signedIn(): Promise<boolean> {
+    await this.greetText.waitFor();
+    return await this.greetText.isVisible();
   }
 
   async goToInventoryHomePage() {

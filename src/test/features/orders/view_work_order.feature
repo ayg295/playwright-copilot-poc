@@ -3,7 +3,7 @@ Feature: View Work Order
 
   @deleteWorkOrder
   Scenario: [T11309] Other work order will display in Other work order tabs
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make    | Model    | Year | Assignee     |
@@ -15,20 +15,20 @@ Feature: View Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11311] Jobs details should display in every card layout
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     Then I should see RO number along with other fields in every card layout
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11312] Paint Hrs should be 1-20 and delivery date should be 7 days from the current date for new job created
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on table view toggle button
     Then I should see delivery date and paint hrs for the new job created
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11313] Job order details screen should display upon view job button clicked
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on table view toggle button
     And I click on view job button
@@ -36,7 +36,7 @@ Feature: View Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11317] Jobs will display in the tab based on the assignee update
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on card view toggle button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button

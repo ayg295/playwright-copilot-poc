@@ -138,7 +138,7 @@ Given(/^I set the "([^\"]*)" endpoint(?:\s+to\s+"([^\"]*)")?$/, async function (
     if (!url) throw new Error(`${LOG_PREFIX} env var '${service}' undefined`);
     const fullEndpoint = endpoint || '';
     apiHelper.setEndpoint(url + fullEndpoint);
-    console.log(`${LOG_PREFIX} endpoint configured service='${service}' path='${fullEndpoint}'`);
+    process.stdout.write(`${LOG_PREFIX} endpoint configured service='${service}' path='${fullEndpoint}'\n`);
 
 });
 
@@ -150,7 +150,7 @@ Given(/^I set the "([^\"]*)" endpoint(?:\s+to\s+"([^\"]*)")?$/, async function (
  */
 Given('I set the request payload {string} from the json file {string}', async function ({ apiHelper }, payload: string, fileName: string) {
     this.requestPayload = await apiHelper.getRequestPayload(fileName, payload);
-    console.log(`${LOG_PREFIX} payload loaded file='${fileName}' key='${payload}'`);
+    process.stdout.write(`${LOG_PREFIX} payload loaded file='${fileName}' key='${payload}'\n`);
 });
 
 /**
@@ -159,7 +159,7 @@ Given('I set the request payload {string} from the json file {string}', async fu
  */
 Given('I set {string} as parameter from {string} json file', async function ({ apiHelper }, payload: string, fileName: string) {
     this.params = await apiHelper.getRequestPayload(fileName, payload);
-    console.log(`${LOG_PREFIX} parameter loaded file='${fileName}' key='${payload}' value='${this.params}'`);
+    process.stdout.write(`${LOG_PREFIX} parameter loaded file='${fileName}' key='${payload}' value='${this.params}'\n`);
 });
 
 // ==================== REQUEST EXECUTION ====================
@@ -170,7 +170,7 @@ Given('I set {string} as parameter from {string} json file', async function ({ a
  */
 When('I send {string} request', async function ({ apiHelper }, method: string) {
     this.response = await apiHelper.postRequest(method, this.requestPayload);
-    console.log(`${LOG_PREFIX} ${method.toUpperCase()} status='${this.response.status()}'`);
+    process.stdout.write(`${LOG_PREFIX} ${method.toUpperCase()} status='${this.response.status()}'\n`);
 });
 
 /**
@@ -182,7 +182,7 @@ When(/^I send a "([^"]*)" request with Header(?:\s+and\s+parameter\s+"([^"]*)")?
     const param = parameter || '';
     const finalParam = this.params === undefined ? param : this.params + param;
     this.response = await apiHelper.postRequest(method, this.requestPayload, finalParam, dataTable);
-    console.log(`${LOG_PREFIX} ${method.toUpperCase()} hdr status='${this.response.status()}' param='${finalParam}'`);
+    process.stdout.write(`${LOG_PREFIX} ${method.toUpperCase()} hdr status='${this.response.status()}' param='${finalParam}'\n`);
 });
 
 /**
@@ -194,7 +194,7 @@ When(/^I perform "([^"]*)" request(?:\s+with\s+parameter\s+"([^"]*)")?$/, async 
     const param = parameter || '';
     const finalParam = this.params === undefined ? param : this.params + param;
     this.response = await apiHelper.getRequest(method, finalParam);
-    console.log(`${LOG_PREFIX} ${method.toUpperCase()} status='${this.response.status()}' param='${finalParam}'`);
+    process.stdout.write(`${LOG_PREFIX} ${method.toUpperCase()} status='${this.response.status()}' param='${finalParam}'\n`);
 });
 
 /**
@@ -206,7 +206,7 @@ When(/^I perform "([^"]*)" request with Header(?:\s+and\s+parameter\s+"([^"]*)")
     const param = parameter || '';
     const finalParam = this.params === undefined ? param : this.params + param;
     this.response = await apiHelper.getRequest(method, finalParam, dataTable);
-    console.log(`${LOG_PREFIX} ${method.toUpperCase()} hdr status='${this.response.status()}' param='${finalParam}'`);
+    process.stdout.write(`${LOG_PREFIX} ${method.toUpperCase()} hdr status='${this.response.status()}' param='${finalParam}'\n`);
 });
 
 // ==================== RESPONSE VALIDATION ====================
@@ -218,7 +218,7 @@ When(/^I perform "([^"]*)" request with Header(?:\s+and\s+parameter\s+"([^"]*)")
 Then('I should receive a {int} status code', async function ({ }, expectedStatusCode: number) {
     const actualStatusCode = this.response.status();
     expect(actualStatusCode).toBe(expectedStatusCode);
-    console.log(`${LOG_PREFIX} status ok expected='${expectedStatusCode}' actual='${actualStatusCode}'`);
+    process.stdout.write(`${LOG_PREFIX} status ok expected='${expectedStatusCode}' actual='${actualStatusCode}'\n`);
 });
 
 /**
@@ -230,7 +230,7 @@ Then('the response should be empty {string}', async function ({ apiHelper }, che
     let responseData: any;
     try { responseData = await this.response.json(); } catch { responseData = await this.response.text(); }
     await apiHelper.genericResponseValidation(checkResponse, responseData);
-    console.log(`${LOG_PREFIX} emptiness validated expected='${checkResponse}'`);
+    process.stdout.write(`${LOG_PREFIX} emptiness validated expected='${checkResponse}'\n`);
 });
 
 /**
@@ -240,7 +240,7 @@ Then('the response should be empty {string}', async function ({ apiHelper }, che
 Then('the response should not be empty {string}', async function ({ apiHelper }, checkResponse: any) {
     const body = await this.response.json();
     await apiHelper.genericResponseValidation(checkResponse, body);
-    console.log(`${LOG_PREFIX} non-emptiness validated expected='${checkResponse}'`);
+    process.stdout.write(`${LOG_PREFIX} non-emptiness validated expected='${checkResponse}'\n`);
 });
 
 /**
@@ -253,7 +253,7 @@ Then('the response should not be empty {string}', async function ({ apiHelper },
  */
 Then('I check response has property', async function ({ apiHelper }, datatable) {
     await apiHelper.validateResponse(datatable);
-    console.log(`${LOG_PREFIX} property validation completed`);
+    process.stdout.write(`${LOG_PREFIX} property validation completed\n`);
 });
 
 // ==================== DATA PERSISTENCE ====================
@@ -265,5 +265,5 @@ Then('I check response has property', async function ({ apiHelper }, datatable) 
 Then('I save the response under the key {string} to {string}', async function ({ }, property: string, fileName: string) {
     const responseData = await this.response.json();
     await storeResponse(property, fileName, responseData);
-    console.log(`${LOG_PREFIX} saved response key='${property}' file='${fileName}.json'`);
+    process.stdout.write(`${LOG_PREFIX} saved response key='${property}' file='${fileName}.json'\n`);
 });

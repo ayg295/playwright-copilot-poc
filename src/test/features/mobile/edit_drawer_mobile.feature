@@ -3,7 +3,7 @@ Feature: Edit Work Order Functionality - Chrome Browser
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11275] User see "Cancel" and "Update" action buttons in Edit Work Order Form and validate Cancel button functionality
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button
@@ -13,7 +13,7 @@ Feature: Edit Work Order Functionality - Chrome Browser
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11276] User able to update new RO# successfully into manually created Work Order
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on "<RONumber>" card for details
     And I click on edit work order card view button 

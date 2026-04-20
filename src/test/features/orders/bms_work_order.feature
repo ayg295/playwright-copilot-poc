@@ -3,14 +3,14 @@ Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrder @deleteWorkOrder
   Scenario: [T11392] User see new WO created from BMS under Unassigned Jobs tab
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on other jobs button
     Then I "should" see "initial" BMS work order displayed with the given RO number for card view
     And Home page work order fields match the BMS request with "Initial" data
 
   @bmsWorkOrder @deleteWorkOrder
   Scenario: [T11393] User can assign new WO created from BMS to self
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on other jobs button
     And I click on "bms initial" card for details
     And I click on edit work order card view button
@@ -23,7 +23,7 @@ Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrder @deleteWorkOrder
   Scenario: [T11394] User can assign new WO created from BMS to other
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on other jobs button
     And I click on "bms initial" card for details
     And I click on edit work order card view button
@@ -37,7 +37,7 @@ Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrderUpdated @deleteWorkOrder
   Scenario: [T11395] User can assign existing WO created from BMS to other
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on other jobs button
     And I click on "bms updated" card for details
     And I click on edit work order card view button
@@ -51,7 +51,7 @@ Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrderUpdated @deleteWorkOrder
   Scenario: [T11396] User can assign existing WO created from BMS to self
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on other jobs button
     And I click on "bms updated" card for details
     And I click on edit work order card view button
@@ -64,7 +64,7 @@ Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrderUpdated @deleteWorkOrder
   Scenario: [T11397] User sees existing WO updated when same RO exist
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on other jobs button
     Then I "should" see "updated" BMS work order displayed with the given RO number for card view
     And Home page work order fields match the BMS request with "Updated" data
@@ -72,7 +72,7 @@ Feature: BMS created Work order in Paint IQ home page - Chrome Browser
 
   @bmsWorkOrderClosed @deleteWorkOrder
   Scenario: [T11470] User try to reopen work order which is closed in BMS
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on closed jobs button
     And I click on "bms closed" card for details
     Then I should not see re-open jobs button for that work order

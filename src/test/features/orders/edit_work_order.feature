@@ -3,7 +3,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11230] User see "Cancel" and "Update" action buttons in Edit Work Order Form and validate Cancel button functionality
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -14,7 +14,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11231] User able to update new RO# successfully into manually created Work Order
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -32,7 +32,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11314] Update jobs with all the fields displayed
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -54,7 +54,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11315] Delivery Date is default to current date plus 7 days and does not change when edited
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -70,7 +70,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11316] Update work order will work when only Assgn. Painter field selected
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on table view toggle button
     Then I "should" see new work order created with the given RO number for table view
@@ -84,7 +84,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11325] User cannot update Work Order when VIN does not contain 10 alphanumeric characters
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -101,7 +101,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11326] User cannot update Work Order when Paint Hours contains non-numeric or invalid decimal input
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -118,7 +118,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11327] User cannot update Work Order when delivery date is outside ±12 month of todays date
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -134,7 +134,7 @@ Feature: Edit Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario Outline: [T11328] User cannot update Work Order when year contains more or less than 4 digits
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details

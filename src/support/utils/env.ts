@@ -39,7 +39,7 @@ export const getEnv = () => {
             path: localEnvPath
         });
     } else {
-        console.log(chalk.yellow('.env.local not found (using defaults or CI secrets)'));
+        process.stdout.write(chalk.yellow('.env.local not found (using defaults or CI secrets)') + '\n');
     }
 
     // Get target environment (default to 'qa') and set it back to process.env.ENV

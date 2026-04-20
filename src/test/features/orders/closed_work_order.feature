@@ -2,14 +2,14 @@
 Feature: Closed work order
 
   Scenario: [T11218] For closed jobs, the details page is read-only and displays a RE-OPEN JOB button
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on closed jobs button
     And I click on "00001" card for details
     Then I should see order details field as read-only
     And I should see re-open jobs button
 
   Scenario: [T11219] "View Jobs" button is visible in Table view and work orders are selectable by clicking the job card (without buttons) in Card view
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on closed jobs button
     And I click on table view toggle button
     Then I see view job button
@@ -19,7 +19,7 @@ Feature: Closed work order
     Then I should see order details field as read-only
 
   Scenario: [T11220] Details page opens up and action bar should not be visible for closed jobs
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on closed jobs button
     And I click on table view toggle button
     And I click on view job button
@@ -27,7 +27,7 @@ Feature: Closed work order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11221] User able to close work order present in My Jobs tab
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details
@@ -39,7 +39,7 @@ Feature: Closed work order
 
   @deleteWorkOrder
   Scenario: [T11222] User able to close work order present in Other Jobs tab
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make    | Model    | Year | Assignee     |
@@ -55,7 +55,7 @@ Feature: Closed work order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11223] User able to reopen work order present in closed tab
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on my jobs button
     And I click on card view toggle button
     And I click on "<RONumber>" card for details

@@ -45,7 +45,7 @@ export default class AccessibilityHelper {
         this.ensureReportDir();
         const filePath = path.join(REPORT_DIR, `${reportName}.json`);
         fs.writeFileSync(filePath, JSON.stringify(violations, null, 2));
-        console.log('[A11Y]', `Violations saved to ${filePath}`);
+        process.stdout.write(`[A11Y] Violations saved to ${filePath}\n`);
     }
 
     /**
@@ -62,9 +62,9 @@ export default class AccessibilityHelper {
                     projectKey: 'PaintIQ-A11y',
                 },
             });
-            console.log('[A11Y]', `HTML report generated: ${REPORT_DIR}/${reportName}.html`);
+            process.stdout.write(`[A11Y] HTML report generated: ${REPORT_DIR}/${reportName}.html\n`);
         } catch (error) {
-            console.error('[A11Y]', 'Error generating HTML report:', error);
+            process.stderr.write(`[A11Y] Error generating HTML report: ${error instanceof Error ? error.message : String(error)}\n`);
             throw error;
         }
     }
@@ -82,9 +82,9 @@ export default class AccessibilityHelper {
         this.generateHtmlReport(reportName, results);
         
         if (results.violations.length > 0) {
-            console.log('[A11Y]', `Found ${results.violations.length} violations - report saved`);
+            process.stdout.write(`[A11Y] Found ${results.violations.length} violations - report saved\n`);
         } else {
-            console.log('[A11Y]', `No violations found for ${reportName} - report saved`);
+            process.stdout.write(`[A11Y] No violations found for ${reportName} - report saved\n`);
         }
         
         return results.violations;

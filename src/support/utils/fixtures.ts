@@ -45,7 +45,6 @@ import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 // Inventory UI Page Objects
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
 import InvOrdersPage from '../../test/pageObject/uiPage/invOrdersPage';
-import InvLoginPage from '../../test/pageObject/uiPage/invLoginPage';
 import InvHomePage from '../../test/pageObject/uiPage/invHomePage';
 
 // Import API Page Objects
@@ -105,7 +104,6 @@ type Fixtures = PageObjectMap & {
     //inventory Page Object
     invGenericPage: InvGenericPage;
     invOrdersPage: InvOrdersPage;
-    invLoginPage: InvLoginPage;
     invHomePage: InvHomePage;
 
     // API Page Objects
@@ -143,7 +141,8 @@ export const test = base.extend<Fixtures>({
 
         const tagUser = userTags.find(u => allowedUsers.has(u));
         const name = (envUser && allowedUsers.has(envUser)) ? envUser : (tagUser || 'CODY');
-        const isLogin = testInfo.tags.includes('@noSSlogin');
+        // @user: tag at scenario level overrides @noSSlogin set at feature level
+        const isLogin = testInfo.tags.includes('@noSSlogin') && userTags.length === 0;
 
         // Logic: If @noSSlogin, skip the atomic lock but still resolve the path for the API fixture.
         let storagePath: string;
@@ -260,12 +259,12 @@ export const test = base.extend<Fixtures>({
         await use(new CreateBatchPage(page, actionHelper));
     },
 
-    loginPage: async ({ page, actionHelper }, use) => {
-        await use(new LoginPage(page, actionHelper));
+    loginPage: async ({ page }, use) => {
+        await use(new LoginPage(page));
     },
 
-    dashboardPage: async ({ page, loginPage }, use) => {
-        await use(new DashboardPage(page, loginPage));
+    dashboardPage: async ({ page }, use) => {
+        await use(new DashboardPage(page));
     },
 
     flyoutPage: async ({ page }, use) => {
@@ -326,10 +325,6 @@ export const test = base.extend<Fixtures>({
 
     invGenericPage: async ({ page }, use) => {
         await use(new InvGenericPage(page));
-    },
-
-    invLoginPage: async ({ page }, use) => {
-        await use(new InvLoginPage(page));
     },
 
     invHomePage: async ({ page }, use) => {

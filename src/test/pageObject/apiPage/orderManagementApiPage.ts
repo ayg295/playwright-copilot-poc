@@ -52,7 +52,7 @@ export default class OrderManagementApiPage {
           );
 
           if (!response.ok()) {
-            console.warn(chalk.yellow(`[API] Get work orders failed: ${response.status()}`));
+            process.stderr.write(chalk.yellow(`[API] Get work orders failed: ${response.status()}`) + '\n');
             continue;
           }
 
@@ -63,21 +63,21 @@ export default class OrderManagementApiPage {
           );
 
           if (matched) {
-            console.log(chalk.green(`[API] Found work order ID: ${matched.workOrderId} for RO: ${roStr}`));
+            process.stdout.write(chalk.green(`[API] Found work order ID: ${matched.workOrderId} for RO: ${roStr}`) + '\n');
             return matched.workOrderId;
           }
 
           if (attempt < retries) {
-            console.log(chalk.yellow(`[API] Work order RO ${roStr} not found (attempt ${attempt}/${retries}), retrying...`));
+            process.stdout.write(chalk.yellow(`[API] Work order RO ${roStr} not found (attempt ${attempt}/${retries}), retrying...`) + '\n');
             await new Promise(r => setTimeout(r, delayMs));
           }
         } catch (error) {
-          console.error(chalk.red(`[API] Error fetching work orders:`, error));
+          process.stderr.write(chalk.red(`[API] Error fetching work orders: ${error instanceof Error ? error.message : String(error)}`) + '\n');
         }
       }
     }
 
-    console.warn(chalk.yellow(`[API] Work order RO ${roStr} not found after ${retries} attempts`));
+    process.stderr.write(chalk.yellow(`[API] Work order RO ${roStr} not found after ${retries} attempts`) + '\n');
     return undefined;
   }
 
@@ -100,7 +100,7 @@ export default class OrderManagementApiPage {
     const workOrderId = await this.getWorkOrderId(roNumber, ['OPEN', 'CLOSED'], 3, 1000);
 
     if (!workOrderId) {
-      console.warn(chalk.yellow(`[API] No work order found for RO: ${roNumber} - may already be deleted`));
+      process.stderr.write(chalk.yellow(`[API] No work order found for RO: ${roNumber} - may already be deleted`) + '\n');
       return;
     }
 
@@ -116,7 +116,7 @@ export default class OrderManagementApiPage {
       throw new Error(`Delete failed: ${response.status()} - ${errorBody}`);
     }
 
-    console.log(chalk.green(`[API] Deleted work order - RO: ${roNumber}, ID: ${workOrderId}`));
+    process.stdout.write(chalk.green(`[API] Deleted work order - RO: ${roNumber}, ID: ${workOrderId}`) + '\n');
   }
 
   /**
@@ -160,23 +160,23 @@ export default class OrderManagementApiPage {
     const payload = this.buildDefaultWorkOrder(customPayload);
     const roNumber = payload.repairOrderNumber;
 
-    console.log(chalk.cyan(`[API] Creating work order - RO: ${roNumber}`));
+    process.stdout.write(chalk.cyan(`[API] Creating work order - RO: ${roNumber}`) + '\n');
 
     const response = await this.request.post(this.baseUrl, { data: payload });
 
     if (!response.ok()) {
       const errorBody = await response.text();
-      console.error(chalk.red(`[API] Payload sent:`), JSON.stringify(payload, null, 2));
+      process.stderr.write(chalk.red(`[API] Payload sent: ${JSON.stringify(payload, null, 2)}`) + '\n');
       throw new Error(`Work order creation failed: ${response.status()} - ${errorBody}`);
     }
 
     const workOrder = await response.json();
 
     // Wait for work order to be queryable (eventual consistency)
-    console.log(chalk.cyan(`[API] Waiting for work order to be available...`));
+    process.stdout.write(chalk.cyan(`[API] Waiting for work order to be available...`) + '\n');
     const workOrderId = await this.waitForWorkOrder(roNumber, 15);
 
-    console.log(chalk.green(`[API] Work order ready - RO: ${roNumber}, ID: ${workOrderId}`));
+    process.stdout.write(chalk.green(`[API] Work order ready - RO: ${roNumber}, ID: ${workOrderId}`) + '\n');
 
     return {
       workOrder: { ...workOrder, workOrderId },

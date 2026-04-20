@@ -7,7 +7,7 @@ Feature: Create Batch Mix
 #==================================================================================
 
   Background:
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     And I select the "Search" from the left navigation menu
     When I search for 'Red'
 

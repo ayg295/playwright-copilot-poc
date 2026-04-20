@@ -1,8 +1,8 @@
 @invOrders @desktop @a11y 
-Feature: Ordering Functionality
+Feature: Inventory Orders
 
   Background:
-    Given I visit the inventory home page
+    Given I am on the inventory home page
     And I select "Clooney Collision Repair" as my organization
     And I select the "Orders" from the left navigation menu
 

@@ -2,7 +2,7 @@
 Feature: Create Work Order
 
   Scenario: [T11305] RO# and Year text fields will provide individual warnings if the user includes any non-numeric text
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber | Make    | Model    | Year | Assignee     |
@@ -11,7 +11,7 @@ Feature: Create Work Order
     And I should see a warning stating "Valid input: 4-digit number"
 
   Scenario: [T11306] 'ADD NEW JOB' button will be disabled/grayed out until all the work order details filled as expected
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see add new job submit button is disabled
     When I enter new job details:
@@ -25,7 +25,7 @@ Feature: Create Work Order
 
   @deleteWorkOrder
   Scenario: [T11307] New work order created will display under my jobs in top for self
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make    | Model    | Year | Assignee     |
@@ -40,7 +40,7 @@ Feature: Create Work Order
 
   @deleteWorkOrder
   Scenario: [T11308] New work order created for others will not display under my jobs
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make    | Model    | Year | Assignee     |
@@ -52,17 +52,17 @@ Feature: Create Work Order
 
   @createWorkOrder @deleteWorkOrder
   Scenario: [T11318] Work order created is saved beyond a session
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on logout button
     Then I should see the login screen
-    When I am on the Painters Hub login page
+    When I am on the PaintIQ login page
     And I enter the username "CodyUser" and password "CodyPass"
     And I click on table view toggle button
     Then I "should" see new work order created with the given RO number for table view
 
   @deleteWorkOrder
   Scenario: [T11319] RO already exists warning will display when RO already present in the application
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter new job details:
       | ColorCode | RONumber   | Make    | Year | Assignee     |
@@ -81,7 +81,7 @@ Feature: Create Work Order
 
   @deleteWorkOrder
   Scenario: [T11320] New work order drawer displays additional fields: VIN, Paint Hours, and Delivery Date and able to submit
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see VIN, Paint hrs and delivery date field added to the drawer
     When I enter new job details:
@@ -92,7 +92,7 @@ Feature: Create Work Order
     Then I "should" see new work order created with the given RO number for table view
 
   Scenario: [T11321] Only RO field is mandatory when creating a new work order
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see add new job submit button is disabled
     And RO Number field should have the required attribute
@@ -100,7 +100,7 @@ Feature: Create Work Order
     Then I should see add new job submit button is enabled
 
   Scenario Outline: [T11322] User cannot add new Work Order when Paint Hours contains non-numeric or invalid decimal input
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "3215628434"
     And I enter paint hours "<PaintHours>"
@@ -114,7 +114,7 @@ Feature: Create Work Order
       |       4.7Y |
 
   Scenario Outline: [T11323] User cannot add new Work Order when delivery date is outside ±12 month of todays date
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "7665544554"
     And I enter delivery date "<DeliveryDate>"
@@ -127,7 +127,7 @@ Feature: Create Work Order
       |   11/11/2017 |
 
   Scenario Outline: [T11324] User cannot add new Work Order when VIN does not contain 10 alphanumeric characters
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "76654334"
     And I enter VIN "<VIN>"
@@ -141,7 +141,7 @@ Feature: Create Work Order
       | 1234567890T |
 
   Scenario: [T11329] While Add/Edit work order, for make field autocomplete will show multiple options and exact match
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     And I click on add new job button
     And I enter the following RO number "38889854"
     When I type "Ch" in the Make field
@@ -155,7 +155,7 @@ Feature: Create Work Order
     Then I should see "Ford Only" dropdown options
 
   Scenario: [T11331] While add work order, user can select from dropdown or type in Make and model fields
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "77363663"
     And I type "Ford" in the Make field
@@ -167,7 +167,7 @@ Feature: Create Work Order
     Then I should see make field as "Hyundai"
 
   Scenario: [T11332] While add work order, changing make field will reset the model field results
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "773636666"
     And I type "Audi" in the Make field and select from dropdown option
@@ -176,7 +176,7 @@ Feature: Create Work Order
     Then The Model selection should be reset
 
   Scenario: [T11333] While add work order, model field gives results based on make field selection
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     When I click on add new job button
     And I enter the following RO number "99000123"
     And I type "Audi" in the Make field and select from dropdown option
@@ -185,7 +185,7 @@ Feature: Create Work Order
     Then I should not see "A3" in model options
 
   Scenario: [T11410] Work order make dropdown autocomplete is case-insensitive
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     And I click on add new job button
     And I enter the following RO number "88990011"
     When I type "ford" in the Make field

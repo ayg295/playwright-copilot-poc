@@ -109,6 +109,9 @@ export default defineConfig({
     navigationTimeout: Number(process.env.NAVIGATION_TIMEOUT) || 60000, // Navigation timeout (default 60s)
 
   },
+  expect: {
+    timeout: 10000, // Expect assertion timeout (default 10s)
+  },
   projects, // Array of browser/device projects
 
 });

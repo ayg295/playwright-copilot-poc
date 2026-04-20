@@ -33,12 +33,14 @@ export default class FavoritesPage {
     async validateFavoriteTableRow(dataTable: DataTable) {
         const data = dataTable.hashes();
         for (let i = 0; i < data.length; i++) {
-            const favoriteName = await this.favoriteName.innerText();
-            const quality = await this.quality.innerText();
-            const formulaNumber = await this.formulaNumber.innerText();
-            const createDate = await this.createDate.innerText();
+            //Get text for favorite name, quality, formula number, created date
+            const favoriteName = await this.favoriteName.nth(i).innerText();
+            const quality = await this.quality.nth(i).innerText();
+            const formulaNumber = await this.formulaNumber.nth(i).innerText();
+            const createDate = await this.createDate.nth(i).innerText();
+            await this.page.waitForTimeout(500);
             // Validate expected to actual result data
-            if (data[i]["favorite Name"]) { expect.soft(favoriteName).toBe(data[i]["Favorite Name"]); }
+            if (data[i]["Favorite Name"]) { expect.soft(favoriteName).toBe(data[i]["Favorite Name"]); }
             if (data[i]["Quality"]) { expect.soft(quality).toBe(data[i]["Quality"]); }
             if (data[i]["Formula #"]) expect.soft(formulaNumber).toBe(data[i]["Formula #"])
             if (data[i]["Date Created"]) { expect.soft(createDate).toBe(data[i]["Date Created"]); }

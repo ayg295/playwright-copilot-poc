@@ -205,7 +205,7 @@ Existing script example:
 @dashboard @smoke
 Feature: Dashboard Functionality
   Scenario: User views dashboard after login
-    Given I visit the paintiq home page
+    Given I am on the PaintIQ home page
     Then I should see Collision core logo
 ```
 
@@ -215,7 +215,7 @@ Feature: Dashboard Functionality
 import { Given, Then } from "../../../support/utils/fixtures";
 import { expect } from "@playwright/test";
 
-Given("I visit the paintiq home page", async ({ loginPage }) => {
+Given("I am on the PaintIQ home page", async ({ loginPage }) => {
   await loginPage.goToPaintIQHomePage();
 });
 
