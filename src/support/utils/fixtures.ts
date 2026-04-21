@@ -46,6 +46,9 @@ import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
 import InvOrdersPage from '../../test/pageObject/uiPage/invOrdersPage';
 import InvHomePage from '../../test/pageObject/uiPage/invHomePage';
+import InvCatalogPage from '../../test/pageObject/uiPage/invCatalogPage';
+import InvInvoicesPage from '../../test/pageObject/uiPage/invInvoicesPage';
+import InvKitsPage from '../../test/pageObject/uiPage/invKitsPage';
 
 // Import API Page Objects
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
@@ -105,6 +108,9 @@ type Fixtures = PageObjectMap & {
     invGenericPage: InvGenericPage;
     invOrdersPage: InvOrdersPage;
     invHomePage: InvHomePage;
+    invCatalogPage: InvCatalogPage;
+    invInvoicesPage: InvInvoicesPage;
+    invKitsPage: InvKitsPage;
 
     // API Page Objects
     genericApiPage: GenericApiPage;
@@ -127,7 +133,7 @@ export const test = base.extend<Fixtures>({
      * Priority: process.env.TEST_USER > @user:Scenario > @user:Feature > Default (CODY)
      */
     sessionManager: async ({ }, use, testInfo) => {
-        const allowedUsers = new Set(['CODY', 'DISTRIBUTOR']);
+        const allowedUsers = new Set(['CODY', 'DISTRIBUTOR', 'ACEITADMIN']);
         const envUser = process.env.TEST_USER?.toUpperCase();
 
         const userTags = testInfo.tags
@@ -334,7 +340,15 @@ export const test = base.extend<Fixtures>({
     invOrdersPage: async ({ page, invGenericPage }, use) => {
         await use(new InvOrdersPage(page, invGenericPage));
     },
-
+    invCatalogPage: async ({ page }, use) => {
+        await use(new InvCatalogPage(page));
+    },
+    invInvoicesPage: async ({ page }, use) => {
+        await use(new InvInvoicesPage(page));
+    },
+    invKitsPage: async ({ page }, use) => {
+        await use(new InvKitsPage(page));
+    },
     // ==================== API Page Object Fixtures ====================
 
     /**

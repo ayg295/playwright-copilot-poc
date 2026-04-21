@@ -56,6 +56,21 @@
     "qa:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run qa:default --grep @invOrders",
     "dev:invOrders": "cross-env TEST_USER=DISTRIBUTOR pnpm run dev:default --grep @invOrders",
     
+    "qa:invOrgCatalog": "cross-env pnpm run qa:default --grep @invOrgCatalog",
+    "dev:invOrgCatalog": "cross-env pnpm run dev:default --grep @invOrgCatalog",
+
+    "qa:invInvoices": "cross-env pnpm run qa:default --grep @invInvoices",
+    "dev:invInvoices": "cross-env pnpm run dev:default --grep @invInvoices",
+
+    "qa:invProductProvision": "cross-env pnpm run qa:default --grep @invProductProvision",
+    "dev:invProductProvision": "cross-env pnpm run dev:default --grep @invProductProvision",
+
+    "qa:invShopCatalog": "cross-env pnpm run qa:default --grep @invShopCatalog",
+    "dev:invShopCatalog": "cross-env pnpm run dev:default --grep @invShopCatalog",
+
+    "qa:invKits": "cross-env pnpm run qa:default --grep @invKits",
+    "dev:invKits": "cross-env pnpm run dev:default --grep @invKits",
+
     "qa:local": "pnpm run qa:default --grep @local",
     "dev:local": "pnpm run dev:default --grep @local",
     "dev:local:allBrowsers": "cross-env DEVICES=all pnpm run dev:default --grep @local",

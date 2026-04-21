@@ -119,15 +119,16 @@ When('I click the {string} radio button', async function ({ page }, radioButtonN
 When('I select the {string} from the left navigation menu', async function ({ page }, name: string) {
   await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
   await page.waitForLoadState();
-})
+});
 
 /**
  * Clicks a sub menu from the left navigation menu by its name after expanding the correct left nav accordion.
  * Automatically expands the parent accordion menu if it is collapsed.
  * @param 'Invoices', 'Repair Kits', 'Formula Search', 'Favorites', 'Mix History'
  */
-When('I select {string} sub menu from the left navigation menu', async function ({ sharedPage }, name: string) {
-  await sharedPage.selectSubMenuFromLeftNav(name);
+
+When('I click on {string} main menu and select {string} sub menu from the left navigation menu', async function ({sharedPage}, mainMenu: string, subMenu: string) {
+  await sharedPage.selectSubMenuFromLeftNav(mainMenu,subMenu);
 });
 
 Then('I verify {string} button to be exist {string}', async function ({ page }, button: string, status: string) {

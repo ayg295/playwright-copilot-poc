@@ -130,7 +130,7 @@ Uses Playwright storage state for session persistence. Tests reuse authenticatio
 The framework supports multiple user sessions with automatic management:
 
 - **Storage Location**: `playwright/.auth/{user}.json`
-- **Supported Users**: CODY (default), DISTRIBUTOR
+- **Supported Users**: CODY (default), DISTRIBUTOR, ACEITADMIN
 - **Automatic Session Management**: Sessions are created/refreshed automatically via `globalSetup.ts`
 - **Session Expiry**: Automatically detects and refreshes expired sessions (5-minute buffer)
 

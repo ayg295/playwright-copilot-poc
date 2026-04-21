@@ -69,6 +69,13 @@ export const USERS: Record<string, AuthUser> = {
     storagePath: path.join(AUTH_DIR, 'DistributorUser.json'),
     label: 'Distributor Admin',
     dashboardUrl: process.env.DistributorHome || ''
+  },
+  ACEITADMIN: {
+    email: process.env.AceitadminUser,
+    password: (['qa', 'dev'].some(env => process.env.ENV?.includes(env))) ? process.env.AceitadminPass : process.env.ProdAcePass,
+    storagePath: path.join(AUTH_DIR, 'AceitadminUser.json'),
+    label: 'Distributor IT Admin',
+    dashboardUrl: process.env.DistributorHome || ''
   }
 };
 

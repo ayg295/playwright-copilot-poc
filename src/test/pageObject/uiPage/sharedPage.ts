@@ -7,25 +7,26 @@ export default class SharedPage {
     readonly closeSideNav = this.page.getByRole('button', { name: /close/i });
     readonly billingRepairsAccordion = this.page.getByRole('button', { name: /billing & repairs/i });
     readonly painterToolsAccordion = this.page.getByRole('button', { name: /painter tools/i });
+    readonly orgCatalogAccordion = this.page.getByRole('button', { name: /org catalog/i });
 
     /**
      * Expands the sidebar, opens the correct parent accordion if collapsed,
      * clicks the sub menu link, then closes the sidebar.
      */
-    async selectSubMenuFromLeftNav(name: string): Promise<void> {
+    async selectSubMenuFromLeftNav(mainMenu: string, subMenu: string): Promise<void> {
         const previousUrl = this.page.url();
         await this.expandSideNav.click();
-        for (const accordion of [this.billingRepairsAccordion, this.painterToolsAccordion]) {
-            if (await accordion.getAttribute('aria-expanded') === 'false') {
-                await accordion.click();
-            }
-        }
-        await this.page.getByRole('link', { name: new RegExp(name, 'i') }).click();
+        await this.page.getByRole('button',{ name: new RegExp(`^${mainMenu}$`, 'i') }).click();
+        await this.page.getByRole('link',{ name: new RegExp(`^${subMenu}$`, 'i') }).click();
         await this.page.waitForURL(url => url.href !== previousUrl);
-        await this.closeSideNav.click();
+        if (await this.closeSideNav.isVisible()) {
+            await this.closeSideNav.click();
+        }
+        
     }
 
     rowByBatchNumber(batchNumber: string) {
+        
         return this.page
             .locator(".MuiDataGrid-row")
             .filter({

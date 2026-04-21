@@ -33,9 +33,8 @@ export default class InvHomePage {
 
   async selectOrgFromHomePage(orgName: string) {
     await this.organization(orgName).click();
-    await this.page.waitForURL('');
-    await expect(this.page).not.toHaveURL(/selectorganization/i);
-    await this.page.waitForLoadState();
+    await expect(this.page).not.toHaveURL(/selectorganization/i, { timeout: 15000 });
+    await this.page.waitForLoadState('load');
   }
 
   async confirmTheOrgPage(orgName: string) {
