@@ -4,6 +4,7 @@
   "author": "Bala Siva",
   "description": "Automated QA testing for Paint IQ using Playwright-BDD.",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "lint": "pnpm exec tsc --noEmit",
     "bddgen": "pnpm exec bddgen",

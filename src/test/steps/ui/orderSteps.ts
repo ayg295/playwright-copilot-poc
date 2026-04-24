@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { Then, When } from "../../../support/utils/fixtures";
 import { DataTable } from "playwright-bdd";
-import devData from "../../../fixtures/input/devData.json"
+import devData from "../../../fixtures/input/devData.json" with { type: 'json' };
 
 When('I click on add new job submit button', async function ({ flyoutPage }) {
   await flyoutPage.addNewJobSubmitButton.click();

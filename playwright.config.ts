@@ -4,6 +4,10 @@ import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig, cucumberReporter } from 'playwright-bdd';
 // Import custom environment utility
 import { getEnv } from './src/support/utils/env';
+import { fileURLToPath } from 'url';
+import path from 'path';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Load environment variables (handles .env.default, .env.local, and {env} templates)
 getEnv();
@@ -96,7 +100,7 @@ export default defineConfig({
       },
     }],
   ],
-  globalSetup: require.resolve('./src/support/utils/globalSetup.ts'), // Global setup script for login and storage state
+  globalSetup: path.resolve(__dirname, 'src/support/utils/globalSetup.ts'),
   use: {
     baseURL: process.env.BASEURL,
     headless,

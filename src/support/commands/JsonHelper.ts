@@ -1,8 +1,10 @@
-import chalk from 'chalk';
+import { fileURLToPath } from 'url';
 import * as fs from 'fs';
 import * as path from 'path';
+import chalk from 'chalk';
 
-const FIXTURES_PATH = path.resolve(__dirname, '..', '..', 'fixtures');
+const FIXTURES_PATH = fileURLToPath(new URL('../../fixtures', import.meta.url));
+
 
 /** 
  * Builds full path and ensures directory exists (handles race conditions).
@@ -21,17 +23,15 @@ async function getFilePath(fileName: string): Promise<string> {
 }
 
 /** 
- * Safely reads and parses JSON file.
+ * Reads and parses a JSON file. Throws on missing file or invalid JSON.
+ * Callers are responsible for handling errors according to their own contract.
  * @param filePath - Full path to JSON file
- * @returns Parsed JSON object, or empty object if file not found/invalid
+ * @returns Parsed JSON object
+ * @throws If the file cannot be read or the content is not valid JSON
  */
 async function readJsonFile(filePath: string): Promise<Record<string, unknown>> {
-    try {
-        const content = await fs.promises.readFile(filePath, 'utf-8');
-        return JSON.parse(content) as Record<string, unknown>;
-    } catch {
-        return {};
-    }
+    const content = await fs.promises.readFile(filePath, 'utf-8');
+    return JSON.parse(content) as Record<string, unknown>;
 }
 
 // ==================== EXPORTED FUNCTIONS ====================
@@ -83,9 +83,8 @@ export async function storeResponse(property: string, fileName: string, response
  */
 export async function readJson(fileName: string, property: string): Promise<unknown> {
     try {
-        const filePath = `${FIXTURES_PATH}/${fileName}.json`;
-        const content = await fs.promises.readFile(filePath, 'utf-8');
-        const data = JSON.parse(content);
+        const filePath = path.join(FIXTURES_PATH, `${fileName}.json`);
+        const data = await readJsonFile(filePath);
         return data[property] ?? null;
     } catch (error) {
         process.stderr.write(chalk.red(`Error reading ${fileName}.json: ${error instanceof Error ? error.message : String(error)}\n`));
@@ -117,7 +116,15 @@ export async function readJson(fileName: string, property: string): Promise<unkn
 export async function readWriteJson(property: string, fileName: string, value: unknown): Promise<void> {
     try {
         const filePath = await getFilePath(fileName);
-        const data = await readJsonFile(filePath);
+        let data: Record<string, unknown> = {};
+        try { data = await readJsonFile(filePath); } catch (error: unknown) {
+            // Only ignore "file not found" — rethrow permission errors, invalid JSON, etc.
+            if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+                data = {};
+            } else {
+                throw error;
+            }
+        }
         data[property] = value;
         await fs.promises.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
         process.stdout.write(chalk.green(`[AUT] Saved "${property}": "${value}"\n`));

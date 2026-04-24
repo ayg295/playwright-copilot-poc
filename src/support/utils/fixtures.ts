@@ -148,7 +148,7 @@ export const test = base.extend<Fixtures>({
         const tagUser = userTags.find(u => allowedUsers.has(u));
         const name = (envUser && allowedUsers.has(envUser)) ? envUser : (tagUser || 'CODY');
         // @user: tag at scenario level overrides @noSSlogin set at feature level
-        const isLogin = testInfo.tags.includes('@noSSlogin') && userTags.length === 0;
+        const isLogin = (testInfo.tags.includes('@noSSlogin') || testInfo.tags.includes('@serviceapi')) && userTags.length === 0;
 
         // Logic: If @noSSlogin, skip the atomic lock but still resolve the path for the API fixture.
         let storagePath: string;
