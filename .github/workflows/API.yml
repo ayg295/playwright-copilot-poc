@@ -21,7 +21,7 @@ concurrency:
 jobs:
   api:
     timeout-minutes: 120
-    runs-on: sw-ubuntu-latest
+    runs-on: sw-gh-ubuntu-latest
     env:
       CodyUser: ${{secrets.MSO_QA_USERNAME}}
       CodyPass: ${{secrets.MSO_QA_PASSWORD}}
