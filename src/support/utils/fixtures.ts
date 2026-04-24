@@ -56,6 +56,7 @@ import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagemen
 import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
 import type { Locator } from '@playwright/test';
+import AdminPage from '../../test/pageObject/uiPage/adminPage';
 
 type DownloadTargetResolver = (downloadTarget: string) => Locator;
 type DownloadState = {
@@ -93,6 +94,7 @@ type Fixtures = PageObjectMap & {
     request: import('@playwright/test').APIRequestContext;
 
     // UI Page Objects
+    adminPage: AdminPage;
     createBatchPage: CreateBatchPage;
     dashboardPage: DashboardPage;
     favoritesPage: FavoritesPage;
@@ -265,6 +267,11 @@ export const test = base.extend<Fixtures>({
         await use(new CreateBatchPage(page, actionHelper));
     },
 
+    adminPage: async ({page}, use) => {
+        await use(new AdminPage(page));
+    },
+
+    
     loginPage: async ({ page }, use) => {
         await use(new LoginPage(page));
     },

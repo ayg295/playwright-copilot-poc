@@ -98,3 +98,10 @@ Then('user should be signed in to distributor successfully', async function ({ l
     await expect(loginPage.userMenu).toBeVisible();
     await expect(loginPage.loggedInUserName).toContainText('Distributor');
 });
+
+Given('I am on the Admin page', async function ({ adminPage, page }) {
+    await page.goto(resolveEnv('AdminFRS'));
+    await expect(adminPage.addHomeButton).toBeVisible();
+});
+
+

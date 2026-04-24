@@ -3,6 +3,11 @@ import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixture
 import chalk from "chalk";
 import { DataTable } from "playwright-bdd";
 
+Then('I am on {string} page', async function ({ page }, pageName: string) {
+  await page.waitForLoadState('load');
+  await expect(page).toHaveTitle(pageName);
+});
+
 Then('I should be on the {string} page', async function ({ page }, pageName: string) {
   await expect(page).toHaveTitle(pageName);
   await expect(page.getByRole('heading', { name: pageName })).toHaveText(pageName);
@@ -127,8 +132,8 @@ When('I select the {string} from the left navigation menu', async function ({ pa
  * @param 'Invoices', 'Repair Kits', 'Formula Search', 'Favorites', 'Mix History'
  */
 
-When('I click on {string} main menu and select {string} sub menu from the left navigation menu', async function ({sharedPage}, mainMenu: string, subMenu: string) {
-  await sharedPage.selectSubMenuFromLeftNav(mainMenu,subMenu);
+When('I click on {string} main menu and select {string} sub menu from the left navigation menu', async function ({ sharedPage }, mainMenu: string, subMenu: string) {
+  await sharedPage.selectSubMenuFromLeftNav(mainMenu, subMenu);
 });
 
 Then('I verify {string} button to be exist {string}', async function ({ page }, button: string, status: string) {
@@ -161,6 +166,10 @@ Then('I click the {string} option', async function ({ page }, option: string) {
   await page.getByRole('option', { name: new RegExp(option, 'i') }).click();
 });
 
+When('I change the rows per page to {string}', async function ({ page }, newValue: string) {
+  await page.getByRole('combobox', { name: /Rows per page:/i }).click();
+  await page.getByRole('option', { name: newValue }).click();
+});
 Then('I type {string} into the {string} textField', async function ({ page }, input: string, textField: string) {
   await page.getByRole('textbox', { name: new RegExp(textField, 'i') }).fill(input);
 });
@@ -180,3 +189,4 @@ Then('I should see a new window with {string} title', async function ({ }, title
   await expect(this.newPage).toHaveTitle(title);
   await this.newPage.close();
 });
+
