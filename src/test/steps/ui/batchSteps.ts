@@ -201,3 +201,23 @@ Given('I wait until I see Minimum Ingredient Quantity Alert', async function ({ 
   await createBatchPage.continueButton.waitFor();
   await expect(page.getByRole('heading', { name: 'Minimum Ingredient Quantity' })).toHaveText('Minimum Ingredient Quantity')
 })
+
+Given('I create a batch of Barcelona Red Met', async function ({ page }) {
+  await page.goto('/');
+  await page.getByRole('link', { name: /formula search/i }).click();
+
+  const searchInput = page.getByRole('textbox', { name: /search/i }).first();
+  await searchInput.click();
+  await searchInput.fill('Red');
+  await page.getByRole('button', { name: /^search$/i }).click();
+  await expect(page).toHaveURL(/search-result\?searchText=/i);
+
+  await page.getByRole('link', { name: /BARCELONA RED MET\./i }).first().click();
+  await expect(page).toHaveURL(/variantPicker\//i);
+
+  await page.getByRole('heading', { name: /^STANDARD$/i }).click();
+  await expect(page.getByText(/Formula Ingredients/i)).toBeVisible();
+
+  await page.getByRole('button', { name: /Mix-a-Batch/i }).first().click();
+  await expect(page.getByRole('heading', { name: /Batch Details/i })).toBeVisible();
+});

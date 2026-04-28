@@ -69,6 +69,12 @@ export default class CreateBatchPage {
   readonly mixBatchText = this.page.getByRole("heading", { name: "Mix Batch" });
   readonly mixHistoryHeading = this.page.getByRole("heading", { name: "Mix History" });
   readonly splitBatchAmountText = this.page.getByRole("heading", { name: "Orders Splitting Amount" });
+  readonly splitBatchRoComboboxes = this.page
+    .locator('[data-testid^="split-batch-dialog-work-order-text-field"]')
+    .getByRole('combobox', { name: 'RO#' });
+  readonly splitBatchAmountSpinbuttons = this.page
+    .locator('[data-testid^="split-batch-dialog-amount-text-field"]')
+    .getByRole('spinbutton');
 
 
   selectOption(uom: string) {
@@ -247,4 +253,16 @@ export default class CreateBatchPage {
     await this.batchColumn.waitFor()
     return await this.applicationBoothField.inputValue();
   }
+
+ async fillSplitBatchAmount(index: number, amount: string) {
+    const amountField = this.splitBatchAmountSpinbuttons.nth(index);
+    await amountField.click();
+    await amountField.fill(amount);
+  }
+
+  async clickSplitBatchRoCombobox(index: number) {
+    await this.splitBatchRoComboboxes.nth(index).click();
+  }
+
+
 }

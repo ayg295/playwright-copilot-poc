@@ -3,6 +3,32 @@ import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixture
 import chalk from "chalk";
 import { DataTable } from "playwright-bdd";
 
+const ORDINAL_WORD_TO_INDEX: Record<string, number> = {
+  first: 0,
+  second: 1,
+  third: 2,
+  fourth: 3,
+  fifth: 4,
+  sixth: 5,
+  seventh: 6,
+  eighth: 7,
+  ninth: 8,
+  tenth: 9
+};
+
+function resolveOrdinalIndex(ordinalWord: string): number {
+  const index = ORDINAL_WORD_TO_INDEX[ordinalWord.toLowerCase()];
+
+  if (index === undefined) {
+    throw new Error(
+      `Unsupported ordinal word "${ordinalWord}". Add it to ORDINAL_WORD_TO_INDEX if needed.`
+    );
+  }
+
+  return index;
+}
+
+
 Then('I am on {string} page', async function ({ page }, pageName: string) {
   await page.waitForLoadState('load');
   await expect(page).toHaveTitle(pageName);
@@ -188,5 +214,91 @@ Then('I type {string} into the {string} textField', async function ({ page }, in
 Then('I should see a new window with {string} title', async function ({ }, title: string) {
   await expect(this.newPage).toHaveTitle(title);
   await this.newPage.close();
+});
+
+
+Then('I should see a {string} named {string}', async function ({ page }, role: any, name: string) {
+  await expect(page.getByRole(role, { name: new RegExp(name, 'i') }).first()).toBeVisible();
+}) 
+
+Then('I should see {int} {string} named {string}', async function ({ page }, count: number, role: any, name: string) {
+  await expect(page.getByRole(role, { name: new RegExp(name, 'i') })).toHaveCount(count);
+});
+
+Then('I should see {int} split batch RO comboboxes', async function ({ page }, count: number) {
+  const splitBatchRoComboboxes = page
+    .locator('[data-testid^="split-batch-dialog-work-order-text-field"]')
+    .getByRole('combobox', { name: 'RO#' });
+
+  await expect(splitBatchRoComboboxes).toHaveCount(count);
+});
+
+Then('I should see the {string} named {string} is disabled', async function ({ page }, role: any, name: string) {
+  await expect(page.getByRole(role, { name: new RegExp(name, 'i') })).toBeDisabled();
+});
+
+Then('I should see the {string} button is disabled', async function ({ page }, buttonName: string) {
+  await expect(page.getByRole('button', { name: new RegExp(buttonName, 'i') })).toBeDisabled();
+});
+
+Then('I should not see a {string} named {string}', async function ({ page }, role: any, name: string) {
+  await expect(page.getByRole(role, { name: new RegExp(name, 'i') })).not.toBeVisible();
+}) 
+
+When('I click the {word} {string} named {string}', async function ({ page }, ordinalWord: string, role: any, name: string) {
+  const index = resolveOrdinalIndex(ordinalWord);
+  await page.getByRole(role, { name: new RegExp(name, 'i') }).nth(index).click();
+});
+
+Then('I click the {word} split batch RO combobox', async function ({ createBatchPage }, ordinalWord: string) {
+  const index = resolveOrdinalIndex(ordinalWord);
+  await createBatchPage.clickSplitBatchRoCombobox(index);
+});
+
+Then('I enter {string} into the {word} split batch amount field', async function ({ createBatchPage }, amount: string, ordinalWord: string) {
+  const index = resolveOrdinalIndex(ordinalWord);
+  await createBatchPage.fillSplitBatchAmount(index, amount);
+});
+
+When('I click the {string} button {int} times', async function ({ page }, buttonName: string, times: number) {
+  const button = page.getByRole('button', { name: new RegExp(buttonName, 'i') }).first();
+  await expect(button).toBeVisible();
+
+  for (let clickCount = 0; clickCount < times; clickCount++) {
+    await button.click();
+  }
+});
+
+When('I click the {string} button on the {word} row', async function ({ page }, buttonName: string, ordinalWord: string) {
+  const rowIndex = resolveOrdinalIndex(ordinalWord);
+  const rowButtonByTestId = page.getByTestId(`remove-ro-button${rowIndex}`);
+
+  if (await rowButtonByTestId.count()) {
+    await rowButtonByTestId.first().click();
+    return;
+  }
+
+  await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).nth(rowIndex).click();
+});
+
+When('I click the {string} button on the {word} row {int} times', async function ({ page }, buttonName: string, ordinalWord: string, times: number) {
+  const rowIndex = resolveOrdinalIndex(ordinalWord);
+  const rowButtonByTestId = page.getByTestId(`remove-ro-button${rowIndex}`);
+
+  if (await rowButtonByTestId.count()) {
+    for (let clickCount = 0; clickCount < times; clickCount++) {
+      await rowButtonByTestId.first().click();
+    }
+    return;
+  }
+
+  for (let clickCount = 0; clickCount < times; clickCount++) {
+    await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).nth(rowIndex).click();
+  }
+});
+
+Then('I type {string} into the {string} textbox', async function ({ page }, input: string, textbox: string){
+  await page.getByRole('textbox', { name: new RegExp(textbox, 'i') }).clear()
+  await page.getByRole('textbox', { name: new RegExp(textbox, 'i') }).fill(input);
 });
 

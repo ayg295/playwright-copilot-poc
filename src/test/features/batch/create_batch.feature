@@ -51,3 +51,59 @@ Feature: Create Batch Mix
     Then I see application booth edit field
     Then the application booth field is blank and editable
     And I select application booth as "A2"
+
+  Scenario: GCP-18009 - Split Batch
+    Given I create a batch of Barcelona Red Met
+    Then I add Total Amount to Mix 100
+    And I set UOM to "g"
+    And I click the "Split Batch" button
+    Then I should see a "heading" named "Split Batch"
+    And I should see 2 split batch RO comboboxes
+    And I should not see a "button" named "delete"
+    When I click the "Add Row" button 8 times
+    Then I should see 10 split batch RO comboboxes
+    And I should see the "Add Row" button is disabled
+    Then I click the first split batch RO combobox
+    And I click the "466346" option
+    And I enter "10" into the first split batch amount field
+    Then I click the second split batch RO combobox
+    And I click the "808239" option
+    And I enter "10" into the second split batch amount field
+    Then I click the third split batch RO combobox
+    And I click the "768139" option
+    And I enter "10" into the third split batch amount field
+    Then I click the fourth split batch RO combobox
+    And I click the "194631" option
+    And I enter "10" into the fourth split batch amount field
+    Then I click the fifth split batch RO combobox
+    And I click the "652447" option
+    And I enter "10" into the fifth split batch amount field
+    Then I click the sixth split batch RO combobox
+    And I click the "291981" option
+    And I enter "10" into the sixth split batch amount field
+    Then I click the seventh split batch RO combobox
+    And I click the "461419" option
+    And I enter "10" into the seventh split batch amount field
+    Then I click the eighth split batch RO combobox
+    And I click the "569960" option
+    And I enter "10" into the eighth split batch amount field
+    Then I click the ninth split batch RO combobox
+    And I click the "995140" option
+    And I enter "10" into the ninth split batch amount field
+    Then I click the tenth split batch RO combobox
+    And I click the "900823" option
+    And I enter "10" into the tenth split batch amount field
+    Then I click the "Confirm" button
+    Then I should see a "heading" named "10 Orders Splitting Amount"
+    When I click the "Split Batch" button
+    And I click the "Remove Row" button on the second row
+    Then I should see 9 split batch RO comboboxes
+    Then I click the "Confirm" button
+    Then I should see a "heading" named "9 Orders Splitting Amount"
+    When I click the "Split Batch" button
+    When I click the "Remove Row" button on the first row
+    Then I should see 8 split batch RO comboboxes
+    When I click the "delete" button on the first row 6 times
+    Then I should see 2 split batch RO comboboxes
+    Then I click the "Close" button
+    Then I should not see a "heading" named "2 Orders Splitting Amount"
