@@ -73,16 +73,20 @@ export default class SearchPage {
     selectFilterValue(value: string) {
         return this.page.locator(`[role="option"][data-value="${value}"]`);
     }
+
     formulaVariantTile(formulaNumber: string) {
         return this.page.locator(`[href*="variantPicker/${formulaNumber}"]`);
     }
+
     formulaVariantTileColorName(colorName: string) {
         return this.page.getByText(colorName).first()
     }
+
     /** Selects heading by its readable name */
     headingName(headingName: string) {
         return this.page.getByRole('heading', { name: headingName });
     }
+
     // Returns the string value of the 'class' attribute of the parent element containing variant tiles
     async headingContainerClass(headingName: string) { 
         return await this.headingName(headingName)
@@ -157,17 +161,6 @@ export default class SearchPage {
         //   response.status() === 200,
         //   { timeout: 15000 }
         // );
-    }
-
-    async selectGroupByColorName(colorName: string) {
-        await this.formulaVariantTileColorName(colorName).click()
-        await this.numberBadge.first().waitFor();
-    }
-
-    async selectDetailsByVariantName(variantName: string) {
-        await this.headingName(variantName).click();
-        //await this.page.waitForTimeout(5000);
-        await this.mixABatchButton.first().waitFor();
     }
 
     // ==================== REPAIR ORDER ====================

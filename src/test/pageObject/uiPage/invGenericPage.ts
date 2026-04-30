@@ -7,7 +7,7 @@ export default class InvGenericPage {
     readonly moreActionsButton = this.page.locator('#long-button');
     readonly selectedDropdown = this.page.getByRole('combobox').filter({ hasText: 'Selected' });
 
-    constructor(private page: Page) {
+    constructor(private readonly page: Page) {
     }
 
     async fillInputInTextBox(element: Locator, input: string) {

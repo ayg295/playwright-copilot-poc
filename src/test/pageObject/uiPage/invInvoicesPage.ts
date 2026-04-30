@@ -3,7 +3,7 @@ import { Page } from "@playwright/test";
 export default class InvInvoicesPage {
     readonly editInvoiceHeader =  this.page.locator('p').filter({ hasText: 'Edit Invoice ' })
 
-    constructor(private page: Page) {
+    constructor(private readonly page: Page) {
     }
 
     async selectInvoiceWithUsageLocation() {

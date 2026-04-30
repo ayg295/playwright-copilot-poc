@@ -4,7 +4,7 @@ export default class InvKitsPage {
 
     readonly selectKit = this.page.getByRole('checkbox').first();
    
-    constructor(private page: Page) {
+    constructor(private readonly page: Page) {
     }
 }
 

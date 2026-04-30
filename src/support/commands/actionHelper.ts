@@ -6,17 +6,12 @@
  * rather than generic step definitions (which resolve locators internally).
  *
  * ACTIVELY USED:
- * - getRowIndexOfAnyObj()        → createBatchPage (5 call sites)
  * - waitForBffResponse()         → formulaSearchPage
  * - downloadFile / verifyFileExists / verifyColumnHeaders → genericSteps
  * - closeExtraTabs()             → genericSteps
  *
  * KEPT FOR FUTURE USE (no current callers):
- * - selectDropdownOption()       → keyboard-based dropdown navigation
  * - checkAll / uncheckAll / checkFirstN → bulk checkbox operations
- * - clickCellExact()             → table cell click by text
- * - verifyObjNotPresentInColumn / verifyObjPresentInColumn → column assertions
- * - clickNextUntilFound()        → paginated table search
  * - switchTabByIndex / closeTabByIndex → tab management
  * - uploadFile()                 → file input with optional UI verification
  * - validatePdfContentViaFilepath / getPdfContentFromApi → PDF assertions
@@ -36,7 +31,15 @@ import { DataTable } from 'playwright-bdd';
 
 export default class ActionHelper {
 
-    constructor(private page: Page) { }
+    constructor(private readonly page: Page) { }
+
+    private readonly ordinalMap: Record<string, number> = { first: 0, second: 1, third: 2, fourth: 3, fifth: 4, sixth: 5, seventh: 6, eighth: 7, ninth: 8, tenth: 9 };
+
+    public getIndexFromPosition(position: string): number {
+        const index = this.ordinalMap[position.toLowerCase()];
+        if (index === undefined) throw new Error(`Unknown position: "${position}". Expected: first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth`);
+        return index;
+    }
 
     /**
      * Verifies table column headers from a Gherkin DataTable.
@@ -60,7 +63,7 @@ export default class ActionHelper {
                 const header = this.page.getByRole('columnheader', { name: headerText, exact: true });
                 await expect(header).toBeVisible({ timeout });
             }
-            process.stdout.write(`[AUT] Verified header: "${headerText}" (strict: ${strictOrder})\n`);
+            process.stdout.write(`Verified header: "${headerText}" (strict: ${strictOrder})\n`);
         }
     }
 
@@ -88,86 +91,73 @@ export default class ActionHelper {
         await locator.first().waitFor({ state: 'visible', timeout });
         for (let i = 0; i < count; i++) {
             await locator.nth(i).check({ timeout });
-            process.stdout.write(`[AUT] Checked checkbox at index ${i}\n`);
+            process.stdout.write(`Checked checkbox at index ${i}\n`);
         }
     }
 
     // ==================== TABLE OPERATIONS ====================
 
     /**
-     * Finds cell index with exact text match using efficient browser evaluation.
-     * Handles &nbsp; and trims whitespace for reliable matching.
-     * Returns -1 if no cells exist or text not found (never throws).
+     * Converts human-readable column name to data-field format.
+     * e.g. "Batch Number" → "batchNumber", "Color Name" → "colorName"
+     * Pass-through for already-formatted fields (e.g. "metaData.colorName", "batchNumber").
      */
-    private async findCellIndexByText(selector: Locator, text: string, timeout = 20000): Promise<number> {
-        try {
-            await selector.first().waitFor({ state: 'visible', timeout });
-        } catch {
-            return -1; // No cells visible within timeout
-        }
-        return selector.evaluateAll((cells, targetText) => {
-            return cells.findIndex(cell => {
-                const cleanText = (cell.textContent || '').replace(/\u00a0/g, ' ').trim();
-                return cleanText === targetText;
-            });
-        }, text);
+    private toDataField(columnName: string): string {
+        // If no spaces, assume it's already formatted (e.g. "batchNumber", "metaData.colorName")
+        if (!columnName.includes(' ')) return columnName;
+        return columnName
+            .split(' ')
+            .map((word, i) => i === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join('');
     }
 
-    /** Clicks table cell with exact text match. */
-    async clickCellExact(selector: Locator, text: string, timeout = 20000): Promise<void> {
-        const index = await this.findCellIndexByText(selector, text, timeout);
-        if (index === -1) {
-            const count = await selector.count();
-            throw new Error(`Cell '${text}' not found in table (searched ${count} cells).`);
-        }
-        process.stdout.write(`[AUT] Found matching cell at index ${index}: ${text}\n`);
-        await selector.nth(index).click({ timeout });
+    /** UNIVERSAL ROW LOCATOR. Accepts human-readable column names (e.g. "Batch Number"). */
+    rowByValue(columnName: string, value: string): Locator {
+        const columnField = this.toDataField(columnName);
+        return this.page.locator(".MuiDataGrid-row").filter({
+            has: this.page.locator(`[data-field='${columnField}']`).getByText(value, { exact: true }),
+        });
     }
 
-
-    /** Returns row index of cell with exact text match. */
-    async getRowIndexOfAnyObj(selector: Locator, obj: string, timeout = 20000): Promise<number> {
-        const index = await this.findCellIndexByText(selector, obj, timeout);
-        if (index === -1) {
-            const count = await selector.count();
-            throw new Error(`[AUT] Object '${obj}' not found in table (searched ${count} cells).`);
-        }
-        process.stdout.write(`[AUT] Found matching cell at index ${index}: ${obj}\n`);
-        return index;
+    async clickElementInRow(
+        columnName: string,
+        value: string,
+        targetName: string,
+        type: 'button' | 'img' | 'link' = 'button'
+    ): Promise<void> {
+        const row = this.rowByValue(columnName, value);
+        await expect(row).toBeVisible();
+        const nameMatcher = targetName.trim().toLowerCase() === "actions"
+            ? /^$/
+            : new RegExp(targetName, "i");
+        process.stdout.write(`Clicking ${type} '${targetName}' in row where ${columnName} is '${value}'\n`);
+        await row.getByRole(type, { name: nameMatcher }).click();
     }
 
-    /** Verifies text is NOT present in column (exact match). */
-    async verifyObjNotPresentInColumn(selector: Locator, text: string, timeout = 20000): Promise<void> {
-        const index = await this.findCellIndexByText(selector, text, timeout);
-        if (index !== -1) {
-            throw new Error(`Text '${text}' should not be visible, but was found at index ${index}.`);
-        }
-        process.stdout.write(`[AUT] Text '${text}' is not present as expected.\n`);
+    async verifyRowExists(columnName: string, value: string, timeout = 20000): Promise<void> {
+        await expect(this.rowByValue(columnName, value)).toBeVisible({ timeout });
+        process.stdout.write(`Verified: Row with ${columnName} '${value}' is visible.\n`);
     }
 
-    /** Verifies text IS present in column (exact match). */
-    async verifyObjPresentInColumn(selector: Locator, text: string, timeout = 20000): Promise<void> {
-        const index = await this.findCellIndexByText(selector, text, timeout);
-        if (index === -1) {
-            const count = await selector.count();
-            throw new Error(`Text '${text}' should be visible, but was not found (searched ${count} cells).`);
-        }
-        process.stdout.write(`[AUT] Text '${text}' is present at index ${index}.\n`);
+    async verifyRowNotPresent(columnName: string, value: string, timeout = 20000): Promise<void> {
+        await expect(this.rowByValue(columnName, value)).not.toBeVisible({ timeout });
+        process.stdout.write(`Verified: Row with ${columnName} '${value}' is not present.\n`);
     }
 
-    /** Clicks next page until target cell is found (exact match). Returns true if found. */
-    async clickNextUntilFound(selector: Locator, nextButton: Locator, obj: string, maxPages = 50): Promise<boolean> {
+    async clickNextUntilValueFound(
+        columnName: string,
+        value: string,
+        nextButton: Locator,
+        maxPages = 50
+    ): Promise<boolean> {
+        const targetRow = this.rowByValue(columnName, value);
         for (let pageNum = 0; pageNum < maxPages; pageNum++) {
-            const index = await this.findCellIndexByText(selector, obj, 5000);
-            if (index !== -1) {
-                process.stdout.write(`[AUT] Found '${obj}' on page ${pageNum + 1} at index ${index}\n`);
-                await selector.nth(index).click();
+            if (await targetRow.isVisible()) {
+                process.stdout.write(`Found ${columnName} '${value}' on page ${pageNum + 1}.\n`);
+                await targetRow.click();
                 return true;
             }
-            if (!(await nextButton.isEnabled())) {
-                process.stdout.write(`[AUT] Next button disabled after ${pageNum + 1} pages. '${obj}' not found.\n`);
-                break;
-            }
+            if (!(await nextButton.isEnabled())) break;
             await nextButton.click();
             await this.page.waitForLoadState('load');
         }
@@ -181,12 +171,12 @@ export default class ActionHelper {
         const pages = this.page.context().pages();
         if (!pages[tabIndex]) {
             const count = pages.length;
-            throw new Error(`[AUT] Failed to switch: Tab index ${tabIndex} does not exist. Total tabs: ${count}`);
+            throw new Error(`Failed to switch: Tab index ${tabIndex} does not exist. Total tabs: ${count}`);
         }
         const targetPage = pages[tabIndex];
         await targetPage.bringToFront();
         const title = await targetPage.title();
-        process.stdout.write(`[AUT] Switched to tab [${tabIndex}]: "${title}"\n`);
+        process.stdout.write(`Switched to tab [${tabIndex}]: "${title}"\n`);
         return targetPage;
     }
 
@@ -194,12 +184,12 @@ export default class ActionHelper {
     async closeTabByIndex(tabIndex: number): Promise<void> {
         const pages = this.page.context().pages();
         if (!pages[tabIndex]) {
-            process.stderr.write(`[AUT] No tab found at index ${tabIndex}. Skipping close.\n`);
+            process.stderr.write(`No tab found at index ${tabIndex}. Skipping close.\n`);
             return;
         }
         if (pages.length > 1) {
             const title = await pages[tabIndex].title();
-            process.stdout.write(`[AUT] Closing tab [${tabIndex}]: ${title}\n`);
+            process.stdout.write(`Closing tab [${tabIndex}]: ${title}\n`);
             await pages[tabIndex].close();
         }
     }
@@ -208,7 +198,7 @@ export default class ActionHelper {
     async closeExtraTabs(): Promise<void> {
         const pages = this.page.context().pages();
         if (pages.length > 1) {
-            process.stdout.write(`[AUT] Closing ${pages.length - 1} extra tabs.\n`);
+            process.stdout.write(`Closing ${pages.length - 1} extra tabs.\n`);
             await Promise.all(pages.slice(1).map(tab => tab.close()));
             await pages[0].bringToFront();
         }
@@ -236,7 +226,7 @@ export default class ActionHelper {
         ]);
         const filePath = path.join('downloads', download.suggestedFilename());
         await download.saveAs(filePath);
-        process.stdout.write(`[AUT] Downloaded file: ${filePath}\n`);
+        process.stdout.write(`Downloaded file: ${filePath}\n`);
         return filePath;
     }
 
@@ -245,7 +235,7 @@ export default class ActionHelper {
         if (!fs.existsSync(filePath)) {
             throw new Error(`File not found: ${filePath}`);
         }
-        process.stdout.write(`[AUT] File found: ${filePath}\n`);
+        process.stdout.write(`File found: ${filePath}\n`);
     }
 
     /** Uploads file and verifies filename in UI. */
@@ -268,7 +258,7 @@ export default class ActionHelper {
         const pdfBuffer = await this.waitForBffResponse(apiEndpoint, method, statusCode, 20000) as Buffer;
         try {
             const data = await pdfParse(pdfBuffer);
-            process.stdout.write(`[AUT] Successfully parsed PDF from ${apiEndpoint}. Characters: ${data.text.length}\n`);
+            process.stdout.write(`Successfully parsed PDF from ${apiEndpoint}. Characters: ${data.text.length}\n`);
             return data;
         } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
@@ -301,11 +291,11 @@ export default class ActionHelper {
         const status = response.status();
         if (status !== statusCode) {
             const body = await response.text().catch(() => 'No Body');
-            process.stdout.write(`[AUT] ${chalk.red(`${method} ${endpoint} [${status}]`)} - ${chalk.blue(`${duration} ms`)}\n`);
+            process.stdout.write(`${chalk.red(`${method} ${endpoint} [${status}]`)} - ${chalk.blue(`${duration} ms`)}\n`);
             throw new Error(`API returned ${status}, expected ${statusCode}. Response: ${body}`);
         }
 
-        process.stdout.write(`[AUT] ${chalk.green(`${method} ${endpoint} [${status}]`)} - ${chalk.blue(`${duration} ms`)}\n`);
+        process.stdout.write(`${chalk.green(`${method} ${endpoint} [${status}]`)} - ${chalk.blue(`${duration} ms`)}\n`);
         const contentType = response.headers()['content-type'] || '';
         if (contentType.includes('application/json')) {
             return response.json();
@@ -328,7 +318,7 @@ export default class ActionHelper {
         await this.page.goto(url);
         const response = await responsePromise;
         const duration = (performance.now() - start).toFixed(2);
-        process.stdout.write(`[AUT] ${chalk.green(`${method} ${endpoint} [${response.status()}]`)} - ${chalk.blue(`${duration} ms`)}\n`);
+        process.stdout.write(`${chalk.green(`${method} ${endpoint} [${response.status()}]`)} - ${chalk.blue(`${duration} ms`)}\n`);
         return response.json();
     }
 

@@ -9,7 +9,7 @@ const WCAG_21_TAGS = ['wcag21a', 'wcag21aa'] as const;
 const REPORT_DIR = 'test-report/a11y';
 
 export default class AccessibilityHelper {
-    constructor(private page: Page) { }
+    constructor(private readonly page: Page) { }
 
     private ensureReportDir(): void {
         if (!fs.existsSync(REPORT_DIR)) {

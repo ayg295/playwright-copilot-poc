@@ -99,9 +99,11 @@ Then('user should be signed in to distributor successfully', async function ({ l
     await expect(loginPage.loggedInUserName).toContainText('Distributor');
 });
 
+When('I click on User icon', async function ({ dashboardPage }) {
+    await dashboardPage.userMenuButton.click();
+});
+
 Given('I am on the Admin page', async function ({ adminPage, page }) {
     await page.goto(resolveEnv('AdminFRS'));
     await expect(adminPage.addHomeButton).toBeVisible();
 });
-
-

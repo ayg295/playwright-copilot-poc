@@ -26,22 +26,22 @@ Feature: Formula Search Mobile
     Then I should see "Add a RO #" in the mobile repair order header
 
   Scenario: [T11380] I view the variant picker mobile
-    And I select formula color 'BARCELONA RED MET.' from the result
+    And I select view details by color name "BARCELONA RED MET." from result
     Then the variant picker should be displayed
 
   Scenario: [T11381] I view the variant picker key mobile
-    And I select formula color 'BARCELONA RED MET.' from the result
+    And I select view details by color name "BARCELONA RED MET." from result
     And I click the variant picker key link
     Then I should see a "Variant Icon Key" heading
 
   Scenario: [T11279] I view the formula drawer
-    When I select formula color 'BARCELONA RED MET.' from the result
+    When I select view details by color name "BARCELONA RED MET." from result
     When I select the "FIELD C" variant tile
     Then the formula drawer should be displayed
     And I should see "Color Name: BARCELONA RED MET.-F" on formula drawer
 
    Scenario: [T11445] I compare formulas
-    Given I select formula color 'BARCELONA RED MET.' from the result
+    Given I select view details by color name "BARCELONA RED MET." from result
     When I compare the formulas "FIELD C" and "STANDARD"
     Then the compare formula modal should be displayed
 

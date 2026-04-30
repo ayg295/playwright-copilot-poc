@@ -1,4 +1,4 @@
-@desktop @formula @a11y 
+@desktop @formula @a11y
 Feature: Formula Search
 #======== Search ==================================================================
 # I cannot search an empty value
@@ -47,28 +47,28 @@ Feature: Formula Search
       | Ultra 9K® Waterborne Refinish System | BEIGE MICA MET.-2 | Toyota | VARIANT 1 |          1 |
 
   Scenario: [T11378] I view the variant picker
-    And I select formula color 'BARCELONA RED MET.' from the result
+    And I select view details by color name "BARCELONA RED MET." from result
     Then the variant picker should be displayed
 
   Scenario: [T11379] I view the variant picker key
-    And I select formula color 'BARCELONA RED MET.' from the result
+    And I select view details by color name "BARCELONA RED MET." from result
     And I click the variant picker key link
     Then I should see a "Variant Icon Key" heading
 
   Scenario: [T12892] I sort the variants
-    Given I select formula color 'BARCELONA RED MET.' from the result
+    Given I select view details by color name "BARCELONA RED MET." from result
     When I select "Recent" from the sort by filter
     Then the variants should be in the order, "FIELD C", "STANDARD", "VARIANT 1", "FIELD D"
     When I switch to the "Flop" tab
     Then the variants should be in the order, "FIELD C", "STANDARD", "VARIANT 1", "FIELD D"
 
   Scenario: [T11240] I view the formula drawer
-    Given I select formula color 'BARCELONA RED MET.' from the result
+    Given I select view details by color name "BARCELONA RED MET." from result
     When I select the "FIELD C" variant tile
     Then the formula drawer should be displayed
     And I should see "Color Name: BARCELONA RED MET.-F" on formula drawer
 
   Scenario: [T11445] I compare formulas
-    Given I select formula color 'BARCELONA RED MET.' from the result
+    Given I select view details by color name "BARCELONA RED MET." from result
     When I compare the formulas "FIELD C" and "STANDARD"
     Then the compare formula modal should be displayed

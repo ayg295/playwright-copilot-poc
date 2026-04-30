@@ -1,32 +1,30 @@
 import { expect } from "@playwright/test";
 import { Then, When } from "../../../support/utils/fixtures";
+import { DataTable } from "playwright-bdd";
 
 
-Then('I search for {string}', async function ({ searchPage }, searchText) {
+Then('I search for {string}', async function ({ searchPage }, searchText: string) {
     await searchPage.enterAndSearchByColorCode(searchText);
 });
 
-Then('the formula results should be displayed', async function ({ searchPage }, data) {
+Then('the formula results should be displayed', async function ({ searchPage }, data: DataTable) {
     await searchPage.validateFormulaResultTable(data);
 });
 
-When('I select formula number {string} from the result', async function ({ searchPage }, formulaNumber) {
+When('I select formula number {string} from the result', async function ({ searchPage }, formulaNumber: string) {
     await searchPage.selectDetailsByFormulaNumber(formulaNumber);
 });
 
-When('I select formula color {string} from the result', async function ({ searchPage }, colorName) {
-    await searchPage.selectGroupByColorName(colorName);
-});
-
-When('I select the {string} variant tile', async function ({ searchPage }, variantName) {
-    await searchPage.selectDetailsByVariantName(variantName);
+When('I select the {string} variant tile', async function ({ searchPage, page }, variantName: string) {
+    await page.getByRole('heading', { name: variantName, level: 6 }).click();
+    await searchPage.mixABatchButton.first().waitFor();
 });
 
 Then('the formula drawer should be displayed', async function ({ searchPage }) {
     await expect(searchPage.mixABatchButton).toBeVisible();
 });
 
-Then('I should see {string} on formula drawer', async function ({ searchPage }, colorName) {
+Then('I should see {string} on formula drawer', async function ({ searchPage }, colorName: string) {
     await expect(searchPage.headingName(colorName)).toBeVisible();
 });
 
@@ -38,7 +36,7 @@ When('I close the modal', async function ({ searchPage }) {
     await searchPage.closeModalButton.click();
 });
 
-When('I compare the formulas {string} and {string}', async function ({ searchPage }, variantName1, variantName2) {
+When('I compare the formulas {string} and {string}', async function ({ searchPage }, variantName1: string, variantName2: string) {
     await searchPage.selectCheckboxByVariantName(variantName1);
     await searchPage.selectCheckboxByVariantName(variantName2);
     await searchPage.selectCompare();
@@ -54,7 +52,7 @@ Then('the compare formula modal should be displayed', async function ({ searchPa
     await expect(searchPage.mixABatchButton.nth(1)).toBeVisible();
 });
 
-When('I add the repair order {string} from the header', async function ({ searchPage }, repairOrder) {
+When('I add the repair order {string} from the header', async function ({ searchPage }, repairOrder: string) {
     await searchPage.addRepairOrder(repairOrder);
 });
 
@@ -62,7 +60,7 @@ Then('I select Mix Batch button on first formula', async function ({ searchPage 
     await searchPage.mixABatchButton.nth(0).click();
 });
 
-Then('I select Formula Result {string}', async function ({ searchPage }, viewType) {
+Then('I select Formula Result {string}', async function ({ searchPage }, viewType: string) {
     if (viewType === 'Tile View') {
         await searchPage.tileViewButton.click();
     } else if (viewType === 'Detail View') {
@@ -74,11 +72,11 @@ Then('the tile view should be displayed', async function ({ searchPage }) {
     await expect(searchPage.formulaTile.first()).toBeVisible();
 });
 
-Then('I should see {string} in the repair order header', async function ({ searchPage }, orderText) {
+Then('I should see {string} in the repair order header', async function ({ searchPage }, orderText: string) {
     await expect(searchPage.repairOrderTitle).toContainText(orderText);
 });
 
-Then('I should see {string} in the mobile repair order header', async function ({ searchPage }, orderText) {
+Then('I should see {string} in the mobile repair order header', async function ({ searchPage }, orderText: string) {
     await expect(searchPage.repairOrderTitleMobile).toContainText(orderText);
 });
 
@@ -90,7 +88,7 @@ When("I click Add to Favorites", async function ({ searchPage }) {
     await searchPage.addFavoriteButton.click();
 });
 
-When('I add the favorite with the following details', async function ({ searchPage }, data) {
+When('I add the favorite with the following details', async function ({ searchPage }, data: DataTable) {
     await searchPage.addFavorite(data);
 });
 
@@ -103,11 +101,11 @@ When('I click the See All Favorites button', async function ({ page }) {
     await page.getByRole('button', { name: 'SEE ALL FAVORITES' }).click();
 });
 
-When('I select filter {string} with value {string}', async function ({ searchPage }, filter, value) {
+When('I select filter {string} with value {string}', async function ({ searchPage }, filter: "Make" | "Model" | "Years", value: string) {
     await searchPage.selectFilter(filter, value);
 });
 
-Then('there should be {int} formula tiles present in the results', async function ({ searchPage }, expectedCount) {
+Then('there should be {int} formula tiles present in the results', async function ({ searchPage }, expectedCount: number) {
     await expect(searchPage.formulaTile).toHaveCount(expectedCount);
 });
 
@@ -131,15 +129,15 @@ When('I click the variant picker key link', async function ({ searchPage }) {
     await searchPage.variantKeyButton.click();
 });
 
-Then('the variants should be in the order, {string}, {string}, {string}, {string}', async function ({ searchPage }, variantName1, variantName2, variantName3, variantName4) {
+Then('the variants should be in the order, {string}, {string}, {string}, {string}', async function ({ searchPage }, variantName1: string, variantName2: string, variantName3: string, variantName4: string) {
     await searchPage.validateVariantOrder(variantName1, variantName2, variantName3, variantName4);
 });
 
-When('I select {string} from the sort by filter', async function ({ searchPage }, sortOption) {
+When('I select {string} from the sort by filter', async function ({ searchPage }, sortOption: string) {
     await searchPage.selectSort(sortOption);
 });
 
-When('I switch to the {string} tab', async function ({ page, searchPage }, tabName) {
+When('I switch to the {string} tab', async function ({ page, searchPage }, tabName: string) {
     if (tabName === 'Flop') {
         await searchPage.flopTab.click();
     } else if (tabName === 'Face') {

@@ -537,5 +537,365 @@
             }
         ]
     },
-     "settingsEndpoint": "https://pcg-automotive-paintershub-jx-staging.np-collisioncore.shwaks.com/settings/formula-batch"
+    "enabledAllApplicationBoothWithAutoClose": {
+        "generalPreferences": [
+            {
+                "key": "print_setting1",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "print_setting2",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "primary_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "timezone",
+                "value": "America/Mexico_City",
+                "type": "string"
+            },
+            {
+                "key": "total_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "applicationBooth",
+                "value": [
+                    {
+                        "id": "5736a74b-850e-474b-81e3-aa7f770a159b",
+                        "createDate": "2026-01-28T19:23:19.609Z",
+                        "isActive": true,
+                        "name": "A1"
+                    },
+                    {
+                        "id": "447a5cff-4779-40db-b577-98ffb48d0c9f",
+                        "createDate": "2026-02-06T20:34:20.406Z",
+                        "isActive": true,
+                        "name": "A2"
+                    },
+                    {
+                        "id": "86164ce2-3db5-48f3-8acf-e14cb8739cc5",
+                        "createDate": "2026-03-03T17:05:07.216Z",
+                        "isActive": true,
+                        "name": "test"
+                    },
+                    {
+                        "id": "9391587c-3801-45be-80bf-e04dfb76a4d7",
+                        "createDate": "2026-03-03T17:20:52.225Z",
+                        "isActive": false,
+                        "name": "A3"
+                    },
+                    {
+                        "id": "06872c9a-ab73-4e8d-bfe8-1817e2ab1bf3",
+                        "createDate": "2026-03-03T17:21:07.778Z",
+                        "isActive": false,
+                        "name": "Test"
+                    }
+                ],
+                "type": "object"
+            },
+            {
+                "key": "secondary_uom",
+                "value": "ml",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_amount",
+                "value": "55.76",
+                "type": "string"
+            },
+            {
+                "key": "auto_close_batch",
+                "value": "true",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity_enabled",
+                "value": "false",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity",
+                "value": "10",
+                "type": "string"
+            }
+        ]
+    },
+    "enabledAllApplicationBoothWithoutAutoClose": {
+        "generalPreferences": [
+            {
+                "key": "print_setting1",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "print_setting2",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "primary_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "timezone",
+                "value": "America/Mexico_City",
+                "type": "string"
+            },
+            {
+                "key": "total_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "applicationBooth",
+                "value": [
+                    {
+                        "id": "5736a74b-850e-474b-81e3-aa7f770a159b",
+                        "createDate": "2026-01-28T19:23:19.609Z",
+                        "isActive": true,
+                        "name": "A1"
+                    },
+                    {
+                        "id": "447a5cff-4779-40db-b577-98ffb48d0c9f",
+                        "createDate": "2026-02-06T20:34:20.406Z",
+                        "isActive": true,
+                        "name": "A2"
+                    },
+                    {
+                        "id": "86164ce2-3db5-48f3-8acf-e14cb8739cc5",
+                        "createDate": "2026-03-03T17:05:07.216Z",
+                        "isActive": true,
+                        "name": "test"
+                    },
+                    {
+                        "id": "9391587c-3801-45be-80bf-e04dfb76a4d7",
+                        "createDate": "2026-03-03T17:20:52.225Z",
+                        "isActive": false,
+                        "name": "A3"
+                    },
+                    {
+                        "id": "06872c9a-ab73-4e8d-bfe8-1817e2ab1bf3",
+                        "createDate": "2026-03-03T17:21:07.778Z",
+                        "isActive": false,
+                        "name": "Test"
+                    }
+                ],
+                "type": "object"
+            },
+            {
+                "key": "secondary_uom",
+                "value": "ml",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_amount",
+                "value": "55.76",
+                "type": "string"
+            },
+            {
+                "key": "auto_close_batch",
+                "value": "false",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity_enabled",
+                "value": "false",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity",
+                "value": "10",
+                "type": "string"
+            }
+        ]
+    },
+    "enabledOneApplicationBoothWithAutoClose": {
+        "generalPreferences": [
+            {
+                "key": "print_setting1",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "print_setting2",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "primary_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "timezone",
+                "value": "America/Mexico_City",
+                "type": "string"
+            },
+            {
+                "key": "total_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "applicationBooth",
+                "value": [
+                    {
+                        "id": "5736a74b-850e-474b-81e3-aa7f770a159b",
+                        "createDate": "2026-01-28T19:23:19.609Z",
+                        "isActive": true,
+                        "name": "A1"
+                    },
+                    {
+                        "id": "447a5cff-4779-40db-b577-98ffb48d0c9f",
+                        "createDate": "2026-02-06T20:34:20.406Z",
+                        "isActive": false,
+                        "name": "A2"
+                    },
+                    {
+                        "id": "86164ce2-3db5-48f3-8acf-e14cb8739cc5",
+                        "createDate": "2026-03-03T17:05:07.216Z",
+                        "isActive": false,
+                        "name": "test"
+                    },
+                    {
+                        "id": "9391587c-3801-45be-80bf-e04dfb76a4d7",
+                        "createDate": "2026-03-03T17:20:52.225Z",
+                        "isActive": false,
+                        "name": "A3"
+                    },
+                    {
+                        "id": "06872c9a-ab73-4e8d-bfe8-1817e2ab1bf3",
+                        "createDate": "2026-03-03T17:21:07.778Z",
+                        "isActive": false,
+                        "name": "Test"
+                    }
+                ],
+                "type": "object"
+            },
+            {
+                "key": "secondary_uom",
+                "value": "ml",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_amount",
+                "value": "55.76",
+                "type": "string"
+            },
+            {
+                "key": "auto_close_batch",
+                "value": "true",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity_enabled",
+                "value": "false",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity",
+                "value": "10",
+                "type": "string"
+            }
+        ]
+    },
+    "enabledOneApplicationBoothWithoutAutoClose": {
+        "generalPreferences": [
+            {
+                "key": "print_setting1",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "print_setting2",
+                "value": "Setting 1",
+                "type": "string"
+            },
+            {
+                "key": "primary_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "timezone",
+                "value": "America/Mexico_City",
+                "type": "string"
+            },
+            {
+                "key": "total_uom",
+                "value": "g",
+                "type": "string"
+            },
+            {
+                "key": "applicationBooth",
+                "value": [
+                    {
+                        "id": "5736a74b-850e-474b-81e3-aa7f770a159b",
+                        "createDate": "2026-01-28T19:23:19.609Z",
+                        "isActive": true,
+                        "name": "A1"
+                    },
+                    {
+                        "id": "447a5cff-4779-40db-b577-98ffb48d0c9f",
+                        "createDate": "2026-02-06T20:34:20.406Z",
+                        "isActive": false,
+                        "name": "A2"
+                    },
+                    {
+                        "id": "86164ce2-3db5-48f3-8acf-e14cb8739cc5",
+                        "createDate": "2026-03-03T17:05:07.216Z",
+                        "isActive": false,
+                        "name": "test"
+                    },
+                    {
+                        "id": "9391587c-3801-45be-80bf-e04dfb76a4d7",
+                        "createDate": "2026-03-03T17:20:52.225Z",
+                        "isActive": false,
+                        "name": "A3"
+                    },
+                    {
+                        "id": "06872c9a-ab73-4e8d-bfe8-1817e2ab1bf3",
+                        "createDate": "2026-03-03T17:21:07.778Z",
+                        "isActive": false,
+                        "name": "Test"
+                    }
+                ],
+                "type": "object"
+            },
+            {
+                "key": "secondary_uom",
+                "value": "ml",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_amount",
+                "value": "55.76",
+                "type": "string"
+            },
+            {
+                "key": "auto_close_batch",
+                "value": "false",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity_enabled",
+                "value": "false",
+                "type": "string"
+            },
+            {
+                "key": "minimum_ingredient_quantity",
+                "value": "10",
+                "type": "string"
+            }
+        ]
+    },
+    "settingsEndpoint": "https://pcg-automotive-paintershub-jx-staging.np-collisioncore.shwaks.com/settings/formula-batch"
 }

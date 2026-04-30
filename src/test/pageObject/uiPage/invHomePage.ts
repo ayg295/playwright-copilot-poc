@@ -5,7 +5,7 @@ export default class InvHomePage {
   readonly greetText = this.page.locator('p:has-text("Welcome,")');
   readonly supportInfoText = this.page.getByText('Support Information');
 
-  constructor(private page: Page) {
+  constructor(private readonly page: Page) {
   }
 
   //For Dynamic locators, using method as TS getters are not allowing parameters.

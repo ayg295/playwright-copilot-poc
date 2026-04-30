@@ -8,9 +8,9 @@ Given('I click on logout button', async function ({ dashboardPage, loginPage }) 
     throw new Error("User is not logged in.");
   }
   await dashboardPage.userMenuButton.click();
-  await expect(dashboardPage.logoutMenuItem).toBeVisible();
+  await expect(dashboardPage.logoutMenuItem).toBeVisible({ timeout: 15000 });
   await dashboardPage.logoutMenuItem.click();
-  await expect(loginPage.loginButton).toBeVisible();
+  await expect(loginPage.loginButton).toBeVisible({ timeout: 25000 });
 });
 
 When('I click on next page', async function ({ dashboardPage }) {

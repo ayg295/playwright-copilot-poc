@@ -2,7 +2,7 @@ import { Page } from "@playwright/test";
 
 export default class SharedPage {
 
-    constructor(private page: Page) { }
+    constructor(private readonly page: Page) { }
     readonly expandSideNav = this.page.locator('button[aria-label="open"]');
     readonly closeSideNav = this.page.getByRole('button', { name: /close/i });
     readonly billingRepairsAccordion = this.page.getByRole('button', { name: /billing & repairs/i });
@@ -22,52 +22,5 @@ export default class SharedPage {
         if (await this.closeSideNav.isVisible()) {
             await this.closeSideNav.click();
         }
-        
     }
-
-    rowByBatchNumber(batchNumber: string) {
-        
-        return this.page
-            .locator(".MuiDataGrid-row")
-            .filter({
-                has: this.page.locator(
-                    `[data-field='batchNumber']:text-is("${batchNumber}")`,
-                ),
-            });
-    }
-
-    async clickRowButtonByField(
-        batchNumber: string,
-        fieldName: string,
-    ): Promise<void> {
-        const row = this.rowByBatchNumber(batchNumber);
-        const normalizedFieldName = fieldName.trim().toLowerCase();
-
-        if (normalizedFieldName === "actions") {
-            await row.getByRole("button", { name: /^$/ }).click();
-            return;
-        }
-
-        await row
-            .getByRole("button", { name: new RegExp(`${fieldName}`, "i") })
-            .click();
-    }
-
-    async clickRowIconByField(
-        batchNumber: string,
-        fieldName: string,
-    ): Promise<void> {
-        const row = this.rowByBatchNumber(batchNumber);
-        const normalizedFieldName = fieldName.trim().toLowerCase();
-
-        if (normalizedFieldName === "actions") {
-            await row.getByRole("button", { name: /^$/ }).click();
-            return;
-        }
-
-        await row
-            .getByRole("img", { name: new RegExp(`${fieldName}`, "i") })
-            .click();
-    }
-
 }

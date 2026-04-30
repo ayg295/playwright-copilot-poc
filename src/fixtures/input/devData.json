@@ -1,4 +1,9 @@
 {
     "Includes Ch": ["Chevrolet", "Chrysler", "Porsche"],
-    "Ford Only": ["Ford"]
+    "Ford Only": ["Ford"],
+    "users": {
+        "cody": "118840",
+        "distributor": "REPLACE_WITH_DISTRIBUTOR_ID"
+    },
+    "defaultUser": "cody"
 }

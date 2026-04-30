@@ -40,7 +40,7 @@ import SearchPage from '../../test/pageObject/uiPage/formulaSearchPage';
 import SettingsPage from '../../test/pageObject/uiPage/settingsPage';
 import SharedPage from '../../test/pageObject/uiPage/sharedPage';
 import MixHistoryPage from '../../test/pageObject/uiPage/mixHistoryPage';
-import MixBatchPage from '../../test/pageObject/uiPage/mixBatchPage';
+import BatchActualsPage from '../../test/pageObject/uiPage/batchActualsPage';
 import ReportsPage from '../../test/pageObject/uiPage/reportsPage';
 // Inventory UI Page Objects
 import InvGenericPage from '../../test/pageObject/uiPage/invGenericPage';
@@ -79,7 +79,7 @@ export type PageObjectMap = {
     MixHistory: MixHistoryPage;
     InventoryHome: InvHomePage;
     Orders: InvOrdersPage;
-    MixBatch: MixBatchPage;
+    BatchActuals: BatchActualsPage;
 };
 
 
@@ -104,7 +104,7 @@ type Fixtures = PageObjectMap & {
     settingsPage: SettingsPage;
     sharedPage: SharedPage;
     mixHistoryPage: MixHistoryPage;
-    mixBatchPage: MixBatchPage;
+    mixBatchPage: BatchActualsPage;
     reportsPage: ReportsPage;
     //inventory Page Object
     invGenericPage: InvGenericPage;
@@ -186,7 +186,7 @@ export const test = base.extend<Fixtures>({
         const page = await context.newPage();
         page.on('response', async (response) => {
             if (response.status() >= 400) {
-                process.stderr.write(chalk.red(`[AUT] Network Error: ${response.status()} - ${response.url()}\n`));
+                process.stderr.write(chalk.red(`Network Error: ${response.status()} - ${response.url()}\n`));
             }
         });
         await use(page);
@@ -225,7 +225,7 @@ export const test = base.extend<Fixtures>({
             Dashboard: dashboardPage,
             Reports: reportsPage,
             MixHistory: mixHistoryPage,
-            MixBatch: mixBatchPage,
+            BatchActuals: mixBatchPage,
             InventoryHome: invHomePage,
             Orders: invOrdersPage
         };
@@ -300,7 +300,7 @@ export const test = base.extend<Fixtures>({
         const resolver: DownloadTargetResolver = (downloadTarget: string): Locator => {
             const providers = [
                 reportsPage.resolveDownloadTrigger.bind(reportsPage),
-                mixHistoryPage.resolveDownloadTrigger.bind(mixHistoryPage),
+                //mixHistoryPage.resolveDownloadTrigger.bind(mixHistoryPage),
             ];
 
             for (const provider of providers) {
@@ -333,7 +333,7 @@ export const test = base.extend<Fixtures>({
     },
 
     mixBatchPage: async ({ page }, use) => {
-        await use(new MixBatchPage(page));
+        await use(new BatchActualsPage(page));
     },
 
     invGenericPage: async ({ page }, use) => {

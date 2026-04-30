@@ -6,7 +6,6 @@ Feature: Dashboard Functionality - Chrome Browser
     Then I should see Collision core logo in PaintIQ Application
     And The user initials should match the logged-in user name "Cody Painter"
     And I should see 3 job header tabs
-    
   #TO-DO: Re-enable the below test cases once figure out the work order dropdown loading issue
   # Scenario: [T11225] Default work order will display per page
   #   Given I am on the PaintIQ home page
@@ -18,7 +17,6 @@ Feature: Dashboard Functionality - Chrome Browser
     Given I am on the PaintIQ home page
     When I click on add new job button
     Then I should see "Add a New Job" header
-
 #TO-DO: Re-enable the below test cases once figure out the work order dropdown loading issue
   # Scenario: [T11227] Closed work orders have View Jobs button under actions column
   #   Given I am on the PaintIQ home page
@@ -52,3 +50,13 @@ Feature: Dashboard Functionality - Chrome Browser
     Then I should see "No open jobs to display. Click the '+ New Job' button above to create one." message when no work order created
     When I click on logout button
     Then I should see the login screen
+
+  Scenario: Validate Mix History Dashboard
+    Given I am on the PaintIQ home page
+    And I select the "Mix History" from the left navigation menu
+    Then I should see a "Mix History" heading
+    Then there is at least one "COMPLETED" batch
+    When I click the "Cancelled Batches" tab
+    Then there is at least one "CANCELLED" batch
+    When I click the "Open Batches" tab
+    Then there is at least one "OPEN" batch

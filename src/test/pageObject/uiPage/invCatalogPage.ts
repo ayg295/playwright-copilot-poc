@@ -5,7 +5,7 @@ export default class InvCatalogPage {
     readonly activeStatusDropdown = this.page.getByTestId('ProductProvisioningSelect');
     readonly selectProduct = this.page.getByRole('button', { name: /SELECT/i }).first();
 
-    constructor(private page: Page) {
+    constructor(private readonly page: Page) {
     }
 
     async chooseActiveStatusFilterOption(status: string) {

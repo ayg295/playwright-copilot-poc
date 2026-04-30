@@ -127,7 +127,7 @@ export async function readWriteJson(property: string, fileName: string, value: u
         }
         data[property] = value;
         await fs.promises.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
-        process.stdout.write(chalk.green(`[AUT] Saved "${property}": "${value}"\n`));
+        process.stdout.write(chalk.green(`Saved "${property}": "${value}"\n`));
     } catch (error) {
         process.stderr.write(chalk.red(`Error saving ${property}: ${error instanceof Error ? error.message : String(error)}\n`));
     }

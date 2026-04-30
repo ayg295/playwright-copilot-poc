@@ -7,7 +7,7 @@ function escapeRegex(value: string): string {
 
 export default class AdminPage {
 
-    constructor(private page: Page) {
+    constructor(private readonly page: Page) {
     }
     readonly addHomeButton = this.page.getByRole('link', { name: 'Home' });
     readonly qualityButton = this.page.getByRole('link', { name: 'Qualities' });
