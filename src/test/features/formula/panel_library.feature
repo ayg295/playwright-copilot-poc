@@ -9,7 +9,7 @@ Feature: Panel Library
 
   Background:
     Given I am on the PaintIQ home page
-    And I select the "Search" from the left navigation menu
+    And I click the "Formula Search" link
     And I click the Spectro Reading button
 
   Scenario: [T13205] I open the panel library

@@ -28,8 +28,8 @@ When('I enter new job details:', async function ({ flyoutPage, workOrderContext 
   }
 });
 
-Then('I should see {string} header', async function ({ flyoutPage }, expectedHeaderText: string) {
-  await expect(flyoutPage.addNewJobText).toHaveText(expectedHeaderText);
+Then('I should see {string} header', async function ({ page }, expectedHeaderText: string) {
+  await expect(page.getByText(expectedHeaderText)).toBeVisible();
 });
 
 Then('I should see add new job submit button is enabled', async function ({ flyoutPage }) {
@@ -141,9 +141,6 @@ When('I type {string} in the Model field and select from dropdown option', async
   await flyoutPage.enterModel(input);
 });
 
-When('I click on update button', async function ({ flyoutPage }) {
-  await flyoutPage.updateButton.click();
-});
 
 When('I update job details:', async function ({ flyoutPage }, dataTable: DataTable) {
   const jobDetails = dataTable.hashes();
@@ -174,28 +171,8 @@ Then('I should see update and cancel button', async function ({ flyoutPage }) {
   await expect(flyoutPage.cancelButton).toHaveText('CANCEL');
 });
 
-When('I click on cancel button', async function ({ flyoutPage }) {
-  await flyoutPage.cancelButton.click();
-});
-
-When('I click on replace RO button', async function ({ flyoutPage }) {
-  await flyoutPage.replaceROButton.click();
-});
-
-When('I click on order details close button', async function ({ flyoutPage }) {
-  await flyoutPage.orderDetailsCloseButton.click();
-});
-
 Then('I should see review & merge detailed text as {string}', async function ({ page }, reviewDetailedText: string) {
   await expect(page.getByText(reviewDetailedText)).toBeVisible();
-});
-
-When('I click on confirm button', async function ({ flyoutPage }) {
-  await flyoutPage.confirmButton.click();
-});
-
-When('I click on merge button', async function ({ flyoutPage }) {
-  await flyoutPage.mergeButton.click();
 });
 
 When('I click on entered RO checkbox', async function ({ flyoutPage }) {
@@ -210,10 +187,6 @@ Then("I should see these row headers for review and merge table", async function
   for (const nameOf of dataTable.hashes()) {
     await expect(page.getByRole('row').filter({ hasText: nameOf.Header })).toBeVisible();
   }
-});
-
-When('I click on review button', async function ({ flyoutPage }) {
-  await flyoutPage.reviewButton.click();
 });
 
 Then('I should see only Asgn. painter field is enabled', async function ({ flyoutPage }) {
@@ -232,14 +205,16 @@ When('I select assignee as {string}', async function ({ flyoutPage }, painterNam
   await flyoutPage.enterPainter(painterName);
 });
 
-Then('I should see order details field as read-only', async function ({ flyoutPage }) {
-  await expect(flyoutPage.flyoutDialog.getByText('Painter', { exact: true })).toBeVisible();
-  await expect(flyoutPage.flyoutDialog.getByText('Order Details')).toBeVisible();
-  await expect(flyoutPage.flyoutDialog.getByText('Vehicle')).toBeVisible();
-  await expect(flyoutPage.flyoutDialog.getByText('Color Code')).toBeVisible();
-  await expect(flyoutPage.flyoutDialog.getByText('VIN (last 10)')).toBeVisible();
-  await expect(flyoutPage.flyoutDialog.getByText('Delivery')).toBeVisible();
-  await expect(flyoutPage.flyoutDialog.getByText('Paint Hours')).toBeVisible();
+Then('I should see order details dialog and heading fields', async function ({ page }) {
+  const orderDetailsDialog = page.getByRole('dialog', { name: ' ' });
+
+  await expect(orderDetailsDialog).toBeVisible();
+  await expect(orderDetailsDialog.getByText('Painter', { exact: true })).toBeVisible();
+  await expect(orderDetailsDialog.getByText('Vehicle', { exact: true })).toBeVisible();
+  await expect(orderDetailsDialog.getByText('Color Code', { exact: true })).toBeVisible();
+  await expect(orderDetailsDialog.getByText('VIN (last 10)', { exact: true })).toBeVisible();
+  await expect(orderDetailsDialog.getByText('Delivery', { exact: true })).toBeVisible();
+  await expect(orderDetailsDialog.getByText('Paint Hours', { exact: true })).toBeVisible();
 });
 
 Then('I should see re-open jobs button', async function ({ flyoutPage }) {

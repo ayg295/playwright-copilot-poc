@@ -66,11 +66,15 @@ Then('I should not see the {string} heading', async function ({ page }, heading:
 });
 
 // ============================================================================
-// BUTTONS clicks and validation
+// BUTTONS & LINKS clicks and validation
 // ============================================================================
-
 When('I click the {string} button', async function ({ page }, buttonName: string) {
-  await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();
+  await page.getByRole('button', { name: new RegExp(buttonName, 'i') }).click();  
+});
+
+When('I click the {string} link', async function ({ page }, name: string) {
+  await page.getByRole('link', { name: new RegExp(name, 'i') }).click();
+  await page.waitForLoadState();
 });
 
 When('I click the {string} button {int} times', async function ({ page }, buttonName: string, times: number) {

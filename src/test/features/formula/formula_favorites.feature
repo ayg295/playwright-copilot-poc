@@ -10,7 +10,7 @@ Feature: Formula Favorites
 
   Scenario: [T11232] Add to favorites
     Given I am on the PaintIQ home page
-    And I select the "Search" from the left navigation menu
+    And I click the "Formula Search" link
     And I search for '101958100'
     And I select formula number '101958100' from the result
     When I click Add to Favorites

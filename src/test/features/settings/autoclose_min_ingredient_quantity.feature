@@ -44,16 +44,16 @@ Feature: Auto Close and Min Ingredient Quantity
       And I wait until I see Minimum Ingredient Quantity Alert
       Then I should see a "Minimum Ingredient Quantity" heading
       Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
-      Then I should see "CONTINUE" button is visible
-      Then I should see "ADJUST" button is visible
+      Then I should see a "button" named "CONTINUE"
+      And I should see a "button" named "ADJUST"
 
     Scenario: [T12858] User can adjust batch amount and continue batch creation when initial started with too small batch
       When I make batch of 1 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
       Then I should see a "Minimum Ingredient Quantity" heading
-      Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
-      Then I should see "CONTINUE" button is visible
-      Then I should see "ADJUST" button is visible
+      And I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
+      And I should see a "button" named "CONTINUE"
+      And I should see a "button" named "ADJUST"
       When I select adjust batch
       Then the url contains "/batch/create/"
       When I make batch of 1 and "gal"
@@ -64,9 +64,9 @@ Feature: Auto Close and Min Ingredient Quantity
       When I make batch of 10 and "g"
       And I wait until I see Minimum Ingredient Quantity Alert
       Then I should see a "Minimum Ingredient Quantity" heading
-      Then I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
-      Then I should see "CONTINUE" button is visible
-      Then I should see "ADJUST" button is visible
+      And I should see minimum ingredient quantity alert "Ingredients in this batch are below your set Minimum Ingredient Quantity."
+      And I should see a "button" named "CONTINUE"
+      And I should see a "button" named "ADJUST"
       When I select continue batch
       And I wait for complete details page to load
       Then I should see a "Completed Mix" heading
@@ -99,8 +99,8 @@ Feature: Auto Close and Min Ingredient Quantity
     Scenario: [T12862] No Violation Alert and verify continue and adjust options are not available
       When I make batch of 10 and "g"
       Then I should not see minimum ingredient quantity alert
-      Then I should see "CONTINUE" button is hidden
-      Then I should see "ADJUST" button is hidden
+      And I should not see a "button" named "CONTINUE"
+      And I should not see a "button" named "ADJUST"
 
   Rule: Auto Close Batch is enabled and Minimum Ingredient Quantity options is disabled
 

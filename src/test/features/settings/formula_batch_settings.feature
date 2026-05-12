@@ -10,7 +10,7 @@ Feature: User Settings
 
   Background:
     Given I am on the PaintIQ home page
-    When I select the "Preferences" from the left navigation menu
+    When I click the "Preferences" link
     And I click on the formula and batch tab
 
   Scenario: [T11335] I switch to the formula and batch tab

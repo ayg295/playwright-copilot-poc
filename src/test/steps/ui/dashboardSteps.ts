@@ -47,26 +47,6 @@ Then('I should see {string} message when no work order created', async function 
   await expect(dashboardPage.noOpenJobsToDisplay_message).toHaveText(message);
 });
 
-When('I click on my jobs button', async function ({ dashboardPage }) {
-  await dashboardPage.myJobsButton.click();
-});
-
-When('I click on other jobs button', async function ({ dashboardPage }) {
-  await dashboardPage.otherJobsButton.click();
-});
-
-When('I click on more jobs button', async function ({ dashboardPage }) {
-  await dashboardPage.moreButton.click();
-});
-
-When('I click on closed jobs button', async function ({ dashboardPage }) {
-  await dashboardPage.closedJobsButton.click();
-});
-
-When('I click on add new job button', async function ({ dashboardPage }) {
-  await dashboardPage.newJobButton.click();
-});
-
 Then('I should see view jobs button under Actions column', async function ({ dashboardPage }) {
   await dashboardPage.validateViewJobsButtonDisplayed();
 });
@@ -106,11 +86,11 @@ Then('I should not see new work order created within work order list:', async fu
   }
 });
 
-Then('I should see RO number along with other fields in every card layout', async function ({ dashboardPage, workOrderContext }) {
-  if (!workOrderContext.roNumber) {
-    throw new Error('roNumber must be set by a previous step');
-  }
-  await dashboardPage.validateOrderExistsInCards(workOrderContext.roNumber);
+Then('I should see RO number with order detail headers', async function ({dashboardPage, workOrderContext}){
+    if (!workOrderContext.roNumber) {
+        throw new Error('roNumber must be set by a previous step');
+    }
+    await dashboardPage.validateOrderDetailsInCards(workOrderContext.roNumber);
 });
 
 Then('I should see delivery date and paint hrs for the new job created', async function ({ dashboardPage }) {
@@ -159,22 +139,14 @@ Then('I {string} see new work order created with the given RO number for card vi
   }
 });
 
-Then('I see view job button', async function ({ dashboardPage }) {
-  await expect(dashboardPage.viewJobButton.first()).toBeVisible();
-});
-
-Then('I do not see view job button', async function ({ dashboardPage }) {
-  await expect(dashboardPage.viewJobButton).not.toBeVisible();
-});
-
 When('I click on {string} card for details', async function ({ dashboardPage, page, workOrderContext, bmsWorkOrderContext }, roNumber: string) {
   // Handles default click on first order
   if (roNumber.match('first')) {
     await dashboardPage.roNumberCardView.first().click();
   }
   // Handles orders that were created as part of the test and storing the RO Number in workOrderContext
-  else if (roNumber.startsWith('<') && roNumber.endsWith('>')) {
-    await page.getByRole('heading').filter({ hasText: workOrderContext.roNumber }).click();
+  else if(roNumber.startsWith('<') && roNumber.endsWith('>')) {
+    await page.getByRole('button', { name: workOrderContext.roNumber }).click();
   }
   // Handles bms initial
   else if (roNumber.match('bms initial')) {
@@ -190,7 +162,7 @@ When('I click on {string} card for details', async function ({ dashboardPage, pa
   }
   // Handles passing in specific RO Number
   else {
-    await page.getByRole('heading').filter({ hasText: roNumber }).click();
+    await page.getByRole('heading', { name: roNumber }).click();
   }
 });
 

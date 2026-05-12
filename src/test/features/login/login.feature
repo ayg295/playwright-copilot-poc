@@ -4,8 +4,8 @@ Feature: Login Functionality - Chrome Browser
   @user:Cody
   Scenario: [T11216] Shared User Menu Options and Logout
     Given I am on the PaintIQ home page
-    When I select the "Search" from the left navigation menu
-    When I click on User icon
+    When I click the "Formula Search" link
+    And I click on User icon
     Then I should see user menu options are My Profile, Support, Language, Logout
     #When I click on logout button
     #Then I am on 'Painter Hub' page

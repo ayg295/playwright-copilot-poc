@@ -39,12 +39,6 @@
     "dev:order": "pnpm run dev:default --grep @order",
     "qa:order": "pnpm run qa:default --grep @order",
     
-    "dev:mergeorder": "cross-env WORKERS=1 pnpm run dev:default --grep @mergeorder --grep-invert @mobile",
-    "qa:mergeorder": "cross-env WORKERS=1 pnpm run qa:default --grep @mergeorder --grep-invert @mobile",
-    
-    "dev:mergeorder:mobile": "cross-env WORKERS=1 pnpm run dev:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
-    "qa:mergeorder:mobile": "cross-env WORKERS=1 pnpm run qa:default --grep \"(?=.*@mobile)(?=.*@mergeorder)\"",
-    
     "qa:batch": "pnpm run qa:default --grep @batch",
     "dev:batch": "pnpm run dev:default --grep @batch",
     

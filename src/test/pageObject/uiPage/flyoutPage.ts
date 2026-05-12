@@ -23,14 +23,10 @@ export default class FlyoutPage {
   readonly orderDetailsCloseButton = this.page.locator('//h6[contains(text(),"Repair Order:")]/../following-sibling::div');
   readonly updateButton = this.page.getByRole('button', { name: /UPDATE/i });
   readonly cancelButton = this.page.getByRole('button', { name: /CANCEL/i });
-  readonly replaceROButton = this.page.getByRole('button', { name: /REPLACE RO#/i });
-  readonly confirmButton = this.page.locator('div[class*="MuiAlert-action"] button');
-  readonly mergeButton = this.page.getByRole('button', { name: /MERGE/i });
   readonly reviewButton = this.page.locator('button:has-text("REVIEW")');
   readonly reOpenJobsButton = this.page.getByRole('button', { name: /Re-Open Job/i });
 
   // Text
-  readonly addNewJobText = this.page.locator('text="Add a New Job"');
   readonly manualJobDeletedAfterMergeText = this.page.locator('div[class*="MuiAlert-message"]');
   readonly reviewMergeTableRowHeaders = this.page.locator('[class*="MuiDataGrid-cell"][data-field="label"]');
 

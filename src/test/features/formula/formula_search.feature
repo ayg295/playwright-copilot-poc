@@ -14,11 +14,11 @@ Feature: Formula Search
 
   Background:
     Given I am on the PaintIQ home page
-    And I select the "Search" from the left navigation menu
+    And I click the "Formula Search" link
     When I search for '3R3'
 
   Scenario: [T11340] I cannot search an empty value
-    When I select the "Search" from the left navigation menu
+    And I click the "Formula Search" link
     Then the search button should be disabled
 
   Scenario: [T11237] I search and see formula results

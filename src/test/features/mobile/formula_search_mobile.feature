@@ -13,7 +13,7 @@ Feature: Formula Search Mobile
 
   Background:
     Given I am on the PaintIQ home page
-    And I select the "Search" from the left navigation menu
+    And I click the "Formula Search" link
     When I search for '3R3'
 
   Scenario: [T11277] I search and see formula results

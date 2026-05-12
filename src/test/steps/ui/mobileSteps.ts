@@ -36,6 +36,10 @@ When('I view the menu', async function ({page}) {
     await expect(page.locator('.gcp-sidebar, .layout_sidebar__IapsG')).toBeVisible();
 });
 
+When('I click on the back button on orders', async function ({page}) {
+    await page.getByRole('button').nth(3).click(); //Need to write it like this due to page not having specific name on button
+})
+
 // Then steps
 Then('I should see {int} menu items', async function ({ page }, expectedCount: number) {
     const menuItems = page.locator('.gcp-sidebar--links .gcp-sidebar-item');
@@ -70,4 +74,11 @@ Then('I verify {string} button exist for formula', async function ({ dashboardPa
 
 Then('I verify {string} button should not exist for formula', async function ({ dashboardPage }, button: string) {
     await expect(dashboardPage.getDashboardButton(button)).not.toBeVisible();
+});
+
+Then('I should see RO number with order detail headers in mobile', async function ({dashboardPage, workOrderContext}){
+    if (!workOrderContext.roNumber) {
+        throw new Error('roNumber must be set by a previous step');
+    }
+    await dashboardPage.validateOrderDetailsInCardsMobile(workOrderContext.roNumber);
 });

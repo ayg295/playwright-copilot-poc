@@ -15,12 +15,13 @@ Feature: Dashboard Functionality - Chrome Browser
 
   Scenario: [T11226] A new drawer UI is opened for Add Work Order with header
     Given I am on the PaintIQ home page
-    When I click on add new job button
+    When I click the "New Job" link
     Then I should see "Add a New Job" header
+    
 #TO-DO: Re-enable the below test cases once figure out the work order dropdown loading issue
   # Scenario: [T11227] Closed work orders have View Jobs button under actions column
   #   Given I am on the PaintIQ home page
-  #   When I click on closed jobs button
+  #   When I click the "Closed Jobs" tab
   #   Then I should see default 6 work order
   #   When I click on table view toggle button
   #   Then I should see default 5 work order
@@ -28,7 +29,7 @@ Feature: Dashboard Functionality - Chrome Browser
 
   Scenario: [T11228] No new job is created if Add a New Job new drawer UI is closed
     Given I am on the PaintIQ home page
-    When I click on add new job button
+    When I click the "New Job" link
     And I enter new job details:
       | ColorCode | RONumber   | Make    | Model    | Year | Assignee     |
       | White     | <RONumber> | Hyundai | Santa Fe | 1995 | Cody Painter |

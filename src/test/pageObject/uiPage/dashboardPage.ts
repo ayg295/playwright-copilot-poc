@@ -11,10 +11,6 @@ export default class DashboardPage {
   readonly nextPageButton = this.page.locator('[aria-label="Go to next page"]');
   readonly cardViewToggleButton = this.page.locator('[value="cards"]');
   readonly tableViewToggleButton = this.page.locator('[value="table"]');
-  readonly newJobButton = this.page.getByRole('link', { name: new RegExp('NEW JOB', 'i') });
-  readonly closedJobsButton = this.page.getByRole('tab', { name: new RegExp('Closed Jobs', 'i') });
-  readonly myJobsButton = this.page.getByRole('tab', { name: new RegExp('My Jobs', 'i') });
-  readonly otherJobsButton = this.page.getByRole('tab', { name: new RegExp('Unassigned Jobs', 'i') });
   readonly viewJobButton = this.page.getByRole('button', { name: new RegExp('VIEW JOB', 'i') });
   //text
   readonly painterHubText = this.page.locator('text="Painter Hub"');
@@ -90,21 +86,15 @@ export default class DashboardPage {
     }
   }
 
-
-  async validateOrderExistsInCards(roNumber: string) {
+  async validateOrderDetailsInCards(roNumber: string) {
     const expectedOtherFields = ['Car Details', 'Color Code', 'Delivery', 'Paint Hrs.'];
-    await this.workOrderListCardView.first().waitFor();
-    const cards = await this.workOrderListCardView.all();
-    for (const card of cards) {
-      const text = await card.locator('h6').textContent();
-      if (text && text.includes('RO #' + roNumber)) {
-        const actualOtherFields = await card.locator('[class*="_cardHeader"]').allTextContents();
-        expect(actualOtherFields).toEqual(expectedOtherFields);
-        break;
-      } else {
-        throw new Error("RO #" + roNumber + "not found");
-      }
-    }
+    const card = this.page.getByRole('button', {name: /RO #/i}).filter({hasText: roNumber});
+    await expect(card.locator('[class*="_cardHeader"]')).toHaveText(expectedOtherFields);
+  }
+
+  async validateOrderDetailsInCardsMobile(roNumber: string) {
+    const card = this.page.getByRole('button', {name: /RO #/i}).filter({hasText: roNumber});
+    await expect(card.locator('[class*="_cardHeader"]')).toContainText(['Color Code: ']);
   }
 
   async validatePaintHrsAndDeliveryDateInDashboardPage() {

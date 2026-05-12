@@ -5,7 +5,7 @@ Feature: User Settings
 
   Background:
     Given I am on the PaintIQ home page
-    When I select the "Preferences" from the left navigation menu
+    When I click the "Preferences" link
     Then I should be on the Settings page
 
   Scenario: I am on General Tab
