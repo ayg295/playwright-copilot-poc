@@ -18,6 +18,10 @@ When('I scroll to the bottom of the page', async function({ invGenericPage }) {
     await invGenericPage.scrollToBottomOfPage();
 });
 
+When('I scroll to the bottom of the drawer', async function({ invGenericPage }) {
+    await invGenericPage.scrollToBottomOfDrawer();
+});
+
 When('I click on More Actions button', async function ({ invGenericPage }) {
     await invGenericPage.moreActionsButton.click();
 });
@@ -51,6 +55,3 @@ Then('I see below bulk options', async function ({invGenericPage }, data: DataTa
 When('I click on the Selected dropdown', async function ({ invGenericPage }) {
     await invGenericPage.selectedDropdown.click();
 });
-
-
-

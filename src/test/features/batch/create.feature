@@ -91,7 +91,7 @@ Feature: Mix Batch
     When I click the "confirm" button
     Then I should see total amount as "30.00"
     Then I should see a heading level 6 reading "2 Orders Splitting Amount"
-@local
+
   Scenario: [T11258] Split batch button is disabled when there are unfilled ROs and Amounts
     And I navigate to "batch/create/123456"
     When I click the "Split Batch" button

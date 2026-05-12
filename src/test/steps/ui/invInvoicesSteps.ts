@@ -1,7 +1,7 @@
 import { When } from "../../../support/utils/fixtures";
 
 When('I click on {string} invoice from the list', async function ({ page, invInvoicesPage }, invoiceNumber: string) {
-    await page.locator(`p:has-text("${invoiceNumber}")`).click();
+    await page.getByRole('link', { name: new RegExp(invoiceNumber, 'i') }).click();
     await invInvoicesPage.editInvoiceHeader.waitFor();
 });
 

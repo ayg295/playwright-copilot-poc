@@ -5,9 +5,9 @@ Feature: Invoices page Functionalities
     Given I am on the inventory home page
     And I select "Murphy's Autobody" as my organization
     And I click on "Billing & Repairs" main menu and select "Invoices" sub menu from the left navigation menu
-    And I click on "RO#r123" invoice from the list
 
   Scenario: [T13050] Bulk actions bar in the Edit Invoice page with less options
+    And I click on "RO#r123" invoice from the list
     When I select an invoice with usage location available
     Then I see below bulk options
       | Selected dropdown |
@@ -18,6 +18,7 @@ Feature: Invoices page Functionalities
       | Adjust Price |
 
   Scenario: [T13051] Bulk actions bar in the Edit Invoice page with more options
+    And I click on "RO#r123" invoice from the list
     When I select an invoice without usage location available
     Then I see below bulk options
       | Selected dropdown  |

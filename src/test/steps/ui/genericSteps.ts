@@ -2,6 +2,7 @@ import { expect, Locator } from "@playwright/test";
 import { Given, PageObjectMap, Then, When } from "../../../support/utils/fixtures";
 import chalk from "chalk";
 import { DataTable } from "playwright-bdd";
+import fs from 'fs/promises';
 
 // ============================================================================
 // NAVIGATION & PAGE
@@ -53,8 +54,14 @@ When('I click on {string} main menu and select {string} sub menu from the left n
 // HEADINGS Validation
 // ============================================================================
 
-Then('I should see a heading level {int} reading {string}', async function ({ page }, levelNum: number, heading: string) {
-  await expect(page.getByRole('heading', { level: levelNum, name: heading })).toBeVisible();
+Then('I should see a heading level {int} reading {string}', async function ({ page,invHomePage }, levelNum: number, heading: string) {
+  if(heading.includes("<respective_org>") ){
+    await console.log("print: "+heading.replace("<respective_org>", invHomePage.selectedOrg));
+    await expect(page.getByRole('heading', { level: levelNum, name: heading.replace("<respective_org>", invHomePage.selectedOrg) })).toBeVisible();
+  }
+  else{
+    await expect(page.getByRole('heading', { level: levelNum, name: heading })).toBeVisible();
+  }
 });
 
 Then('I should see a {string} heading', async function ({ page }, heading: string) {
@@ -307,6 +314,18 @@ When('I click the {string} button on the {string} page to download a file', asyn
   }
   this.lastDownloadedFilePath = await actionHelper.downloadFile(targetLocator as Locator);
   process.stdout.write(chalk.green(`[DOWNLOAD] Captured: ${this.lastDownloadedFilePath}`) + '\n');
+});
+
+
+Then('I verify the downloaded CSV contains all displayed user emails', async function ({ invAllOrgManagementPage }) {
+  if (!this.lastDownloadedFilePath) {
+    throw new Error('No download recorded. Run the download step first.');
+  }
+  const userEmailList = await invAllOrgManagementPage.userEmails.allInnerTexts();
+  const csvContent = await fs.readFile(this.lastDownloadedFilePath, 'utf-8');
+  for (const email of userEmailList) {
+    expect(csvContent).toContain(email);
+  }
 });
 
 /**

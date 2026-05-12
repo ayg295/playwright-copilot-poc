@@ -4,6 +4,7 @@ import { expect, Page } from "@playwright/test";
 export default class InvHomePage {
   readonly greetText = this.page.locator('p:has-text("Welcome,")');
   readonly supportInfoText = this.page.getByText('Support Information');
+  selectedOrg: string = "";
 
   constructor(private readonly page: Page) {
   }
@@ -35,6 +36,7 @@ export default class InvHomePage {
     await this.organization(orgName).click();
     await expect(this.page).not.toHaveURL(/selectorganization/i, { timeout: 15000 });
     await this.page.waitForLoadState('load');
+    this.selectedOrg = orgName;
   }
 
   async confirmTheOrgPage(orgName: string) {

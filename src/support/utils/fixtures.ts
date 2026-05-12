@@ -49,6 +49,8 @@ import InvHomePage from '../../test/pageObject/uiPage/invHomePage';
 import InvCatalogPage from '../../test/pageObject/uiPage/invCatalogPage';
 import InvInvoicesPage from '../../test/pageObject/uiPage/invInvoicesPage';
 import InvKitsPage from '../../test/pageObject/uiPage/invKitsPage';
+import InvAllOrgManagementPage from '../../test/pageObject/uiPage/invAllOrgManagementPage';
+import ShopFlyoutPage from '../../test/pageObject/uiPage/shopFlyoutPage';
 
 // Import API Page Objects
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
@@ -80,6 +82,7 @@ export type PageObjectMap = {
     InventoryHome: InvHomePage;
     Orders: InvOrdersPage;
     BatchActuals: BatchActualsPage;
+    InvAllOrgManagement: InvAllOrgManagementPage;
 };
 
 
@@ -113,6 +116,8 @@ type Fixtures = PageObjectMap & {
     invCatalogPage: InvCatalogPage;
     invInvoicesPage: InvInvoicesPage;
     invKitsPage: InvKitsPage;
+    invAllOrgManagementPage: InvAllOrgManagementPage;
+    shopFlyoutPage: ShopFlyoutPage;
 
     // API Page Objects
     genericApiPage: GenericApiPage;
@@ -220,14 +225,15 @@ export const test = base.extend<Fixtures>({
     /**
      * Page Factory: Injects the requested page object dynamically.
      */
-    pageFactory: async ({ dashboardPage, reportsPage, mixHistoryPage, mixBatchPage, invHomePage, invOrdersPage }, use) => {
+    pageFactory: async ({ dashboardPage, reportsPage, mixHistoryPage, mixBatchPage, invHomePage, invOrdersPage, invAllOrgManagementPage }, use) => {
         const map: PageObjectMap = {
             Dashboard: dashboardPage,
             Reports: reportsPage,
             MixHistory: mixHistoryPage,
             BatchActuals: mixBatchPage,
             InventoryHome: invHomePage,
-            Orders: invOrdersPage
+            Orders: invOrdersPage,
+            InvAllOrgManagement: invAllOrgManagementPage
         };
         await use((name: keyof PageObjectMap) => {
             const page = map[name];
@@ -355,6 +361,12 @@ export const test = base.extend<Fixtures>({
     },
     invKitsPage: async ({ page }, use) => {
         await use(new InvKitsPage(page));
+    },
+    invAllOrgManagementPage: async ({ page }, use) => {
+        await use(new InvAllOrgManagementPage(page));
+    },
+    shopFlyoutPage: async ({ page }, use) => {
+        await use(new ShopFlyoutPage(page));
     },
     // ==================== API Page Object Fixtures ====================
 

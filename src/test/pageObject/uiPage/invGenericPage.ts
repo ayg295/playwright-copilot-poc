@@ -2,7 +2,7 @@ import { Locator, Page } from "@playwright/test";
 
 export default class InvGenericPage {
         
-    readonly dialogBox = this.page.getByRole('dialog');
+    readonly drawer = this.page.getByRole('dialog');
     readonly filter = this.page.getByRole('button', { name: /filter/i });
     readonly moreActionsButton = this.page.locator('#long-button');
     readonly selectedDropdown = this.page.getByRole('combobox').filter({ hasText: 'Selected' });
@@ -28,6 +28,10 @@ export default class InvGenericPage {
 
     async scrollToBottomOfPage(){
         await this.page.keyboard.press('End');
+    }
+
+    async scrollToBottomOfDrawer(){
+        await this.drawer.press('End');
     }
 
     bulkActionsVisibility (option: string) {
