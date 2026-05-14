@@ -56,6 +56,7 @@ import ShopFlyoutPage from '../../test/pageObject/uiPage/shopFlyoutPage';
 import GenericApiPage from '../../test/pageObject/apiPage/genericApiPage';
 import OrderManagementApiPage from '../../test/pageObject/apiPage/orderManagementApiPage';
 import BmsOrderManagementApiPage from '../../test/pageObject/apiPage/bmsOrderManagementApiPage';
+import InvoiceManagementApiPage from '../../test/pageObject/apiPage/invoiceManagementApiPage';
 import { WorkOrderContext, BmsWorkOrderContext, createBmsWorkOrderContext, setupWorkOrderContext, cleanupWorkOrder } from './workOrderFixtures';
 import type { Locator } from '@playwright/test';
 import AdminPage from '../../test/pageObject/uiPage/adminPage';
@@ -64,6 +65,10 @@ type DownloadTargetResolver = (downloadTarget: string) => Locator;
 type DownloadState = {
     lastDownloadedFilePath: string | null;
 };
+type InvoiceDeleteContext = { 
+    roNumber?: string; 
+    deletedInvoiceIds?: string[]; 
+}; 
 
 /** Cookie interface for storage state parsing */
 interface StorageCookie {
@@ -123,10 +128,12 @@ type Fixtures = PageObjectMap & {
     genericApiPage: GenericApiPage;
     orderManagementApiPage: OrderManagementApiPage;
     bmsOrderManagementApiPage: BmsOrderManagementApiPage;
+    invoiceManagementApiPage: InvoiceManagementApiPage;
 
     // Work order contexts
     workOrderContext: WorkOrderContext;
     bmsWorkOrderContext: BmsWorkOrderContext;
+    invoiceDeleteContext: InvoiceDeleteContext;
 
     // Download target resolver
     downloadTargetResolver: DownloadTargetResolver;
@@ -393,6 +400,10 @@ export const test = base.extend<Fixtures>({
         await use(new BmsOrderManagementApiPage(request));
     },
 
+    invoiceManagementApiPage: async ({ request, apiHelper }, use) => {
+        await use(new InvoiceManagementApiPage(request, apiHelper));
+    },
+
     // BMS Work Order Context: Auto-creates/deletes based on @bmsWorkOrder/@bmsWorkOrderUpdated/@deleteWorkOrder tags
     bmsWorkOrderContext: [async ({ request, apiHelper }, use, testInfo) => {
         const tags = Array.from(testInfo.tags ?? []);
@@ -435,6 +446,37 @@ export const test = base.extend<Fixtures>({
         if (shouldDelete) {
             await cleanupWorkOrder(orderManagementApiPage, workOrderContext, {}, testInfo);
         }
+    },
+    { auto: true },
+    ],
+
+    // Invoice Delete Context: Auto-deletes based on @deleteInvoice tag 
+    invoiceDeleteContext: [async ({ request, apiHelper }, use, testInfo) => { 
+        const tags = Array.from(testInfo.tags ?? []); 
+        const shouldDeleteInvoice = tags.includes('@deleteInvoice'); 
+
+        const invoiceDeleteContext: InvoiceDeleteContext = { 
+            roNumber: undefined, 
+            deletedInvoiceIds: [], 
+        }; 
+
+        await use(invoiceDeleteContext); 
+
+        if (!shouldDeleteInvoice) { 
+            return; 
+        } 
+
+        if (!invoiceDeleteContext.roNumber) { 
+            process.stderr.write(
+                chalk.yellow('[API] @deleteInvoice present but no invoice RO number was captured from test steps\n')
+            );
+            return;
+        }
+
+        const invoiceManagementApiPage = new InvoiceManagementApiPage(request, apiHelper); 
+        invoiceDeleteContext.deletedInvoiceIds = await invoiceManagementApiPage.deleteInvoiceByRoNumber(
+            invoiceDeleteContext.roNumber
+        );
     },
     { auto: true },
     ],

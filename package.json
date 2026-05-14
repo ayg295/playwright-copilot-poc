@@ -54,7 +54,7 @@
     "qa:invOrgCatalog": "cross-env pnpm run qa:default --grep @invOrgCatalog",
     "dev:invOrgCatalog": "cross-env pnpm run dev:default --grep @invOrgCatalog",
 
-    "qa:invInvoices": "cross-env pnpm run qa:default --grep @invInvoices",
+    "qa:invInvoices": "cross-env HEADLESS=false pnpm run qa:default --grep @invInvoices1",
     "dev:invInvoices": "cross-env pnpm run dev:default --grep @invInvoices",
 
     "qa:invProductProvision": "cross-env pnpm run qa:default --grep @invProductProvision",

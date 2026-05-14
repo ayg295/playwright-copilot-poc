@@ -199,7 +199,7 @@ async function globalSetup(): Promise<void> {
 export async function createFreshStorageState(user: AuthUser): Promise<void> {
   const MAX_RETRIES = 2;
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    const browser = await chromium.launch({ headless: true });
+    const browser = await chromium.launch({ headless: false });
     try {
       const context = await browser.newContext({ ignoreHTTPSErrors: true });
       const page = await context.newPage();
